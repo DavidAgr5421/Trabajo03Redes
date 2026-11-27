@@ -1,0 +1,44 @@
+trial   0 MAE    662.4 cob 0.90 ep  1  13.1s
+trial   1 MAE    639.9 cob 0.87 ep  5   9.0s
+trial   2 MAE    791.9 cob 0.93 ep  6  16.2s
+trial   3 MAE    796.0 cob 0.93 ep  0   2.1s
+trial   4 MAE    933.6 cob 0.88 ep  0   2.0s
+trial   5 MAE    806.8 cob 0.89 ep  8  11.2s
+trial   6 MAE    871.4 cob 0.84 ep 12   5.1s
+trial   7 MAE    814.9 cob 0.89 ep  5   5.3s
+trial   8 MAE    824.2 cob 0.89 ep 24  39.6s
+trial   9 MAE    763.6 cob 0.87 ep  0   3.7s
+trial  10 MAE    649.5 cob 0.89 ep 13  15.9s
+trial  11 MAE    699.1 cob 0.82 ep 15  16.1s
+trial  12 MAE    627.9 cob 0.88 ep 18  17.9s
+trial  13 MAE    654.1 cob 0.84 ep 13  15.6s
+trial  14 MAE    693.9 cob 0.90 ep  5  10.1s
+trial  15 MAE    637.3 cob 0.87 ep  9  10.3s
+trial  16 MAE    657.0 cob 0.84 ep 12  12.2s
+trial  17 MAE    636.7 cob 0.86 ep 24  21.9s
+trial  18 MAE    635.2 cob 0.85 ep 14  17.2s
+trial  19 MAE    638.9 cob 0.88 ep  4   9.4s
+trial  20 MAE    630.6 cob 0.87 ep 26  27.5s
+trial  21 MAE    635.3 cob 0.86 ep 23  24.8s
+trial  22 MAE    621.2 cob 0.88 ep 10  14.6s
+trial  23 MAE    635.9 cob 0.87 ep  7  11.8s
+trial  24 MAE    628.5 cob 0.87 ep 31  16.8s
+trial  25 MAE    633.7 cob 0.86 ep 13   9.1s
+trial  26 MAE    628.2 cob 0.87 ep 32  17.2s
+trial  27 MAE    631.8 cob 0.87 ep 23  25.1s
+trial  28 MAE    630.2 cob 0.87 ep  8   6.5s
+trial  29 MAE    641.4 cob 0.91 ep  4  18.5s
+trial  30 MAE    625.0 cob 0.87 ep 19  11.4s
+trial  31 MAE    650.3 cob 0.83 ep 32  16.5s
+trial  32 MAE    660.7 cob 0.92 ep 13   8.9s
+trial  33 MAE    629.1 cob 0.87 ep 19  11.4s
+trial  34 MAE    625.4 cob 0.88 ep 32  17.2s
+trial  35 MAE    649.3 cob 0.90 ep  0   2.4s
+trial  36 MAE    633.7 cob 0.87 ep  8  25.1s
+trial  37 MAE    630.3 cob 0.86 ep 19  21.0s
+trial  38 MAE    627.9 cob 0.87 ep 19  11.3s
+trial  39 MAE    636.1 cob 0.86 ep 34  17.0s
+
+Mejor trial 22: MAE validacion 621.2
+{'L': 28, 'capas': 3, 'unidades': 32, 'dropout': 0.17600908057457132, 'weight_decay': 0.0007411043686436867, 'lr': 0.000591145127849875, 'batch_size': 128, 'perdida': 'negbin', 'salida': 'relativa', 'base': 'media4', 'lambda_cuantil': 2.247592291570575, 'dim_embedding_ruta': 8}
+Busqueda mlp: 40 trials completos en 568 s

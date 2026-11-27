@@ -1,0 +1,43 @@
+[particiones] prueba: último día confiable 2026-04-06, 4 orígenes 2026-02-08..2026-03-01
+semilla  0: prueba h1-30 MAE   680.9 MASE 0.902 cob 0.904 | ep 10 pasos 561 | 20s
+semilla  1: prueba h1-30 MAE   676.2 MASE 0.888 cob 0.917 | ep 12 pasos 663 | 17s
+semilla  2: prueba h1-30 MAE   701.5 MASE 0.968 cob 0.862 | ep 13 pasos 714 | 18s
+semilla  3: prueba h1-30 MAE   700.5 MASE 0.917 cob 0.921 | ep 11 pasos 612 | 16s
+semilla  4: prueba h1-30 MAE   677.5 MASE 0.911 cob 0.897 | ep 14 pasos 765 | 19s
+semilla  5: prueba h1-30 MAE   851.1 MASE 1.080 cob 0.971 | ep 0 pasos 51 | 4s
+semilla  6: prueba h1-30 MAE   678.7 MASE 0.888 cob 0.929 | ep 9 pasos 510 | 13s
+semilla  7: prueba h1-30 MAE   692.6 MASE 0.907 cob 0.924 | ep 11 pasos 612 | 15s
+semilla  8: prueba h1-30 MAE   778.5 MASE 1.128 cob 0.712 | ep 15 pasos 816 | 20s
+semilla  9: prueba h1-30 MAE   684.1 MASE 0.911 cob 0.914 | ep 16 pasos 867 | 21s
+semilla 10: prueba h1-30 MAE   684.2 MASE 0.938 cob 0.866 | ep 17 pasos 918 | 22s
+semilla 11: prueba h1-30 MAE   705.1 MASE 0.934 cob 0.895 | ep 9 pasos 510 | 13s
+semilla 12: prueba h1-30 MAE   680.7 MASE 0.919 cob 0.903 | ep 14 pasos 765 | 19s
+semilla 13: prueba h1-30 MAE   698.9 MASE 0.943 cob 0.902 | ep 12 pasos 663 | 17s
+semilla 14: prueba h1-30 MAE   680.7 MASE 0.919 cob 0.875 | ep 17 pasos 918 | 22s
+semilla 15: prueba h1-30 MAE   664.5 MASE 0.882 cob 0.931 | ep 9 pasos 510 | 13s
+semilla 16: prueba h1-30 MAE   693.9 MASE 0.906 cob 0.942 | ep 11 pasos 612 | 15s
+semilla 17: prueba h1-30 MAE   669.5 MASE 0.891 cob 0.907 | ep 12 pasos 663 | 16s
+semilla 18: prueba h1-30 MAE   682.5 MASE 0.910 cob 0.906 | ep 11 pasos 612 | 15s
+semilla 19: prueba h1-30 MAE   674.3 MASE 0.897 cob 0.907 | ep 14 pasos 765 | 18s
+semilla 20: prueba h1-30 MAE   695.0 MASE 0.896 cob 0.948 | ep 3 pasos 204 | 7s
+semilla 21: prueba h1-30 MAE   681.7 MASE 0.897 cob 0.921 | ep 9 pasos 510 | 13s
+semilla 22: prueba h1-30 MAE   669.5 MASE 0.894 cob 0.903 | ep 14 pasos 765 | 18s
+semilla 23: prueba h1-30 MAE   685.7 MASE 0.939 cob 0.891 | ep 12 pasos 663 | 16s
+semilla 24: prueba h1-30 MAE   685.5 MASE 0.921 cob 0.928 | ep 8 pasos 459 | 12s
+semilla 25: prueba h1-30 MAE   679.7 MASE 0.903 cob 0.896 | ep 12 pasos 663 | 16s
+semilla 26: prueba h1-30 MAE   667.6 MASE 0.885 cob 0.927 | ep 12 pasos 663 | 17s
+semilla 27: prueba h1-30 MAE   685.6 MASE 0.925 cob 0.898 | ep 11 pasos 612 | 16s
+semilla 28: prueba h1-30 MAE   689.9 MASE 0.943 cob 0.874 | ep 12 pasos 663 | 16s
+semilla 29: prueba h1-30 MAE   673.1 MASE 0.894 cob 0.910 | ep 12 pasos 663 | 16s
+
+Total 30 semillas en 482 s (mlp, 23776 parametros)
+[validacion] h1-30  (media ± sd, [min, max])
+  MAE         647.993 ± 22.690  [621.152, 735.139]
+  MASE          0.807 ± 0.035  [0.760, 0.938]
+  pinball     195.950 ± 6.222  [188.278, 223.845]
+  cobertura     0.859 ± 0.026  [0.778, 0.930]
+[prueba] h1-30  (media ± sd, [min, max])
+  MAE         692.310 ± 36.117  [664.549, 851.107]
+  MASE          0.925 ± 0.053  [0.882, 1.128]
+  pinball     162.010 ± 8.332  [152.958, 197.770]
+  cobertura     0.903 ± 0.043  [0.712, 0.971]

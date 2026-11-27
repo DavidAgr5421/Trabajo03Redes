@@ -1,0 +1,30 @@
+# Parámetros operativos para traducir pronóstico de pasajeros -> despachos -> vehículos (Pregunta de negocio 3).
+# PROVISIONAL: el Integrante 1 (Parte A) lo reemplazará con valores y normas citadas. Todo es editable
+# y se puede sobreescribir por CLI en src/valor_pronostico.py (--ocupacion, --config).
+
+clases_vehiculo:            # sillas por clase de vehículo
+  bus: 40
+  buseta: 19
+  microbus: 12
+
+asignacion_clase:
+  # menor_clase_que_cubre: la clase más pequeña tal que capacidad*ocupacion >= pasajeros_por_despacho_media
+  #                        de la ruta (rutas.parquet); si ninguna cubre, la mayor. fija: clase_por_defecto.
+  criterio: menor_clase_que_cubre
+  clase_por_defecto: bus
+  por_ruta: {}              # excepciones, p. ej. {"11001-76001": bus}
+
+ocupacion_objetivo: 0.85    # fracción de sillas que se planea ocupar por despacho
+velocidad_media_kmh: 55
+alistamiento_terminal_h: 0.5   # por extremo (2 por vuelta ida+regreso)
+horas_operacion_dia: 18
+
+costos:                     # costos RELATIVOS (unidad arbitraria); solo importa la razón cv/cu
+  costo_pasajero_no_atendido: 1.0      # c_u, por pasajero que no encuentra silla
+  costo_vehiculo_dia_sobrante: 10.0    # c_v, por vehículo-día planeado que no hacía falta
+  # razones c_v/c_u (en pasajeros-equivalentes por vehículo-día sobrante) para el análisis de sensibilidad
+  rejilla_razon_cv_cu: [0.1, 0.2, 0.5, 1, 2, 3, 5, 7.5, 10, 15, 20]
+
+personal:                   # PENDIENTE de cita normativa (Parte A)
+  jornada_conductor_h: 8    # PENDIENTE: fuente normativa
+  ausentismo: 0.08          # PENDIENTE: fuente

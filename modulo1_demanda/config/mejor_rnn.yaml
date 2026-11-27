@@ -1,0 +1,29 @@
+H: 30
+L: 42
+perdida: negbin
+salida: relativa
+base: media4
+rutas_entrenamiento: todas
+tau: 0.9
+lambda_cuantil: 2.22653334755545
+dim_embedding_ruta: 8
+optimizador: adamw
+lr: 0.00016579637547079005
+weight_decay: 1.4299711437375093e-05
+batch_size: 256
+max_epocas: 40
+paciencia: 6
+semilla: 0
+dispositivo: auto
+cell: gru
+capas: 3
+unidades: 128
+capas_densas: 2
+unidades_densas: 256
+dropout: 0.15767773255108827
+tipo: rnn
+busqueda:
+  n_trials: 40
+  tiempo_total_s: 396.5
+  MAE_validacion: 636.8211598331767
+  semilla_sampler: 0

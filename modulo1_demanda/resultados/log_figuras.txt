@@ -1,0 +1,46 @@
+[pronóstico vs real]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_05001-05615.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-15759.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-25307.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-25740.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-76001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_15759-11001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_25307-11001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_52356-76001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_73001-11001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_76001-11001.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_panel.png
+[error por horizonte]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\error_por_horizonte.png
+[arquitectura mlp]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\arquitectura_mlp.png
+[curvas de aprendizaje mlp]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\curvas_aprendizaje_mlp.png
+[búsqueda mlp]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\busqueda_mlp.png
+[arquitectura rnn]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\arquitectura_rnn.png
+[curvas de aprendizaje rnn]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\curvas_aprendizaje_rnn.png
+[búsqueda rnn]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\busqueda_rnn.png
+[comparación de semillas]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\comparacion_semillas.png
+[Q3 costos]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\q3_costos.png
+[Q3 barras]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\q3_barras.png
+Listo: 11 grupos de figuras generados en D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras
+[pronóstico vs real]
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_05001-05615_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-15759_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-25307_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-25740_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_11001-76001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_15759-11001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_25307-11001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_52356-76001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_73001-11001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_76001-11001_ultimo.png
+  figura: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras\pronostico_vs_real_panel_ultimo.png
+Listo: 1 grupos de figuras generados en D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\figuras

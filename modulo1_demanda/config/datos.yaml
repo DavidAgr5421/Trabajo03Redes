@@ -1,0 +1,25 @@
+# Configuración de datos (rutas relativas a la raíz del repo; --csv las sobreescribe)
+csv_transporte: ../Base_de_Datos_de_Transporte_doce_meses.csv
+csv_divipola: ../DIVIPOLA.csv
+# n_rutas: rutas de EVALUACION (las de mayor pasajeros_total); n_rutas_entrenamiento: rutas que se
+# guardan en series_diarias/rutas (las n_rutas primeras llevan evaluar=True). Todas las metricas se
+# reportan solo sobre evaluar=True; los modelos pueden entrenar con las n_rutas_entrenamiento.
+n_rutas: 10
+n_rutas_entrenamiento: 100
+# Un día es incompleto si el total global de registros < umbral * mediana móvil centrada (28 d)
+umbral_incompleto: 0.6
+ventana_mediana: 28
+# Selección de rutas: pares origen-destino (dirigidos) con más pasajeros totales (días confiables)
+# que además tengan pasajeros>0 en al menos esta fracción de los días confiables
+criterio_rutas:
+  orden: pasajeros_total
+  min_frac_dias_con_pasajeros: 0.90
+# Umbral para reportar (sin recortar) valores atípicos de PASAJEROS por despacho
+umbral_atipico_pasajeros: 100
+salida: data/processed
+# Rutas excluidas tras revisión manual (inconsistencias a documentar en la Parte A):
+#  76001-47570 Cali–Puebloviejo (Magdalena): 878 km, sin ruta de regreso en los datos; probable
+#  error de codificación del destino.
+excluir_rutas: ["76001-47570"]
+# Corte de reporte por ruta: pasajeros < umbral x mediana de los 28 días confiables previos de la ruta
+umbral_corte_ruta: 0.15

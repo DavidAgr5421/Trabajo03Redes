@@ -1,0 +1,139 @@
+{
+ "cfg": {
+  "H": 30,
+  "L": 28,
+  "perdida": "negbin",
+  "salida": "relativa",
+  "base": "media4",
+  "rutas_entrenamiento": "todas",
+  "tau": 0.9,
+  "lambda_cuantil": 2.247592291570575,
+  "dim_embedding_ruta": 8,
+  "optimizador": "adamw",
+  "lr": 0.000591145127849875,
+  "weight_decay": 0.0007411043686436867,
+  "batch_size": 128,
+  "max_epocas": 40,
+  "paciencia": 6,
+  "semilla": 0,
+  "dispositivo": "auto",
+  "capas": 3,
+  "unidades": 32,
+  "dropout": 0.17600908057457132,
+  "tipo": "mlp",
+  "busqueda": {
+   "n_trials": 40,
+   "tiempo_total_s": 568.2,
+   "MAE_validacion": 621.1524203881286,
+   "semilla_sampler": 0
+  }
+ },
+ "corte": "2026-02-08",
+ "semilla": 0,
+ "pasos": 561,
+ "n_parametros": 23776,
+ "historial": [
+  {
+   "epoca": 0,
+   "train_loss": 0.1450434466369808,
+   "pasos": 51,
+   "val_loss": 0.13089929791713373
+  },
+  {
+   "epoca": 1,
+   "train_loss": 0.12852992452649512,
+   "pasos": 102,
+   "val_loss": 0.12495772352454881
+  },
+  {
+   "epoca": 2,
+   "train_loss": 0.12435101310421268,
+   "pasos": 153,
+   "val_loss": 0.12380353852566976
+  },
+  {
+   "epoca": 3,
+   "train_loss": 0.12296509601263561,
+   "pasos": 204,
+   "val_loss": 0.12464119729780854
+  },
+  {
+   "epoca": 4,
+   "train_loss": 0.1221882588392453,
+   "pasos": 255,
+   "val_loss": 0.12154311543689049
+  },
+  {
+   "epoca": 5,
+   "train_loss": 0.12076697413186445,
+   "pasos": 306,
+   "val_loss": 0.12118686333510817
+  },
+  {
+   "epoca": 6,
+   "train_loss": 0.11883910746112815,
+   "pasos": 357,
+   "val_loss": 0.11943572837266002
+  },
+  {
+   "epoca": 7,
+   "train_loss": 0.1166300145023835,
+   "pasos": 408,
+   "val_loss": 0.11902111897138774
+  },
+  {
+   "epoca": 8,
+   "train_loss": 0.11514294117796987,
+   "pasos": 459,
+   "val_loss": 0.11800210484741061
+  },
+  {
+   "epoca": 9,
+   "train_loss": 0.1139403134557272,
+   "pasos": 510,
+   "val_loss": 0.11820047149983186
+  },
+  {
+   "epoca": 10,
+   "train_loss": 0.11280618240461926,
+   "pasos": 561,
+   "val_loss": 0.11775679839003475
+  },
+  {
+   "epoca": 11,
+   "train_loss": 0.11167656226174327,
+   "pasos": 612,
+   "val_loss": 0.11801398210682659
+  },
+  {
+   "epoca": 12,
+   "train_loss": 0.11029391568166048,
+   "pasos": 663,
+   "val_loss": 0.11823659588330905
+  },
+  {
+   "epoca": 13,
+   "train_loss": 0.1089919651455129,
+   "pasos": 714,
+   "val_loss": 0.1178760416958581
+  },
+  {
+   "epoca": 14,
+   "train_loss": 0.10791614421157755,
+   "pasos": 765,
+   "val_loss": 0.11789264796547472
+  },
+  {
+   "epoca": 15,
+   "train_loss": 0.10723117094212821,
+   "pasos": 816,
+   "val_loss": 0.11812087744157045
+  },
+  {
+   "epoca": 16,
+   "train_loss": 0.10636470974067659,
+   "pasos": 867,
+   "val_loss": 0.1180615787187535
+  }
+ ]
+}

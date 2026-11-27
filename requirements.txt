@@ -1,0 +1,15 @@
+# Entorno del proyecto (Python 3.12). Versiones fijas para reproducibilidad.
+# PyTorch con CUDA 12.4:  pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+# (sin GPU funciona igual con la rueda CPU: pip install torch==2.6.0)
+torch==2.6.0
+numpy==2.5.5
+pandas==3.1.1
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+pyyaml==6.0.4
+optuna==5.1.0
+holidays==0.109
+tqdm==4.70.1

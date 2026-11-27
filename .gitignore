@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Datos crudos (demasiado grandes); los procesados sí se versionan
+*.csv.gz.part
+Base_de_Datos_de_Transporte_doce_meses.csv
+DIVIPOLA.csv
+.codegraph/
+
+# Salidas de demo / modificación en vivo (no son resultados finales)
+modulo1_demanda/resultados/*_demo*
+modulo1_demanda/resultados/*_mod*
+modulo1_demanda/modelos/*_demo*
+modulo1_demanda/modelos/*_mod*

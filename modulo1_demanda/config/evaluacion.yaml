@@ -1,0 +1,17 @@
+# Particiones de evaluación (origen rodante semanal, pronóstico directo multi-horizonte)
+horizonte: 30
+origen_dia_semana: 6          # 0=lunes ... 6=domingo
+validacion:
+  # los 30 días de horizonte (T+1..T+30) deben caer dentro de este rango (antes del hueco de reporte)
+  horizonte_desde: "2025-09-01"
+  horizonte_hasta: "2025-11-29"
+prueba:
+  primer_origen: "2026-02-08"
+  # T+30 <= último día confiable (no marcado como incompleto) de la base
+bloques_horizonte: [[1, 7], [8, 14], [15, 30]]
+tau: 0.9
+semillas: 30
+
+# Rutas usadas para ajustar los modelos de referencia: todas (las de series_diarias) | evaluacion
+referencias:
+  rutas_entrenamiento: todas

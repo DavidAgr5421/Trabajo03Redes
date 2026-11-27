@@ -1,0 +1,35 @@
+# Hiperparametros por defecto de las redes (Parte B). Todo se puede sobreescribir por CLI:
+#   python src/entrenar.py --modelo rnn --bloque validacion --set cell=gru --set unidades=96 --set lr=0.003
+# La configuracion efectiva = comun + seccion del modelo (mlp | rnn). Los valores de --set se
+# interpretan con yaml.safe_load (numeros, booleanos, null, cadenas).
+comun:
+  H: 30                  # horizonte (dias)
+  L: 28                  # ventana de pasado (dias)
+  perdida: negbin        # poisson | negbin (NLL ponderada por 1/escala de ruta)
+  salida: relativa       # relativa (residual multiplicativo sobre naive estacional) | absoluta
+  base: media4           # media4 | semana (solo salida relativa: base del residual multiplicativo)
+  rutas_entrenamiento: todas   # todas (las de series_diarias) | evaluacion (solo evaluar=True)
+  tau: 0.9               # cuantil de la salida q
+  lambda_cuantil: 1.0    # peso del pinball en la perdida total
+  dim_embedding_ruta: 8
+  optimizador: adamw     # adam | adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  max_epocas: 40
+  paciencia: 6           # epocas sin mejora de la validacion interna
+  semilla: 0
+  dispositivo: auto      # auto | cpu | cuda
+
+mlp:
+  capas: 2               # capas densas ocultas
+  unidades: 128
+  dropout: 0.2
+
+rnn:
+  cell: lstm             # lstm | gru
+  capas: 1               # capas recurrentes
+  unidades: 64           # estado oculto recurrente
+  capas_densas: 1        # capas densas ocultas despues del codificador
+  unidades_densas: 128
+  dropout: 0.2

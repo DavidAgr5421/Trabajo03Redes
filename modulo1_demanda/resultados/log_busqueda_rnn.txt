@@ -1,0 +1,44 @@
+trial   0 MAE   1230.2 cob 0.43 ep  3  11.3s
+trial   1 MAE    767.0 cob 0.88 ep  6  13.6s
+trial   2 MAE    725.3 cob 0.93 ep 18  26.5s
+trial   3 MAE    748.8 cob 0.86 ep  0  14.3s
+trial   4 MAE    755.6 cob 0.87 ep  0   6.7s
+trial   5 MAE    696.2 cob 0.91 ep  2  10.5s
+trial   6 MAE    787.3 cob 0.91 ep 29  15.9s
+trial   7 MAE    757.8 cob 0.87 ep  3   5.7s
+trial   8 MAE    795.3 cob 0.89 ep  0  11.8s
+trial   9 MAE    759.9 cob 0.86 ep  1   8.2s
+trial  10 MAE    649.9 cob 0.85 ep 12  17.9s
+trial  11 MAE    685.6 cob 0.91 ep  1   7.8s
+trial  12 MAE    682.0 cob 0.82 ep 12  22.9s
+trial  13 MAE    746.5 cob 0.75 ep  8  13.9s
+trial  14 MAE    722.4 cob 0.87 ep  9   6.0s
+trial  15 MAE    691.1 cob 0.81 ep 17  24.7s
+trial  16 MAE    689.2 cob 0.90 ep  0   7.7s
+trial  17 MAE    648.7 cob 0.85 ep  4  11.8s
+trial  18 MAE    928.2 cob 0.66 ep  2   6.4s
+trial  19 MAE    785.3 cob 0.79 ep  5  14.2s
+trial  20 MAE    652.0 cob 0.85 ep  4   6.0s
+trial  21 MAE    715.1 cob 0.79 ep  8   9.4s
+trial  22 MAE    794.5 cob 0.89 ep  1   6.4s
+trial  23 MAE    661.9 cob 0.86 ep  4  12.5s
+trial  24 MAE    659.5 cob 0.87 ep  4   9.6s
+trial  25 MAE    881.8 cob 0.96 ep 11  11.3s
+trial  26 MAE    816.9 cob 0.72 ep  4   8.6s
+trial  27 MAE    637.4 cob 0.86 ep  4   7.6s
+trial  28 MAE   1082.7 cob 0.97 ep 11   8.4s
+trial  29 MAE    842.8 cob 0.95 ep  7   4.0s
+trial  30 MAE    804.3 cob 0.74 ep  8   7.0s
+trial  31 MAE    669.1 cob 0.93 ep  0   3.2s
+trial  32 MAE    670.1 cob 0.83 ep  6   6.0s
+trial  33 MAE    663.6 cob 0.89 ep  3   4.8s
+trial  34 MAE    664.2 cob 0.83 ep  6   5.8s
+trial  35 MAE    641.4 cob 0.88 ep  6   6.1s
+trial  36 MAE    638.2 cob 0.86 ep 11   5.2s
+trial  37 MAE    638.0 cob 0.87 ep 11   5.1s
+trial  38 MAE    647.4 cob 0.85 ep  5   3.4s
+trial  39 MAE    636.8 cob 0.86 ep 22   8.2s
+
+Mejor trial 39: MAE validacion 636.8
+{'L': 42, 'cell': 'gru', 'capas': 3, 'unidades': 128, 'capas_densas': 2, 'unidades_densas': 256, 'dropout': 0.15767773255108827, 'weight_decay': 1.4299711437375093e-05, 'lr': 0.00016579637547079005, 'batch_size': 256, 'perdida': 'negbin', 'salida': 'relativa', 'base': 'media4', 'lambda_cuantil': 2.22653334755545, 'dim_embedding_ruta': 8}
+Busqueda rnn: 40 trials completos en 396 s

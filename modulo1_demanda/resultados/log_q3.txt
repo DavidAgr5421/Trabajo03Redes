@@ -1,0 +1,57 @@
+MAE prueba referencias: {'naive_estacional': 627.5, 'regresion_poisson': 655.7} -> mejor: naive_estacional
+MAE medio prueba redes: {'mlp': 692.3, 'rnn': 691.5} -> mejor: rnn
+
+Operación por ruta (ocupación 0.85):
+                clase  cap  dist_km  ciclo_h  vueltas  asientos_veh_dia
+ruta_id                                                                
+11001-25740  microbus   12    24.15     1.88        9               108
+11001-15759    buseta   19   177.29     7.45        2                38
+76001-11001       bus   40   300.98    11.94        1                40
+11001-76001    buseta   19   300.98    11.94        1                19
+15759-11001    buseta   19   177.29     7.45        2                38
+73001-11001       bus   40   122.91     5.47        3               120
+11001-25307  microbus   12    85.26     4.10        4                48
+25307-11001    buseta   19    85.26     4.10        4                76
+05001-05615  microbus   12    25.16     1.92        9               108
+52356-76001       bus   40   313.54    12.40        1                40
+
+=== Q3 resumen, alcance: primer_origen (ocupación 0.85) ===
+                             modelo demanda % sin atender pax sin atender veh-día plan veh-día sobrantes veh-día faltantes
+naive_estacional (mejor_referencia) puntual          1.15           10860        25970              2803               659
+naive_estacional (mejor_referencia)     P90          0.09             828        39221             15421                26
+                    rnn (mejor_red) puntual   3.16 ± 1.24   29920 ± 11782 25057 ± 1542       3007 ± 1033        1776 ± 515
+                    rnn (mejor_red)     P90   0.44 ± 0.14     4182 ± 1356 32635 ± 1984       9061 ± 1866         251 ± 122
+(veh-día reales requeridos: 23826)
+
+Costo con c_v/c_u = 10 (c_u = 1):
+          modelo demanda  costo_media  costo_sd  ganador
+naive_estacional puntual      38890.0       0.0     True
+naive_estacional     P90     155038.0       0.0    False
+             rnn puntual      59990.0    3288.7    False
+             rnn     P90      94788.6   17383.3    False
+Ganador por razón c_v/c_u: 0.1: naive_estacional/P90; 0.2: naive_estacional/P90; 0.5: naive_estacional/P90; 1: rnn/P90; 2: naive_estacional/puntual; 3: naive_estacional/puntual; 5: naive_estacional/puntual; 7.5: naive_estacional/puntual; 10: naive_estacional/puntual; 15: naive_estacional/puntual; 20: naive_estacional/puntual
+
+=== Q3 resumen, alcance: todos (ocupación 0.85) ===
+                             modelo demanda % sin atender pax sin atender  veh-día plan veh-día sobrantes veh-día faltantes
+naive_estacional (mejor_referencia) puntual          2.95          107960         98655              9805              6395
+naive_estacional (mejor_referencia)     P90          0.36           13248        148868             54238               615
+                    rnn (mejor_red) puntual   4.19 ± 1.61  153397 ± 58799  93380 ± 5669       8219 ± 2747      10084 ± 2946
+                    rnn (mejor_red)     P90   0.68 ± 0.27    24767 ± 9930 121502 ± 7255      28013 ± 6367        1756 ± 918
+(veh-día reales requeridos: 95245)
+
+Costo con c_v/c_u = 10 (c_u = 1):
+          modelo demanda  costo_media  costo_sd  ganador
+naive_estacional puntual     206010.0       0.0     True
+naive_estacional     P90     555628.0       0.0    False
+             rnn puntual     235589.4   33114.6    False
+             rnn     P90     304893.6   54134.8    False
+Ganador por razón c_v/c_u: 0.1: naive_estacional/P90; 0.2: naive_estacional/P90; 0.5: rnn/P90; 1: rnn/P90; 2: rnn/P90; 3: rnn/P90; 5: naive_estacional/puntual; 7.5: naive_estacional/puntual; 10: naive_estacional/puntual; 15: naive_estacional/puntual; 20: naive_estacional/puntual
+
+Newsvendor: asientos por vehículo-día medios = 64; tau* = 1/(1 + r/64); tau* = 0.9 equivale a c_v/c_u = 7.1 pasajeros por vehículo-día sobrante.
+
+¿Justifica la red su complejidad? (todos los orígenes, c_v/c_u = 10)
+modelo demanda  dif_vs_ref_media  dif_vs_ref_sd  frac_semillas_red_mejor         veredicto
+   rnn puntual          29579.43       33114.57                     0.17    indistinguible
+   rnn     P90        -250734.37       54134.77                     1.00 red mejor (>2 sd)
+
+Guardado: D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\resultados\q3_resumen.csv, D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\resultados\q3_costos.csv, D:\Estudio\NACHO\10mo Semestre\Redes\Entrega3\Trabajo03Redes\modulo1_demanda\resultados\q3_detalle.parquet

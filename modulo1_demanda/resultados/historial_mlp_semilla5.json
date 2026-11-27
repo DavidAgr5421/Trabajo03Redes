@@ -1,0 +1,56 @@
+{
+ "semilla": 5,
+ "validacion": [
+  {
+   "epoca": 0,
+   "train_loss": 0.1439356848478963,
+   "pasos": 51,
+   "val_loss": 0.12057124910674252
+  },
+  {
+   "epoca": 1,
+   "train_loss": 0.12869705479307245,
+   "pasos": 102,
+   "val_loss": 0.12266187664639615
+  },
+  {
+   "epoca": 2,
+   "train_loss": 0.1255183252981671,
+   "pasos": 153,
+   "val_loss": 0.12395745029284834
+  },
+  {
+   "epoca": 3,
+   "train_loss": 0.12348849443524547,
+   "pasos": 204,
+   "val_loss": 0.12396952459435602
+  },
+  {
+   "epoca": 4,
+   "train_loss": 0.12229167410437354,
+   "pasos": 255,
+   "val_loss": 0.1215937443076729
+  },
+  {
+   "epoca": 5,
+   "train_loss": 0.12155678354312512,
+   "pasos": 306,
+   "val_loss": 0.12238318250126107
+  },
+  {
+   "epoca": 6,
+   "train_loss": 0.11908917510700111,
+   "pasos": 357,
+   "val_loss": 0.12076140567200987
+  }
+ ],
+ "mejor_epoca": 0,
+ "mejor_paso": 51,
+ "prueba_pasos": [
+  {
+   "epoca": 0,
+   "train_loss": 0.13799815694044065,
+   "pasos": 51
+  }
+ ]
+}
