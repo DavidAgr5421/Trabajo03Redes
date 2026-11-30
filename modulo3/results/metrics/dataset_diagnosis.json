@@ -1,0 +1,67 @@
+{
+  "users": 999,
+  "destinations": 1000,
+  "reviews": 999,
+  "history": 999,
+  "unique_review_pairs": 999,
+  "unique_history_pairs": 999,
+  "combined_pairs": 1998,
+  "overlap_pairs": 0,
+  "matrix_density": 0.002,
+  "matrix_sparsity": 0.998,
+  "matrix_universe": "Unique UserID-DestinationID pairs from reviews union history",
+  "interactions_per_user": {
+    "min": 1,
+    "median": 2.0,
+    "mean": 2.3286713286713288,
+    "max": 7,
+    "users_with_at_most_2": 532,
+    "proportion_users_with_at_most_2": 0.5325325325325325
+  },
+  "interactions_per_destination": {
+    "min": 1,
+    "median": 2.0,
+    "mean": 2.30715935334873,
+    "max": 7,
+    "destinations_with_at_most_2": 541,
+    "top10_destination_share": 0.03203203203203203
+  },
+  "missing_values": {
+    "users": 0,
+    "destinations": 0,
+    "reviews": 0,
+    "history": 0
+  },
+  "duplicate_rows": {
+    "users": 0,
+    "destinations": 0,
+    "reviews": 0,
+    "history": 0
+  },
+  "user_ids_missing": [],
+  "destination_ids_missing": [],
+  "review_rating_counts": {
+    "1": 198,
+    "2": 199,
+    "3": 185,
+    "4": 216,
+    "5": 201
+  },
+  "history_rating_counts": {
+    "1": 206,
+    "2": 228,
+    "3": 201,
+    "4": 183,
+    "5": 181
+  },
+  "history_date_range": [
+    "2024-01-01",
+    "2024-03-20"
+  ],
+  "provenance": {
+    "kaggle_source": "https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset",
+    "source_owner": "Aman Mehra",
+    "dataset_title": "Travel Recommendation Dataset",
+    "real_or_synthetic": "not declared by the local dataset files; the source does not require an unsupported synthetic classification"
+  }
+}

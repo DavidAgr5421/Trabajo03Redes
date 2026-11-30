@@ -1,0 +1,1067 @@
+{
+  "runs": [
+    {
+      "seed": 1000,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.002173913043478261,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.0048023030569722455,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.02608695652173913,
+          "ndcg": 0.008031472580981193,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.287,
+        "top10_destination_share": 0.23956521739130435,
+        "gini": 0.8922295652173915,
+        "unique_destinations_recommended": 287
+      },
+      "best_epoch": 6,
+      "stopped_epoch": 10,
+      "elapsed_seconds": 21.084318971999892
+    },
+    {
+      "seed": 1001,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.0018725067742321438,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0034212336747018054,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.004563188174863516,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.095,
+        "top10_destination_share": 0.48,
+        "gini": 0.9684982608695654,
+        "unique_destinations_recommended": 95
+      },
+      "best_epoch": 7,
+      "stopped_epoch": 11,
+      "elapsed_seconds": 15.28709231799985
+    },
+    {
+      "seed": 1002,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.004308939048524332,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.21,
+        "top10_destination_share": 0.32913043478260867,
+        "gini": 0.9316860869565218,
+        "unique_destinations_recommended": 210
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 19.851677290000225
+    },
+    {
+      "seed": 1003,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.006029794814063225,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.006029794814063225,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.007204743311573311,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.154,
+        "top10_destination_share": 0.41304347826086957,
+        "gini": 0.9539365217391305,
+        "unique_destinations_recommended": 154
+      },
+      "best_epoch": 3,
+      "stopped_epoch": 7,
+      "elapsed_seconds": 12.642530027000248
+    },
+    {
+      "seed": 1004,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.0034297639751057775,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.171,
+        "top10_destination_share": 0.3847826086956522,
+        "gini": 0.9409634782608696,
+        "unique_destinations_recommended": 171
+      },
+      "best_epoch": 7,
+      "stopped_epoch": 11,
+      "elapsed_seconds": 11.553431323999575
+    },
+    {
+      "seed": 1005,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.005719412507764038,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0004347826086956522,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.005719412507764038,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.247,
+        "top10_destination_share": 0.31217391304347825,
+        "gini": 0.9188391304347827,
+        "unique_destinations_recommended": 247
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 10.972224750999885
+    },
+    {
+      "seed": 1006,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.007090998928571556,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.008080869575080045,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.163,
+        "top10_destination_share": 0.3760869565217391,
+        "gini": 0.9446121739130435,
+        "unique_destinations_recommended": 163
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 9.204136117999951
+    },
+    {
+      "seed": 1007,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.006220332861188666,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.006220332861188666,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0010869565217391304,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.009439114529597998,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.148,
+        "top10_destination_share": 0.4956521739130435,
+        "gini": 0.9591252173913045,
+        "unique_destinations_recommended": 148
+      },
+      "best_epoch": 3,
+      "stopped_epoch": 7,
+      "elapsed_seconds": 5.996265525999661
+    },
+    {
+      "seed": 1008,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0004347826086956522,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.0014492753623188406,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.0034626630234648897,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.143,
+        "top10_destination_share": 0.4256521739130435,
+        "gini": 0.9540826086956522,
+        "unique_destinations_recommended": 143
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 10.077275410999391
+    },
+    {
+      "seed": 1009,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.006521739130434782,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.008070466030904444,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0015217391304347828,
+          "recall": 0.030434782608695653,
+          "ndcg": 0.012195948328403762,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.118,
+        "top10_destination_share": 0.4726086956521739,
+        "gini": 0.9631513043478261,
+        "unique_destinations_recommended": 118
+      },
+      "best_epoch": 3,
+      "stopped_epoch": 7,
+      "elapsed_seconds": 8.90521957799956
+    },
+    {
+      "seed": 1010,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0002173913043478261,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.0011749484975100857,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.116,
+        "top10_destination_share": 0.4673913043478261,
+        "gini": 0.9610200000000002,
+        "unique_destinations_recommended": 116
+      },
+      "best_epoch": 5,
+      "stopped_epoch": 9,
+      "elapsed_seconds": 9.129741333000311
+    },
+    {
+      "seed": 1011,
+      "metrics": {
+        "5": {
+          "precision": 0.0026086956521739132,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.005728388544817107,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.002173913043478261,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.00872639080760561,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0015217391304347826,
+          "recall": 0.030434782608695653,
+          "ndcg": 0.01092620830677872,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.086,
+        "top10_destination_share": 0.6326086956521739,
+        "gini": 0.9783591304347827,
+        "unique_destinations_recommended": 86
+      },
+      "best_epoch": 7,
+      "stopped_epoch": 11,
+      "elapsed_seconds": 10.142408771000191
+    },
+    {
+      "seed": 1012,
+      "metrics": {
+        "5": {
+          "precision": 0.0026086956521739132,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.010869565217391304,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.002173913043478261,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.013575644172396614,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0010869565217391304,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.013575644172396614,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.183,
+        "top10_destination_share": 0.4360869565217391,
+        "gini": 0.9466660869565218,
+        "unique_destinations_recommended": 183
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 16.095467150999866
+    },
+    {
+      "seed": 1013,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0025656296607907353,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.004697454807460938,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.138,
+        "top10_destination_share": 0.4860869565217391,
+        "gini": 0.9605982608695653,
+        "unique_destinations_recommended": 138
+      },
+      "best_epoch": 5,
+      "stopped_epoch": 9,
+      "elapsed_seconds": 11.52967449100015
+    },
+    {
+      "seed": 1014,
+      "metrics": {
+        "5": {
+          "precision": 0.0026086956521739132,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.005617520322696431,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.002173913043478261,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.008183149983487167,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0015217391304347828,
+          "recall": 0.030434782608695653,
+          "ndcg": 0.010179012861125044,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.274,
+        "top10_destination_share": 0.2808695652173913,
+        "gini": 0.9057504347826089,
+        "unique_destinations_recommended": 274
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 8.315898316999665
+    },
+    {
+      "seed": 1015,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0027431728416150328,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0010869565217391304,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.005987858965719216,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.116,
+        "top10_destination_share": 0.45521739130434785,
+        "gini": 0.9593878260869566,
+        "unique_destinations_recommended": 116
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 11.50574745799986
+    },
+    {
+      "seed": 1016,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0027060789550053094,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.004961537269002098,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.141,
+        "top10_destination_share": 0.44217391304347825,
+        "gini": 0.9586886956521741,
+        "unique_destinations_recommended": 141
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 6.681297729000107
+    },
+    {
+      "seed": 1017,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.002173913043478261,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.006428718898953231,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.001956521739130435,
+          "recall": 0.0391304347826087,
+          "ndcg": 0.011890699919483664,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.179,
+        "top10_destination_share": 0.42,
+        "gini": 0.944593043478261,
+        "unique_destinations_recommended": 179
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 7.1926041599999735
+    },
+    {
+      "seed": 1018,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0026804124889117822,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.00389320790478626,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.318,
+        "top10_destination_share": 0.3234782608695652,
+        "gini": 0.8909973913043479,
+        "unique_destinations_recommended": 318
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 7.982701349999843
+    },
+    {
+      "seed": 1019,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.0027431728416150328,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.005548703334771163,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0015217391304347828,
+          "recall": 0.030434782608695653,
+          "ndcg": 0.009869046354346031,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.285,
+        "top10_destination_share": 0.2526086956521739,
+        "gini": 0.8962826086956523,
+        "unique_destinations_recommended": 285
+      },
+      "best_epoch": 5,
+      "stopped_epoch": 9,
+      "elapsed_seconds": 8.400845204999314
+    },
+    {
+      "seed": 1020,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0004347826086956522,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.006697723081976694,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.122,
+        "top10_destination_share": 0.4917391304347826,
+        "gini": 0.9634756521739132,
+        "unique_destinations_recommended": 122
+      },
+      "best_epoch": 5,
+      "stopped_epoch": 9,
+      "elapsed_seconds": 8.90411613499964
+    },
+    {
+      "seed": 1021,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.007345828349745023,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.02608695652173913,
+          "ndcg": 0.010739564494258976,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.07,
+        "top10_destination_share": 0.5508695652173913,
+        "gini": 0.975813043478261,
+        "unique_destinations_recommended": 70
+      },
+      "best_epoch": 6,
+      "stopped_epoch": 10,
+      "elapsed_seconds": 8.744066006999674
+    },
+    {
+      "seed": 1022,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.007090998928571554,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.00839982499667582,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.00839982499667582,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.248,
+        "top10_destination_share": 0.3247826086956522,
+        "gini": 0.918848695652174,
+        "unique_destinations_recommended": 248
+      },
+      "best_epoch": 1,
+      "stopped_epoch": 5,
+      "elapsed_seconds": 8.444756084000801
+    },
+    {
+      "seed": 1023,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.004917085885093294,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.004917085885093294,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.00717899090434251,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.332,
+        "top10_destination_share": 0.2821739130434783,
+        "gini": 0.8846721739130436,
+        "unique_destinations_recommended": 332
+      },
+      "best_epoch": 3,
+      "stopped_epoch": 7,
+      "elapsed_seconds": 7.920553185000244
+    },
+    {
+      "seed": 1024,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0038558817705849637,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.002173913043478261,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.007741075376765418,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0015217391304347826,
+          "recall": 0.030434782608695653,
+          "ndcg": 0.009958686772397814,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.211,
+        "top10_destination_share": 0.37869565217391304,
+        "gini": 0.9425573913043479,
+        "unique_destinations_recommended": 211
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 8.29185293699993
+    },
+    {
+      "seed": 1025,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.002173913043478261,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.003623188405797101,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0006521739130434783,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.004765142905958812,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.124,
+        "top10_destination_share": 0.5639130434782609,
+        "gini": 0.969033043478261,
+        "unique_destinations_recommended": 124
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 10.66711111999939
+    },
+    {
+      "seed": 1026,
+      "metrics": {
+        "5": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.0033639374542134056,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.004672763522317672,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0010869565217391304,
+          "recall": 0.021739130434782608,
+          "ndcg": 0.006890374917950068,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.114,
+        "top10_destination_share": 0.4365217391304348,
+        "gini": 0.9627721739130435,
+        "unique_destinations_recommended": 114
+      },
+      "best_epoch": 7,
+      "stopped_epoch": 11,
+      "elapsed_seconds": 11.282056757000646
+    },
+    {
+      "seed": 1027,
+      "metrics": {
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0017391304347826088,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.005485942982067914,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.017391304347826087,
+          "ndcg": 0.005485942982067914,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.217,
+        "top10_destination_share": 0.3378260869565217,
+        "gini": 0.9299156521739131,
+        "unique_destinations_recommended": 217
+      },
+      "best_epoch": 4,
+      "stopped_epoch": 8,
+      "elapsed_seconds": 9.389048995999474
+    },
+    {
+      "seed": 1028,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.004347826086956522,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.005797101449275362,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0004347826086956522,
+          "recall": 0.008695652173913044,
+          "ndcg": 0.005797101449275362,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.234,
+        "top10_destination_share": 0.3421739130434783,
+        "gini": 0.92862,
+        "unique_destinations_recommended": 234
+      },
+      "best_epoch": 3,
+      "stopped_epoch": 7,
+      "elapsed_seconds": 8.415032011999756
+    },
+    {
+      "seed": 1029,
+      "metrics": {
+        "5": {
+          "precision": 0.0008695652173913044,
+          "recall": 0.004347826086956522,
+          "ndcg": 0.0018725067742321438,
+          "users_evaluated": 230
+        },
+        "10": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.013043478260869565,
+          "ndcg": 0.0048705090370206455,
+          "users_evaluated": 230
+        },
+        "20": {
+          "precision": 0.0013043478260869566,
+          "recall": 0.02608695652173913,
+          "ndcg": 0.008168630249139745,
+          "users_evaluated": 230
+        }
+      },
+      "catalog": {
+        "catalog_coverage": 0.21,
+        "top10_destination_share": 0.35695652173913045,
+        "gini": 0.9334017391304348,
+        "unique_destinations_recommended": 210
+      },
+      "best_epoch": 6,
+      "stopped_epoch": 10,
+      "elapsed_seconds": 8.863715405000221
+    }
+  ],
+  "failures": [],
+  "summary": {
+    "seeds_requested": 30,
+    "seeds_executed": 30,
+    "seeds_failed": 0,
+    "elapsed_seconds": 313.4729813169997,
+    "K5": {
+      "precision": {
+        "mean": 0.0009855072463768118,
+        "std": 0.0008462645315158753,
+        "best": 0.0026086956521739132,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.0026086956521739132,
+        "median": 0.0008695652173913044
+      },
+      "recall": {
+        "mean": 0.0049275362318840586,
+        "std": 0.004231322657579376,
+        "best": 0.013043478260869565,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.013043478260869565,
+        "median": 0.004347826086956522
+      },
+      "ndcg": {
+        "mean": 0.003165476696145048,
+        "std": 0.0027753365478950993,
+        "best": 0.010869565217391304,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.010869565217391304,
+        "median": 0.0030535551479142194
+      }
+    },
+    "K10": {
+      "precision": {
+        "mean": 0.0011014492753623187,
+        "std": 0.0006120419193487748,
+        "best": 0.002173913043478261,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.002173913043478261,
+        "median": 0.0008695652173913044
+      },
+      "recall": {
+        "mean": 0.011014492753623187,
+        "std": 0.006120419193487748,
+        "best": 0.021739130434782608,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.021739130434782608,
+        "median": 0.008695652173913044
+      },
+      "ndcg": {
+        "mean": 0.005105428815724542,
+        "std": 0.002971913683518002,
+        "best": 0.013575644172396614,
+        "worst": 0.0,
+        "min": 0.0,
+        "max": 0.013575644172396614,
+        "median": 0.005201514433580604
+      }
+    },
+    "K20": {
+      "precision": {
+        "mean": 0.0009782608695652175,
+        "std": 0.0004106892586450452,
+        "best": 0.001956521739130435,
+        "worst": 0.0002173913043478261,
+        "min": 0.0002173913043478261,
+        "max": 0.001956521739130435,
+        "median": 0.0008695652173913044
+      },
+      "recall": {
+        "mean": 0.019565217391304342,
+        "std": 0.008213785172900903,
+        "best": 0.0391304347826087,
+        "worst": 0.004347826086956522,
+        "min": 0.004347826086956522,
+        "max": 0.0391304347826087,
+        "median": 0.017391304347826087
+      },
+      "ndcg": {
+        "mean": 0.007255790562267041,
+        "std": 0.003012879337936219,
+        "best": 0.013575644172396614,
+        "worst": 0.0011749484975100857,
+        "min": 0.0011749484975100857,
+        "max": 0.013575644172396614,
+        "median": 0.007034682911146289
+      }
+    },
+    "catalog": {
+      "mean": 0.1818,
+      "std": 0.07127092554180987,
+      "best": 0.332,
+      "worst": 0.07,
+      "min": 0.07,
+      "max": 0.332,
+      "median": 0.167
+    }
+  }
+}

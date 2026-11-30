@@ -1,0 +1,26 @@
+{
+  "Popularity": {
+    "catalog_coverage": 0.011,
+    "top10_destination_share": 0.9921739130434782,
+    "gini": 0.9899373913043479,
+    "unique_destinations_recommended": 11
+  },
+  "ItemKNN": {
+    "catalog_coverage": 0.119,
+    "top10_destination_share": 0.9282608695652174,
+    "gini": 0.9838069565217393,
+    "unique_destinations_recommended": 119
+  },
+  "MatrixFactorization": {
+    "catalog_coverage": 0.091,
+    "top10_destination_share": 0.9004347826086957,
+    "gini": 0.9837,
+    "unique_destinations_recommended": 91
+  },
+  "ContentNCF": {
+    "catalog_coverage": 0.186,
+    "top10_destination_share": 0.3426086956521739,
+    "gini": 0.9371513043478261,
+    "unique_destinations_recommended": 186
+  }
+}

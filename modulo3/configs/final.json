@@ -1,0 +1,52 @@
+{
+  "seed": 42,
+  "k_values": [5, 10, 20],
+  "evaluation_k": 10,
+  "val_fraction": 0.15,
+  "test_fraction": 0.15,
+  "neural": {
+    "embedding_dim": 8,
+    "hidden_dim": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.00001,
+    "dropout": 0.2,
+    "epochs": 30,
+    "batch_size": 512,
+    "negatives": 4,
+    "patience": 4
+  },
+  "hyperparameter_search": {
+    "configurations": [
+      {"embedding_dim": 8, "hidden_dim": 16, "learning_rate": 0.001, "weight_decay": 0.00001, "batch_size": 512},
+      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.001, "weight_decay": 0.00001, "batch_size": 512},
+      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.0005, "weight_decay": 0.00001, "batch_size": 256}
+    ]
+  },
+  "item_knn": {
+    "k": 30
+  },
+  "popularity": {
+    "count_weight": 0.7,
+    "rating_weight": 0.3
+  },
+  "profile_recommendation": {
+    "type_or_state_bonus": 2.0,
+    "large_group_bonus": 0.5,
+    "large_group_min_size": 4
+  },
+  "marketing": {
+    "hypothetical_rates": [0.01, 0.02, 0.05]
+  },
+  "matrix_factorization": {
+    "factors": 20
+  },
+  "seed_experiment": {
+    "start_seed": 1000,
+    "count": 30
+  },
+  "paths": {
+    "data": "data",
+    "results": "results",
+    "reports": "reports"
+  }
+}

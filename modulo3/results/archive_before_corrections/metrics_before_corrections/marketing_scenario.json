@@ -1,0 +1,14 @@
+{
+  "destination_id": 987,
+  "destination_name": "Goa Beaches",
+  "destination_type": "Beach",
+  "popularity_observed": 9.499811031053753,
+  "segment_size": 333,
+  "model_score": 9.499811031053753,
+  "scenario_assumptions": [
+    "The available interactions do not contain marketing or conversion outcomes.",
+    "The estimate is a hypothetical exposure scenario, not a probability of purchase.",
+    "Potential conversions are omitted because no click, booking, cost, or campaign outcome is available."
+  ],
+  "limitation": "This is not a calibrated conversion forecast."
+}

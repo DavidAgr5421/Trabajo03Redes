@@ -1,0 +1,15 @@
+{
+  "checkpoint": "/home/alejandro/Documentos/University/Redes Neuronales y Algoritmos bios-inpirados/modulo3/results/models/content_ncf.pt",
+  "trainable_parameters": 16985,
+  "embedding_dim": 8,
+  "hidden_dim": 16,
+  "learning_rate": 0.001,
+  "negatives_per_user": 4,
+  "weight_decay": 1e-05,
+  "seed": 42,
+  "patience": 4,
+  "best_epoch": 6,
+  "stopped_epoch": 10,
+  "restored_best_state": true,
+  "checkpoint_load_equivalent": true
+}
