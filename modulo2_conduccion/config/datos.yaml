@@ -1,0 +1,42 @@
+# Configuración de datos y particiones sin fuga (Módulo 2: Conducción Distractiva)
+# Dataset: Multi-Class Driver Behavior Image Dataset (Afridi et al., 2024/2025, Data in Brief)
+# Mendeley Data DOI: 10.17632/6y3g6vs2k4.2
+
+dataset:
+  mendeley_id: "6y3g6vs2k4"
+  version: 2
+  raw_dir: "modulo2_conduccion/data/raw"
+  processed_dir: "modulo2_conduccion/data/processed"
+
+clases:
+  - "Safe Driving"
+  - "Turning"
+  - "Texting on Phone"
+  - "Talking on the Phone"
+  - "Other"
+
+alerta:
+  sin_alerta:
+    - "Safe Driving"
+    - "Turning"
+  con_alerta:
+    - "Texting on Phone"
+    - "Talking on the Phone"
+    - "Other"
+
+deduplicacion:
+  # Distancia de Hamming máxima en dHash (64 bits) para agrupar imágenes casi idénticas
+  # en el mismo clúster antes de particionar, evitando fuga entre train/val/test.
+  hash_size: 8
+  max_hamming_dist: 2
+
+particiones:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  semilla_split: 42
+
+imagen:
+  tamano: 224
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]

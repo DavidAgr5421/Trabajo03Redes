@@ -1,0 +1,9 @@
+# Configuración de política de alertas y análisis de costos (Pregunta de negocio 1)
+# Costos relativos por error en cabina de bus intermunicipal:
+#   c_fn: costo de una distracción NO detectada (riesgo de siniestro vial)
+#   c_fp: costo de una falsa alarma (fatiga de alerta / distracción auditiva al conductor)
+alertas:
+  umbrales: [0.10, 0.20, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 0.80, 0.90]
+  # Razones de costo c_fn / c_fp a evaluar en el análisis de sensibilidad
+  razones_costo_fn_fp: [1.0, 2.0, 3.0, 5.0, 8.0, 10.0]
+  razon_recomendada: 5.0

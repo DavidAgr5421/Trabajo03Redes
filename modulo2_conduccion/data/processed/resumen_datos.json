@@ -1,0 +1,70 @@
+{
+  "n_imagenes_total": 7276,
+  "n_corruptas_omitidas": 10,
+  "n_clases": 5,
+  "clases": [
+    "Safe Driving",
+    "Turning",
+    "Texting on Phone",
+    "Talking on the Phone",
+    "Other"
+  ],
+  "n_duplicados_exactos_sha256": 0,
+  "n_clusters_dhash": 3341,
+  "max_hamming_dist": 2,
+  "particiones_conteo": {
+    "train": 5090,
+    "val": 1094,
+    "test": 1092
+  },
+  "distribucion_clase_particion": {
+    "Other": {
+      "test": 183,
+      "train": 820,
+      "val": 181
+    },
+    "Safe Driving": {
+      "test": 310,
+      "train": 1146,
+      "val": 223
+    },
+    "Talking on the Phone": {
+      "test": 204,
+      "train": 1068,
+      "val": 241
+    },
+    "Texting on Phone": {
+      "test": 193,
+      "train": 1119,
+      "val": 249
+    },
+    "Turning": {
+      "test": 202,
+      "train": 937,
+      "val": 200
+    }
+  },
+  "resoluciones_top10": {
+    "640x480": 6629,
+    "683x384": 183,
+    "3072x4096": 182,
+    "2460x3280": 135,
+    "4096x3072": 80,
+    "4032x3024": 32,
+    "720x1280": 8,
+    "3280x2460": 1,
+    "2565x3707": 1,
+    "3120x4160": 1
+  },
+  "ancho_min_med_max": [
+    576,
+    640,
+    4096
+  ],
+  "alto_min_med_max": [
+    384,
+    480,
+    4160
+  ],
+  "fuga_sha256_verificada": 0
+}

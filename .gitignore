@@ -6,6 +6,8 @@ __pycache__/
 *.csv.gz.part
 Base_de_Datos_de_Transporte_doce_meses.csv
 DIVIPOLA.csv
+modulo2_conduccion/data/raw/
+modulo2_conduccion/data/processed/images_256/
 .codegraph/
 
 # Salidas de demo / modificación en vivo (no son resultados finales)

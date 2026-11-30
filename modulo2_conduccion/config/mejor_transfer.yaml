@@ -1,0 +1,10 @@
+backbone: resnet18
+unfreeze_blocks: 2
+dropout: 0.218456079008858
+lr_head: 0.00027584468994413863
+lr_backbone: 4.731591396896668e-05
+weight_decay: 0.00017489966737814584
+batch_size: 64
+optimizador: adamw
+aug_strength: light
+label_smoothing: 0.1

@@ -1,0 +1,9 @@
+canales_base: 24
+n_bloques: 4
+dropout: 0.27885015144705094
+lr: 0.001979173361354395
+weight_decay: 0.0012544051430643322
+batch_size: 64
+optimizador: adamw
+aug_strength: medium
+label_smoothing: 0.0
