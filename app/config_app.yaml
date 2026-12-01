@@ -1,0 +1,17 @@
+# Enlaces que muestra la página de inicio. Deje vacío ("") lo que aún no esté publicado:
+# la app mostrará "próximamente".
+enlaces:
+  reporte_tecnico: "https://davidagr5421.github.io/Trabajo03Redes/"
+  repositorio: "https://github.com/DavidAgr5421/Trabajo03Redes"
+  video_promocional: ""
+  videos_contribucion:        # un elemento por integrante: nombre y enlace al video
+    - nombre: "Integrante 1 — Módulo 1 (Parte A)"
+      url: ""
+    - nombre: "Integrante 2 — Módulo 1 (Parte B)"
+      url: ""
+    - nombre: "Integrante 3 — Módulo 2 (Parte A)"
+      url: ""
+    - nombre: "Integrante 4 — Módulo 2 (Parte B)"
+      url: ""
+    - nombre: "Integrante 5 — Módulo 3"
+      url: ""
