@@ -1,0 +1,2 @@
+familia,n_configuraciones_busqueda,tiempo_busqueda_s,C_mejor,parametros_entrenables,val_acc,val_f1_macro,test_acc,test_f1_macro,test_f1_ic95_bootstrap_inf,test_f1_ic95_bootstrap_sup,n_bootstrap
+logreg,7,20.44,0.1,2565,0.7769652650822669,0.7726086171705219,0.8415750915750916,0.8376813370157288,0.8161005340142945,0.8598472175765863,1000

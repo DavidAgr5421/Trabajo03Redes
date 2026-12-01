@@ -51,6 +51,7 @@ def main():
             correr(src / "busqueda.py", "--familia", fam, "--n_trials", a.n_trials)
         for fam in ("mlp", "rnn"):
             correr(src / "semillas.py", "--familia", fam, "--n_semillas", a.n_semillas, *sets)
+        correr(src / "tabla_comparacion.py")
     correr(src / "valor_pronostico.py", *q3)
     correr(src / "figuras_parteB.py")
     correr(src / "figuras_parteB.py", "--solo", "pronostico", "--origen", "ultimo")
