@@ -1,0 +1,1261 @@
+{
+  "users": [
+    {
+      "user_id": 1,
+      "profile": {
+        "Preferences": "Beaches, Historical",
+        "Gender": "Female",
+        "NumberOfAdults": 1,
+        "NumberOfChildren": 0
+      },
+      "history": [
+        {
+          "DestinationID": 941,
+          "Name": "Taj Mahal",
+          "Type": "Historical",
+          "State": "Uttar Pradesh",
+          "rating": 5.0,
+          "source": "history"
+        },
+        {
+          "DestinationID": 467,
+          "Name": "Goa Beaches",
+          "Type": "Beach",
+          "State": "Goa",
+          "rating": 3.0,
+          "source": "history"
+        }
+      ],
+      "recommendations": {
+        "Popularity": [
+          {
+            "DestinationID": 436,
+            "Name": "Taj Mahal",
+            "score": 5.3
+          },
+          {
+            "DestinationID": 805,
+            "Name": "Leh Ladakh",
+            "score": 4.58
+          },
+          {
+            "DestinationID": 408,
+            "Name": "Jaipur City",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 966,
+            "Name": "Taj Mahal",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 417,
+            "Name": "Goa Beaches",
+            "score": 4.4
+          },
+          {
+            "DestinationID": 872,
+            "Name": "Goa Beaches",
+            "score": 4.28
+          },
+          {
+            "DestinationID": 135,
+            "Name": "Leh Ladakh",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 983,
+            "Name": "Jaipur City",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 676,
+            "Name": "Taj Mahal",
+            "score": 4.16
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 4.15
+          }
+        ],
+        "ItemKNN": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          }
+        ],
+        "MatrixFactorization": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 5.0
+          }
+        ],
+        "ContentNCF": [
+          {
+            "DestinationID": 715,
+            "Name": "Leh Ladakh",
+            "score": 0.4698
+          },
+          {
+            "DestinationID": 859,
+            "Name": "Kerala Backwaters",
+            "score": 0.46632
+          },
+          {
+            "DestinationID": 682,
+            "Name": "Goa Beaches",
+            "score": 0.465384
+          },
+          {
+            "DestinationID": 197,
+            "Name": "Goa Beaches",
+            "score": 0.464725
+          },
+          {
+            "DestinationID": 607,
+            "Name": "Goa Beaches",
+            "score": 0.464619
+          },
+          {
+            "DestinationID": 874,
+            "Name": "Kerala Backwaters",
+            "score": 0.46394
+          },
+          {
+            "DestinationID": 382,
+            "Name": "Goa Beaches",
+            "score": 0.46383
+          },
+          {
+            "DestinationID": 424,
+            "Name": "Kerala Backwaters",
+            "score": 0.46375
+          },
+          {
+            "DestinationID": 622,
+            "Name": "Goa Beaches",
+            "score": 0.462373
+          },
+          {
+            "DestinationID": 564,
+            "Name": "Kerala Backwaters",
+            "score": 0.461949
+          }
+        ]
+      },
+      "interpretation": {
+        "potential_relevance": "Las recomendaciones pueden ser potencialmente relevantes cuando coinciden con las preferencias declaradas Beaches, Historical o con atributos presentes en el historial observado.",
+        "limitations": "La coincidencia de atributos no demuestra preferencia real ni conversión. Los scores no son probabilidades calibradas.",
+        "preferred_types": [
+          "Beaches",
+          "Historical"
+        ]
+      }
+    },
+    {
+      "user_id": 2,
+      "profile": {
+        "Preferences": "Nature, Adventure",
+        "Gender": "Male",
+        "NumberOfAdults": 2,
+        "NumberOfChildren": 2
+      },
+      "history": [
+        {
+          "DestinationID": 707,
+          "Name": "Goa Beaches",
+          "Type": "Beach",
+          "State": "Goa",
+          "rating": 5.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 385,
+          "Name": "Leh Ladakh",
+          "Type": "Adventure",
+          "State": "Jammu and Kashmir",
+          "rating": 5.0,
+          "source": "history"
+        },
+        {
+          "DestinationID": 437,
+          "Name": "Goa Beaches",
+          "Type": "Beach",
+          "State": "Goa",
+          "rating": 2.0,
+          "source": "history"
+        }
+      ],
+      "recommendations": {
+        "Popularity": [
+          {
+            "DestinationID": 436,
+            "Name": "Taj Mahal",
+            "score": 5.3
+          },
+          {
+            "DestinationID": 805,
+            "Name": "Leh Ladakh",
+            "score": 4.58
+          },
+          {
+            "DestinationID": 408,
+            "Name": "Jaipur City",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 966,
+            "Name": "Taj Mahal",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 417,
+            "Name": "Goa Beaches",
+            "score": 4.4
+          },
+          {
+            "DestinationID": 872,
+            "Name": "Goa Beaches",
+            "score": 4.28
+          },
+          {
+            "DestinationID": 135,
+            "Name": "Leh Ladakh",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 983,
+            "Name": "Jaipur City",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 676,
+            "Name": "Taj Mahal",
+            "score": 4.16
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 4.15
+          }
+        ],
+        "ItemKNN": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          }
+        ],
+        "MatrixFactorization": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 5.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 5.0
+          }
+        ],
+        "ContentNCF": [
+          {
+            "DestinationID": 197,
+            "Name": "Goa Beaches",
+            "score": 0.482848
+          },
+          {
+            "DestinationID": 167,
+            "Name": "Goa Beaches",
+            "score": 0.4804
+          },
+          {
+            "DestinationID": 622,
+            "Name": "Goa Beaches",
+            "score": 0.479891
+          },
+          {
+            "DestinationID": 949,
+            "Name": "Kerala Backwaters",
+            "score": 0.479192
+          },
+          {
+            "DestinationID": 338,
+            "Name": "Jaipur City",
+            "score": 0.477875
+          },
+          {
+            "DestinationID": 32,
+            "Name": "Goa Beaches",
+            "score": 0.477123
+          },
+          {
+            "DestinationID": 109,
+            "Name": "Kerala Backwaters",
+            "score": 0.476164
+          },
+          {
+            "DestinationID": 625,
+            "Name": "Leh Ladakh",
+            "score": 0.476016
+          },
+          {
+            "DestinationID": 980,
+            "Name": "Leh Ladakh",
+            "score": 0.475807
+          },
+          {
+            "DestinationID": 792,
+            "Name": "Goa Beaches",
+            "score": 0.475689
+          }
+        ]
+      },
+      "interpretation": {
+        "potential_relevance": "Las recomendaciones pueden ser potencialmente relevantes cuando coinciden con las preferencias declaradas Nature, Adventure o con atributos presentes en el historial observado.",
+        "limitations": "La coincidencia de atributos no demuestra preferencia real ni conversión. Los scores no son probabilidades calibradas.",
+        "preferred_types": [
+          "Nature",
+          "Adventure"
+        ]
+      }
+    },
+    {
+      "user_id": 3,
+      "profile": {
+        "Preferences": "City, Historical",
+        "Gender": "Female",
+        "NumberOfAdults": 2,
+        "NumberOfChildren": 0
+      },
+      "history": [
+        {
+          "DestinationID": 904,
+          "Name": "Kerala Backwaters",
+          "Type": "Nature",
+          "State": "Kerala",
+          "rating": 4.0,
+          "source": "history"
+        },
+        {
+          "DestinationID": 421,
+          "Name": "Taj Mahal",
+          "Type": "Historical",
+          "State": "Uttar Pradesh",
+          "rating": 4.0,
+          "source": "history"
+        }
+      ],
+      "recommendations": {
+        "Popularity": [
+          {
+            "DestinationID": 436,
+            "Name": "Taj Mahal",
+            "score": 5.3
+          },
+          {
+            "DestinationID": 805,
+            "Name": "Leh Ladakh",
+            "score": 4.58
+          },
+          {
+            "DestinationID": 408,
+            "Name": "Jaipur City",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 966,
+            "Name": "Taj Mahal",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 417,
+            "Name": "Goa Beaches",
+            "score": 4.4
+          },
+          {
+            "DestinationID": 872,
+            "Name": "Goa Beaches",
+            "score": 4.28
+          },
+          {
+            "DestinationID": 135,
+            "Name": "Leh Ladakh",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 983,
+            "Name": "Jaipur City",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 676,
+            "Name": "Taj Mahal",
+            "score": 4.16
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 4.15
+          }
+        ],
+        "ItemKNN": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          }
+        ],
+        "MatrixFactorization": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 4.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 4.0
+          }
+        ],
+        "ContentNCF": [
+          {
+            "DestinationID": 774,
+            "Name": "Kerala Backwaters",
+            "score": 0.452883
+          },
+          {
+            "DestinationID": 499,
+            "Name": "Kerala Backwaters",
+            "score": 0.450367
+          },
+          {
+            "DestinationID": 648,
+            "Name": "Jaipur City",
+            "score": 0.449552
+          },
+          {
+            "DestinationID": 227,
+            "Name": "Goa Beaches",
+            "score": 0.448784
+          },
+          {
+            "DestinationID": 284,
+            "Name": "Kerala Backwaters",
+            "score": 0.446591
+          },
+          {
+            "DestinationID": 167,
+            "Name": "Goa Beaches",
+            "score": 0.44611
+          },
+          {
+            "DestinationID": 712,
+            "Name": "Goa Beaches",
+            "score": 0.445641
+          },
+          {
+            "DestinationID": 179,
+            "Name": "Kerala Backwaters",
+            "score": 0.444376
+          },
+          {
+            "DestinationID": 758,
+            "Name": "Jaipur City",
+            "score": 0.444374
+          },
+          {
+            "DestinationID": 146,
+            "Name": "Taj Mahal",
+            "score": 0.443815
+          }
+        ]
+      },
+      "interpretation": {
+        "potential_relevance": "Las recomendaciones pueden ser potencialmente relevantes cuando coinciden con las preferencias declaradas City, Historical o con atributos presentes en el historial observado.",
+        "limitations": "La coincidencia de atributos no demuestra preferencia real ni conversión. Los scores no son probabilidades calibradas.",
+        "preferred_types": [
+          "City",
+          "Historical"
+        ]
+      }
+    },
+    {
+      "user_id": 4,
+      "profile": {
+        "Preferences": "Beaches, Historical",
+        "Gender": "Female",
+        "NumberOfAdults": 1,
+        "NumberOfChildren": 0
+      },
+      "history": [
+        {
+          "DestinationID": 84,
+          "Name": "Kerala Backwaters",
+          "Type": "Nature",
+          "State": "Kerala",
+          "rating": 1.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 867,
+          "Name": "Goa Beaches",
+          "Type": "Beach",
+          "State": "Goa",
+          "rating": 1.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 464,
+          "Name": "Kerala Backwaters",
+          "Type": "Nature",
+          "State": "Kerala",
+          "rating": 3.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 470,
+          "Name": "Leh Ladakh",
+          "Type": "Adventure",
+          "State": "Jammu and Kashmir",
+          "rating": 2.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 777,
+          "Name": "Goa Beaches",
+          "Type": "Beach",
+          "State": "Goa",
+          "rating": 5.0,
+          "source": "review"
+        }
+      ],
+      "recommendations": {
+        "Popularity": [
+          {
+            "DestinationID": 436,
+            "Name": "Taj Mahal",
+            "score": 5.3
+          },
+          {
+            "DestinationID": 805,
+            "Name": "Leh Ladakh",
+            "score": 4.58
+          },
+          {
+            "DestinationID": 408,
+            "Name": "Jaipur City",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 966,
+            "Name": "Taj Mahal",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 417,
+            "Name": "Goa Beaches",
+            "score": 4.4
+          },
+          {
+            "DestinationID": 872,
+            "Name": "Goa Beaches",
+            "score": 4.28
+          },
+          {
+            "DestinationID": 135,
+            "Name": "Leh Ladakh",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 983,
+            "Name": "Jaipur City",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 676,
+            "Name": "Taj Mahal",
+            "score": 4.16
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 4.15
+          }
+        ],
+        "ItemKNN": [
+          {
+            "DestinationID": 548,
+            "Name": "Jaipur City",
+            "score": 1.0
+          },
+          {
+            "DestinationID": 821,
+            "Name": "Taj Mahal",
+            "score": 1.0
+          },
+          {
+            "DestinationID": 864,
+            "Name": "Kerala Backwaters",
+            "score": 1.0
+          },
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          }
+        ],
+        "MatrixFactorization": [
+          {
+            "DestinationID": 548,
+            "Name": "Jaipur City",
+            "score": 3.064249
+          },
+          {
+            "DestinationID": 821,
+            "Name": "Taj Mahal",
+            "score": 3.064249
+          },
+          {
+            "DestinationID": 203,
+            "Name": "Jaipur City",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 645,
+            "Name": "Leh Ladakh",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 177,
+            "Name": "Goa Beaches",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 211,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 586,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 346,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 636,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          }
+        ],
+        "ContentNCF": [
+          {
+            "DestinationID": 648,
+            "Name": "Jaipur City",
+            "score": 0.454925
+          },
+          {
+            "DestinationID": 284,
+            "Name": "Kerala Backwaters",
+            "score": 0.454574
+          },
+          {
+            "DestinationID": 167,
+            "Name": "Goa Beaches",
+            "score": 0.45378
+          },
+          {
+            "DestinationID": 499,
+            "Name": "Kerala Backwaters",
+            "score": 0.452567
+          },
+          {
+            "DestinationID": 774,
+            "Name": "Kerala Backwaters",
+            "score": 0.452327
+          },
+          {
+            "DestinationID": 179,
+            "Name": "Kerala Backwaters",
+            "score": 0.450836
+          },
+          {
+            "DestinationID": 613,
+            "Name": "Jaipur City",
+            "score": 0.450738
+          },
+          {
+            "DestinationID": 197,
+            "Name": "Goa Beaches",
+            "score": 0.450448
+          },
+          {
+            "DestinationID": 947,
+            "Name": "Goa Beaches",
+            "score": 0.44858
+          },
+          {
+            "DestinationID": 712,
+            "Name": "Goa Beaches",
+            "score": 0.446716
+          }
+        ]
+      },
+      "interpretation": {
+        "potential_relevance": "Las recomendaciones pueden ser potencialmente relevantes cuando coinciden con las preferencias declaradas Beaches, Historical o con atributos presentes en el historial observado.",
+        "limitations": "La coincidencia de atributos no demuestra preferencia real ni conversión. Los scores no son probabilidades calibradas.",
+        "preferred_types": [
+          "Beaches",
+          "Historical"
+        ]
+      }
+    },
+    {
+      "user_id": 5,
+      "profile": {
+        "Preferences": "Nature, Adventure",
+        "Gender": "Female",
+        "NumberOfAdults": 2,
+        "NumberOfChildren": 2
+      },
+      "history": [
+        {
+          "DestinationID": 208,
+          "Name": "Jaipur City",
+          "Type": "City",
+          "State": "Rajasthan",
+          "rating": 3.0,
+          "source": "review"
+        },
+        {
+          "DestinationID": 425,
+          "Name": "Leh Ladakh",
+          "Type": "Adventure",
+          "State": "Jammu and Kashmir",
+          "rating": 3.0,
+          "source": "history"
+        }
+      ],
+      "recommendations": {
+        "Popularity": [
+          {
+            "DestinationID": 436,
+            "Name": "Taj Mahal",
+            "score": 5.3
+          },
+          {
+            "DestinationID": 805,
+            "Name": "Leh Ladakh",
+            "score": 4.58
+          },
+          {
+            "DestinationID": 408,
+            "Name": "Jaipur City",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 966,
+            "Name": "Taj Mahal",
+            "score": 4.52
+          },
+          {
+            "DestinationID": 417,
+            "Name": "Goa Beaches",
+            "score": 4.4
+          },
+          {
+            "DestinationID": 872,
+            "Name": "Goa Beaches",
+            "score": 4.28
+          },
+          {
+            "DestinationID": 135,
+            "Name": "Leh Ladakh",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 983,
+            "Name": "Jaipur City",
+            "score": 4.22
+          },
+          {
+            "DestinationID": 676,
+            "Name": "Taj Mahal",
+            "score": 4.16
+          },
+          {
+            "DestinationID": 55,
+            "Name": "Leh Ladakh",
+            "score": 4.15
+          }
+        ],
+        "ItemKNN": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 0.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 0.0
+          }
+        ],
+        "MatrixFactorization": [
+          {
+            "DestinationID": 1,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 2,
+            "Name": "Goa Beaches",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 3,
+            "Name": "Jaipur City",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 4,
+            "Name": "Kerala Backwaters",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 5,
+            "Name": "Leh Ladakh",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 6,
+            "Name": "Taj Mahal",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 7,
+            "Name": "Goa Beaches",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 9,
+            "Name": "Kerala Backwaters",
+            "score": 3.0
+          },
+          {
+            "DestinationID": 10,
+            "Name": "Leh Ladakh",
+            "score": 3.0
+          }
+        ],
+        "ContentNCF": [
+          {
+            "DestinationID": 197,
+            "Name": "Goa Beaches",
+            "score": 0.439548
+          },
+          {
+            "DestinationID": 8,
+            "Name": "Jaipur City",
+            "score": 0.437519
+          },
+          {
+            "DestinationID": 894,
+            "Name": "Kerala Backwaters",
+            "score": 0.43694
+          },
+          {
+            "DestinationID": 284,
+            "Name": "Kerala Backwaters",
+            "score": 0.435936
+          },
+          {
+            "DestinationID": 32,
+            "Name": "Goa Beaches",
+            "score": 0.435599
+          },
+          {
+            "DestinationID": 774,
+            "Name": "Kerala Backwaters",
+            "score": 0.433706
+          },
+          {
+            "DestinationID": 879,
+            "Name": "Kerala Backwaters",
+            "score": 0.431832
+          },
+          {
+            "DestinationID": 309,
+            "Name": "Kerala Backwaters",
+            "score": 0.431598
+          },
+          {
+            "DestinationID": 692,
+            "Name": "Goa Beaches",
+            "score": 0.431568
+          },
+          {
+            "DestinationID": 167,
+            "Name": "Goa Beaches",
+            "score": 0.430987
+          }
+        ]
+      },
+      "interpretation": {
+        "potential_relevance": "Las recomendaciones pueden ser potencialmente relevantes cuando coinciden con las preferencias declaradas Nature, Adventure o con atributos presentes en el historial observado.",
+        "limitations": "La coincidencia de atributos no demuestra preferencia real ni conversión. Los scores no son probabilidades calibradas.",
+        "preferred_types": [
+          "Nature",
+          "Adventure"
+        ]
+      }
+    }
+  ]
+}

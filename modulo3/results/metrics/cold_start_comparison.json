@@ -1,0 +1,25 @@
+{
+  "cold_users_evaluated": 230,
+  "protocol": {
+    "simulation": "All historical interactions are hidden when ranking, using only available user profile and test positive set.",
+    "profile_preserved": [
+      "Preferences",
+      "Gender",
+      "NumberOfAdults",
+      "NumberOfChildren"
+    ],
+    "hidden_information": [
+      "All train, validation and test interaction history"
+    ],
+    "candidate_universe": "All 1000 destinations",
+    "positive_definition": "Test rating >= 4",
+    "k": 10,
+    "limitation": "This is a reproducible simulated cold start; it does not represent newly registered users with unknown profile fields."
+  },
+  "Popularity": {
+    "hit_rate_at_10": 0.008695652173913044
+  },
+  "ProfilePopularity": {
+    "hit_rate_at_10": 0.008695652173913044
+  }
+}

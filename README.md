@@ -33,6 +33,9 @@ Configuración (sin editar código): `modulo1_demanda/config/*.yaml` (`datos`, `
 semillas 0–29. Documentación: `modulo1_demanda/docs/` (fundamentación matemática y resultados de la Parte B)
 y `modulo1_demanda/DISENO_PARTE_B.md` (contratos entre scripts).
 
+Parte A: `Modulo 1A/redes_neuronales_trabajo_3.py` (exportado desde Colab; lee los CSV crudos desde
+`/content/`, por lo que se ejecuta en Colab o ajustando `ruta_transporte` y `ruta_divipola`).
+
 ## Módulo 2 — Clasificación de conducción distractiva (`modulo2_conduccion/`)
 
 Datos crudos (no versionados por tamaño, 2,55 GB): *Multi-Class Driver Behavior Image Dataset* (Afridi et al., 2024; Mendeley Data V1, DOI: `10.17632/mzb4b6dff3.1`), descargados en `modulo2_conduccion/data/raw/`. Las particiones deduplicadas (dHash + SHA-256, sin fuga) y el resumen se guardan en `modulo2_conduccion/data/processed/particiones.csv` y `resumen_datos.json`.
@@ -42,11 +45,20 @@ Datos crudos (no versionados por tamaño, 2,55 GB): *Multi-Class Driver Behavior
 | `python modulo2_conduccion/ejecutar_parteB.py --demo --saltar-datos` | 3 trials + 3 semillas (ambas familias) + Grad-CAM + alertas + figuras | ~10 min |
 | `python modulo2_conduccion/ejecutar_parteB.py --completo` | preparación de datos, búsqueda (8 trials × 2), 30 semillas × 2, Grad-CAM, alertas, figuras | ~104 min |
 | `python modulo2_conduccion/ejecutar_parteB.py --completo --saltar-datos` | reentrena todo conservando `particiones.csv` (útil al integrar Parte A) | ~103 min |
+| `python modulo2_conduccion/ejecutar_parteA.py --demo` | Parte A: referencia (regresión logística sobre características) y verificación de fuga | — |
+| `python modulo2_conduccion/ejecutar_parteA.py --completo` | Parte A completa (no requiere GPU si existe `resultados/features_resnet18.npz`) | — |
 | `python modulo2_conduccion/src/politica_alertas.py` | recalcula la Pregunta 1 (falsas alarmas vs. no detectadas) según `config/alertas.yaml` | segundos |
 | `python modulo2_conduccion/src/interpretabilidad.py` | regenera los paneles Grad-CAM sobre los 10 aciertos y 10 errores | segundos |
 
 Configuración (sin editar código): `modulo2_conduccion/config/*.yaml` (`datos`, `modelos`, `alertas`, `mejor_cnn`, `mejor_transfer`). Semillas: búsqueda Optuna TPE con semilla 0; modelos finales con semillas 0–29. Documentación: `modulo2_conduccion/docs/fundamentacion_parteB.md` y `modulo2_conduccion/docs/resultados_parteB.md`.
 
-## Módulo 3
+## Módulo 3 — Sistema de recomendación turística (`modulo3/`)
 
-Pendiente de integración por los demás integrantes.
+Instrucciones completas (datos, instalación y salidas) en `modulo3/README_MODULO3.md`. Los comandos se
+ejecutan desde la carpeta del módulo:
+
+| Comando (desde `modulo3/`) | Qué hace |
+|---|---|
+| `python run_project.py --mode demo --config configs/final.json` | demostración (< 2 min) |
+| `python run_project.py --mode full --config configs/final.json` | pipeline, 30 semillas, reporte HTML/PDF y pruebas |
+| `python run_project.py --mode report --config configs/final.json` | solo regenera el reporte desde resultados existentes |

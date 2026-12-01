@@ -1,0 +1,46 @@
+{
+  "users": 999,
+  "destinations": 1000,
+  "reviews": 999,
+  "history": 999,
+  "unique_review_pairs": 999,
+  "unique_history_pairs": 999,
+  "combined_pairs": 1998,
+  "overlap_pairs": 0,
+  "missing_values": {
+    "users": 0,
+    "destinations": 0,
+    "reviews": 0,
+    "history": 0
+  },
+  "duplicate_rows": {
+    "users": 0,
+    "destinations": 0,
+    "reviews": 0,
+    "history": 0
+  },
+  "user_ids_missing": [],
+  "destination_ids_missing": [],
+  "review_rating_counts": {
+    "1": 198,
+    "2": 199,
+    "3": 185,
+    "4": 216,
+    "5": 201
+  },
+  "history_rating_counts": {
+    "1": 206,
+    "2": 228,
+    "3": 201,
+    "4": 183,
+    "5": 181
+  },
+  "history_date_range": [
+    "2024-01-01",
+    "2024-03-20"
+  ],
+  "provenance": {
+    "kaggle_source": "https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset",
+    "real_or_synthetic": "not verifiable from local files or public page metadata; treated as likely synthetic based on repeated generated patterns"
+  }
+}
