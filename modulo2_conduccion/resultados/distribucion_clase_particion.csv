@@ -1,0 +1,6 @@
+clase,train,val,test,total
+Safe Driving,1146,223,310,1679
+Turning,937,200,202,1339
+Texting on Phone,1119,249,193,1561
+Talking on the Phone,1068,241,204,1513
+Other,820,181,183,1184
