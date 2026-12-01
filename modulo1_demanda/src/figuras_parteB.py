@@ -266,10 +266,11 @@ def fig_arquitectura(raiz, a, fam):
            (1.3, f"Ruta (índice)\n→ Embedding{(' (' + str(n_rutas) + ' rutas)') if n_rutas else ''}\n{emb} dim · {pc('emb')}", "#fdf0d5")]
     cajas_ent = [_caja(ax, 0.2, y, 3.3, 1.5, t, fc=c, ec="#a8761c", fs=8.5) for y, t, c in ent]
     # procesado
+    drop_txt = f"{cfg['dropout']:.2f}"
     if es_rnn:
         cel = cfg.get("cell", "lstm").upper()
         proc = _caja(ax, 4.3, 5.3, 3.0, 1.5, f"{cel} ({cfg['capas']} capa(s))\nentrada {Fp} → estado {cfg['unidades']}\n"
-                     f"dropout {cfg['dropout'] if cfg['capas'] > 1 else 0}\núltimo estado oculto\n{pc('rnn')}", fc="#e1f0e1", ec="#2f7a2f", fs=8.5)
+                     f"dropout {drop_txt if cfg['capas'] > 1 else '0'}\núltimo estado oculto\n{pc('rnn')}", fc="#e1f0e1", ec="#2f7a2f", fs=8.5)
         d_past = cfg["unidades"]
         _flecha(ax, (3.5, 6.05), (4.3, 6.05))
         p_out = (7.3, 6.05)
@@ -287,7 +288,7 @@ def fig_arquitectura(raiz, a, fam):
     _flecha(ax, p_out, (8.1, 6.05))
     _flecha(ax, (7.3, 4.05), (8.1, 4.55))
     _flecha(ax, (3.5, 2.05), (8.1, 3.6))
-    ax.text(5.8, 2.55, "embedding de ruta", ha="center", fontsize=8, color="#333")
+    ax.text(5.8, 2.25, "embedding de ruta", ha="center", va="top", fontsize=8, color="#333")
     # densas
     nd = cfg["capas"] if not es_rnn else cfg.get("capas_densas", 1)
     ud = cfg["unidades"] if not es_rnn else cfg.get("unidades_densas", 128)
@@ -295,13 +296,12 @@ def fig_arquitectura(raiz, a, fam):
     for i in range(nd):
         clave = f"mlp.{3 * i}"
         lineas.append(f"Densa {i + 1}: {din} → {ud}")
-        lineas.append(f"   ReLU, dropout {cfg['dropout']}" + (f", {capas[clave]:,} par." if clave in capas else ""))
+        lineas.append(f"   ReLU, dropout {drop_txt}" + (f", {capas[clave]:,} par." if clave in capas else ""))
         din = ud
     den = _caja(ax, 10.5, 3.3, 3.4, 3.5, "\n".join(lineas), fc="#e8f0fb", ec="#33608f", fs=8.3)
     _flecha(ax, (9.8, 4.9), (10.5, 4.9))
-    sal = _caja(ax, 14.6, 4.0, 1.9, 2.1, f"Salida lineal\n{ud} → {2 * H}\n(a_h, b_h)\n{pc('salida.weight') and ''}", fc="#fde2e2", ec="#b03030", fs=8.5)
-    if "salida.weight" in capas:
-        ax.text(15.55, 4.2, f"{capas['salida']:,} par.", ha="center", fontsize=8)
+    sal_par = f"\n{capas['salida']:,} par." if "salida" in capas else ""
+    sal = _caja(ax, 14.6, 4.0, 1.9, 2.1, f"Salida lineal\n{ud} → {2 * H}\n(a_h, b_h){sal_par}", fc="#fde2e2", ec="#b03030", fs=8.5)
     _flecha(ax, (13.9, 5.05), (14.6, 5.05))
     rel = cfg.get("salida", "relativa") == "relativa"
     t_mu = (f"μ_h = base_h · exp(3 tanh(a_h/3))\nbase_h: naive estacional de la entrada" if rel else "μ_h = softplus(a_h) · escala_ruta")
@@ -315,8 +315,11 @@ def fig_arquitectura(raiz, a, fam):
               fc="#eeeeee", ec="#666", fs=8)
     ax.text(0.2, 0.75, f"{t_mu}\n{t_q}", fontsize=8.5, va="center")
     perd = "Binomial Negativa" if cfg["perdida"] == "negbin" else "Poisson"
-    ax.text(9.0, 0.75, f"Pérdida: NLL {perd} sobre μ + {cfg.get('lambda_cuantil', 1.0)}·pinball(τ={cfg.get('tau', 0.9)}) sobre q\n"
-            f"Optimizador {cfg.get('optimizador', 'adamw')}, lr {cfg.get('lr', '—')}, lote {cfg.get('batch_size', '—')}",
+    lam_txt = f"{cfg.get('lambda_cuantil', 1.0):.2f}"
+    lr_val = cfg.get("lr")
+    lr_txt = f"{lr_val:.2e}" if isinstance(lr_val, (int, float)) else "—"
+    ax.text(9.0, 0.75, f"Pérdida: NLL {perd} sobre μ + {lam_txt}·pinball(τ={cfg.get('tau', 0.9)}) sobre q\n"
+            f"Optimizador {cfg.get('optimizador', 'adamw')}, lr {lr_txt}, lote {cfg.get('batch_size', '—')}",
             fontsize=8.5, va="center")
     ttl = f"Arquitectura {'RNN (' + cfg.get('cell', 'lstm').upper() + ')' if es_rnn else 'MLP con ventana de rezagos'}"
     ax.set_title(ttl + (f" — {total:,} parámetros entrenables" if total else ""), fontsize=13, fontweight="bold")
@@ -345,8 +348,11 @@ def _leer_historial(p):
 
 
 def fig_curvas(raiz, a, fam):
-    archivos = sorted(Path(raiz, "resultados").glob(f"historial_{fam}_semilla*.json"),
-                      key=lambda p: int(re.search(r"semilla(\d+)", p.name).group(1)))
+    pat = re.compile(rf"^historial_{fam}_semilla(\d+)\.json$")
+    archivos = sorted(
+        [p for p in Path(raiz, "resultados").glob(f"historial_{fam}_semilla*.json") if pat.match(p.name)],
+        key=lambda p: int(pat.match(p.name).group(1)),
+    )
     if not archivos:
         raise C.FaltaInsumo(f"no hay resultados/historial_{fam}_semilla*.json")
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -555,6 +561,19 @@ def fig_q3_barras(raiz, a):
 
 
 # ============================================================================ ejecución
+def _actualizar_nombre_rnn(raiz):
+    p = Path(raiz) / "modelos" / "rnn_final.json"
+    if not p.exists():
+        return
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+        cell = j.get("cfg", j).get("cell")
+        if cell:
+            NOMBRE["rnn"] = f"RNN ({str(cell).upper()})"
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raiz", default=str(C.RAIZ))
@@ -564,6 +583,7 @@ def main(argv=None):
     ap.add_argument("--banda", default="minmax", choices=["minmax", "sd"])
     a = ap.parse_args(argv)
     raiz = Path(a.raiz)
+    _actualizar_nombre_rnn(raiz)
     tareas = [("pronostico", "pronóstico vs real", lambda: fig_pronostico(raiz, a)),
               ("error_horizonte", "error por horizonte", lambda: fig_error_horizonte(raiz, a))]
     for fam in FAMILIAS:

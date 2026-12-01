@@ -97,7 +97,7 @@ def main(argv=None):
     for part in ("validacion", "prueba"):
         t = df[(df.particion == part) & (df.bloque == "h1-30")]
         print(f"[{part}] h1-30  (media ± sd, [min, max])")
-        for c in ("MAE", "MASE", "pinball", "cobertura"):
+        for c in ("MAE", "RMSE", "MASE", "pinball", "cobertura"):
             print(f"  {c:9s} {t[c].mean():9.3f} ± {t[c].std():.3f}  [{t[c].min():.3f}, {t[c].max():.3f}]")
 
 

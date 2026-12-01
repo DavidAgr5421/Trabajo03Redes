@@ -11,11 +11,14 @@ punta; el Integrante 1 puede reemplazarlos siempre que respete el contrato.
 
 ```
 modulo1_demanda/
+  ejecutar_parteB.py    # orquestador (--demo | --completo) con un solo comando
   config/
     datos.yaml          # rutas del CSV crudo, n_rutas, umbrales de días incompletos
     operacion.yaml      # (provisional, Parte A) capacidad, ocupación, tiempos de ciclo, costos
     redes.yaml          # hiperparámetros por defecto de MLP/LSTM/GRU, pérdida, cuantil, búsqueda
     evaluacion.yaml     # orígenes de validación y prueba, horizonte, semillas
+    mejor_mlp.yaml      # mejor configuración encontrada por busqueda.py para MLP
+    mejor_rnn.yaml      # mejor configuración encontrada por busqueda.py para RNN
   data/processed/
     series_diarias.parquet   # contrato 1
     rutas.parquet            # contrato 2
@@ -24,14 +27,16 @@ modulo1_demanda/
     calendario.py       # variables exógenas de calendario conocidas con 30 días de antelación
     particiones.py      # orígenes rodantes, ventanas
     metricas.py         # MAE, RMSE, MASE, pinball, cobertura, error por horizonte
-    referencias.py      # (provisional, Parte A) naive estacional + regresión lineal con rezagos y calendario
+    referencias.py      # (provisional, Parte A) naive estacional + regresión Poisson con rezagos y calendario
     perdidas.py         # Poisson NLL, Binomial Negativa NLL, pinball
     modelos.py          # MLPRezagos, RNNSecuencial (LSTM/GRU)
     datos_red.py        # construcción de tensores (ventanas) a partir de contratos 1 y 3
     entrenar.py         # entrena una configuración (CLI), parada temprana, guarda curva
-    evaluar.py          # evaluación con origen rodante de cualquier modelo
     busqueda.py         # búsqueda de hiperparámetros (Optuna TPE) con presupuesto registrado
     semillas.py         # 30 semillas de la configuración final
+    comun_parteB.py     # lectura compartida de predicciones, series y rutas para evaluación/figuras
+    comparar_redes.py   # ablación rápida de salida (relativa/absoluta) y pérdida (poisson/negbin)
+    tabla_comparacion.py # tabla unificada de métricas en prueba (agregada y por ruta)
     valor_pronostico.py # Pregunta de negocio 3
     figuras_parteB.py   # figuras de la Parte B
   modelos/              # pesos .pt + config .json de las redes finales

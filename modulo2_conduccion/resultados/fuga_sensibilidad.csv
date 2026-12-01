@@ -1,0 +1,2 @@
+familia,n_prueba,n_excluidas,acc_completa,acc_sin_sospechosas,f1_macro_completa,f1_macro_sin_sospechosas
+logreg,1092,136,0.8415750915750916,0.8284518828451883,0.8376813370157288,0.8260669422386646

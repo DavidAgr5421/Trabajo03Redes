@@ -16,7 +16,7 @@ con $\tilde y_t=\log(1+y_t/s_r)$ ($s_r$: media de entrenamiento de la ruta), $m_
 faltante imputado y $\mathbf{e}_r\in\mathbb{R}^{d_e}$ el *embedding* aprendido de la ruta.
 
 $$\mathbf{h}^{(0)}=\mathbf{x},\qquad \mathbf{h}^{(\ell)}=\mathrm{Dropout}\big(\mathrm{ReLU}(\mathbf{W}^{(\ell)}\mathbf{h}^{(\ell-1)}+\mathbf{b}^{(\ell)})\big),\quad \ell=1,\dots,K$$
-$$[\mathbf{a},\mathbf{b}]=\mathbf{W}^{(K+1)}\mathbf{h}^{(K)}+\mathbf{b}^{(K+1)}\in\mathbb{R}^{2H}.$$
+$$[\mathbf{a},\mathbf{c}]=\mathbf{W}^{(K+1)}\mathbf{h}^{(K)}+\mathbf{b}^{(K+1)}\in\mathbb{R}^{2H}.$$
 
 ### 1.2 LSTM (Hochreiter y Schmidhuber, 1997)
 
@@ -50,12 +50,16 @@ $$
 
 El último estado oculto $\mathbf{h}_T$ se concatena con el calendario futuro y el *embedding*:
 $\mathbf{g}=[\mathbf{h}_T,\mathbf{c}_{T+1:T+H},\mathbf{e}_r]$ y pasa por un MLP que entrega
-$[\mathbf{a},\mathbf{b}]\in\mathbb{R}^{2H}$. Para ambas arquitecturas:
+$[\mathbf{a},\mathbf{c}]\in\mathbb{R}^{2H}$. Se consideran dos parametrizaciones de salida:
 
-$$\mu_{r,T+h}=s_r\,\mathrm{softplus}(a_h),\qquad q^{(\tau)}_{r,T+h}=\mu_{r,T+h}+s_r\,\mathrm{softplus}(b_h),$$
+- **Salida absoluta**:
+  $$\mu_{r,T+h}=s_r\,\mathrm{softplus}(a_h)+10^{-3},\qquad q^{(\tau)}_{r,T+h}=\mu_{r,T+h}+s_r\,\mathrm{softplus}(c_h).$$
+- **Salida relativa al ingenuo estacional** (seleccionada por la búsqueda de hiperparámetros en ambas familias):
+  $$\mu_{r,T+h}=b_{r,T+h}\,\exp\!\big(3\tanh(a_h/3)\big)+10^{-3},\qquad q^{(\tau)}_{r,T+h}=\mu_{r,T+h}+b_{r,T+h}\,\mathrm{softplus}(c_h),$$
+  donde $b_{r,T+h}=\max(\bar y^{\text{est}}_{r,T+h},\,0.05\,s_r)$ es la base estacional calculada únicamente con las observaciones imputadas pasadas ($\le T$) del mismo día de la semana que $T+h$ (media de las últimas 4 semanas o la más reciente).
 
-con $\mathrm{softplus}(u)=\log(1+e^u)$. Así $\mu>0$ (requisito de una media de conteo) y
-$q^{(0.9)}\ge\mu$, lo que evita el cruce entre el pronóstico puntual y el cuantil alto. El
+Aquí $\mathrm{softplus}(u)=\log(1+e^u)$. En ambas variantes $\mu>0$ (requisito de una media de conteo) y
+$q^{(0.9)}\ge\mu$, lo que evita el cruce entre el pronóstico puntual y el cuantil alto. La salida relativa parte de la referencia estacional cuando $a_h\approx 0$ y limita el factor multiplicativo a $[e^{-3},e^{3}]$. El
 pronóstico es **directo**: las 30 salidas se producen a la vez, sin realimentar predicciones, lo
 que evita la acumulación de error de la estrategia recursiva.
 
@@ -81,8 +85,7 @@ $\mathrm{Var}(y)=\mu$, el peso implícito de cada error se adapta al nivel de la
 
 ### 2.3 Binomial negativa (sobredispersión)
 
-Los conteos de pasajeros presentan $\mathrm{Var}(y)>\mathbb{E}(y)$ (festivos, efectos de oferta).
-La binomial negativa surge de una mezcla Poisson–Gamma: $y\mid\lambda\sim\mathrm{Poisson}(\lambda)$,
+Los conteos de pasajeros presentan $\mathrm{Var}(y)>\mathbb{E}(y)$ (festivos, efectos de oferta). Siguiendo el enfoque probabilístico para pronóstico global de conteos con redes neuronales de Salinas et al. (2020), la binomial negativa surge de una mezcla Poisson–Gamma: $y\mid\lambda\sim\mathrm{Poisson}(\lambda)$,
 $\lambda\sim\mathrm{Gamma}(k=1/\alpha,\ \theta=\alpha\mu)$. Integrando $\lambda$:
 
 $$p(y\mid\mu,\alpha)=\frac{\Gamma(y+1/\alpha)}{\Gamma(1/\alpha)\,y!}\left(\frac{1}{1+\alpha\mu}\right)^{1/\alpha}\left(\frac{\alpha\mu}{1+\alpha\mu}\right)^{y},$$
@@ -120,9 +123,9 @@ constante.
 
 ### 3.4 Pérdida total entrenada
 
-$$\mathcal{L}=\mathcal{L}_{\text{conteo}}(\mathbf{y},\boldsymbol\mu)+\lambda\,\frac1N\sum_i\frac{\rho_{0.9}(y_i-q_i)}{s_{r(i)}},$$
+$$\mathcal{L}=\frac{1}{N}\sum_{i=1}^{N}\frac{\ell_{\text{conteo}}(y_i,\mu_i)}{s_{r(i)}}+\lambda\,\frac{1}{N}\sum_{i=1}^{N}\frac{\rho_{0.9}(y_i-q_i)}{s_{r(i)}},$$
 
-donde la pinball se divide por la escala de la ruta para que todas las rutas pesen lo mismo. Las
+donde tanto la NLL de conteo ($\ell_{\text{Pois}}$ o $\ell_{\text{NB}}$) como la pérdida *pinball* se dividen por la escala de entrenamiento $s_{r(i)}$ de la ruta correspondiente para mantener gradientes $O(1)$ y hacer que todas las rutas pesen de forma comparable (ver Hallazgo B-2 en `resultados_parteB.md`). Las
 posiciones sin dato confiable (huecos de reporte) se excluyen con una máscara.
 
 ## 4. Métricas
