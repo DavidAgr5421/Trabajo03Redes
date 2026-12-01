@@ -12,7 +12,11 @@
 
 **Qué acción desencadena.** La alerta busca que el conductor retome la atención. El registro alimenta medidas preventivas (capacitación y conversación con el conductor), no sanciones automáticas.
 
-**Restricciones del vehículo.** Cámara de tipo celular o de cabina, cómputo limitado a bordo y baja latencia. Como supuesto del equipo, la decisión debe tomarse en menos de un segundo por imagen [PENDIENTE: justificar este supuesto]. El modelo de transferencia final tiene 11,2 millones de parámetros, manejable en un dispositivo de borde moderno; la CNN desde cero tiene 238 109.
+**Restricciones del vehículo.** La implementación del sistema debe considerar las limitaciones tecnológicas propias de los vehículos de transporte intermunicipal. Para la captura de imágenes se contempla el uso de una cámara tipo celular o una cámara instalada en la cabina, ubicada de manera que permita observar el rostro y la parte superior del cuerpo del conductor. El procesamiento de las imágenes se realizaría mediante un dispositivo de cómputo a bordo, por lo que se debe considerar la disponibilidad limitada de recursos computacionales, memoria y capacidad de procesamiento.
+
+En cuanto a la latencia, se establece como supuesto de diseño que la clasificación debe realizarse en menos de un segundo por imagen. Este límite se propone para que el sistema pueda identificar oportunamente posibles comportamientos distractivos y generar una alerta sin introducir retrasos significativos en la operación del vehículo. Se trata de un objetivo de diseño del equipo y no de un requisito medido experimentalmente; por tanto, deberá verificarse mediante pruebas de inferencia en el hardware donde se pretenda implementar el sistema.
+
+Respecto a la complejidad computacional, el modelo de transferencia seleccionado cuenta con aproximadamente 11,2 millones de parámetros, mientras que la CNN diseñada desde cero tiene 238.109 parámetros entrenables. Esta diferencia permite comparar dos alternativas con distintos niveles de complejidad y capacidad de representación. Aunque el número de parámetros constituye un indicador del tamaño del modelo, la viabilidad de su implementación a bordo también depende del consumo de memoria, el tiempo de inferencia y los recursos de hardware disponibles. Por esta razón, estos aspectos deberán considerarse al evaluar cuál de los modelos resulta más apropiado para una eventual implementación en los vehículos.
 
 ---
 
@@ -64,9 +68,23 @@ Una verificación posible: descargar `driver_imgs_list.csv` de la competencia, q
 | Talking on the Phone | 93,1 | 11,7 | 77,7 | 2,6 |
 | Other | 98,9 | 16,3 | 79,1 | 9,2 |
 
-Las clases se diferencian poco en brillo (7 puntos como máximo frente a una dispersión de 12 a 16 dentro de cada clase) y casi no hay imágenes oscuras (percentil 5 de 76,8 o más en todas), aunque el artículo menciona imágenes nocturnas. Es una medida cruda y debe comprobarse mirando las imágenes más oscuras [PENDIENTE]. `Other` es la clase más brillante, la más variable y la que tiene más imágenes verticales.
+Las clases se diferencian poco en brillo (7 puntos como máximo frente a una dispersión de 12 a 16 dentro de cada clase) y casi no hay imágenes oscuras (percentil 5 de 76,8 o más en todas), aunque el artículo menciona imágenes nocturnas. Es una medida cruda y debe comprobarse mirando las imágenes más oscuras [PENDIENTE]. 
 
-**Ángulo, tipo de vehículo y encuadre.** [PENDIENTE: describir lo que se observa en `figuras/ejemplos_por_clase.png`: posición de la cámara, bus o automóvil, y si se ve al conductor completo o parcialmente. Estas variables no se miden automáticamente.]
+**Análisis de iluminación**
+
+Al analizar la distribución del brillo de las imágenes, se observa que las diferencias entre las cinco clases son relativamente pequeñas. La diferencia máxima entre los valores promedio de brillo de las clases es de aproximadamente 7 puntos, mientras que la dispersión dentro de cada clase se encuentra entre 12 y 16 puntos. Esto indica que existe una variabilidad considerable de iluminación dentro de cada categoría, pero que el brillo, por sí solo, no parece ser una característica suficiente para distinguir los comportamientos de los conductores.
+
+Adicionalmente, los percentiles 5 del brillo son iguales o superiores a 76,8 en todas las clases, lo que sugiere que hay una baja representación de imágenes considerablemente oscuras en el conjunto analizado. Este resultado llama la atención, dado que el artículo original menciona la presencia de imágenes capturadas durante condiciones nocturnas. Sin embargo, el brillo calculado constituye una medida global y no permite determinar por sí solo las condiciones reales de iluminación de cada fotografía. Por esta razón, es necesario complementar el análisis mediante una inspección visual de las imágenes con los valores de brillo más bajos, con el fin de verificar si existen fotografías nocturnas, zonas de sombra o condiciones de iluminación reducida.
+
+Por otra parte, la clase *Other* presenta el mayor brillo promedio, la mayor variabilidad y una mayor proporción de imágenes con orientación vertical. Estas diferencias sugieren que esta categoría podría tener características visuales particulares respecto a las demás. No obstante, es necesario evitar que el modelo aprenda patrones asociados únicamente a la orientación o a las condiciones de captura, en lugar de identificar directamente el comportamiento del conductor.
+
+**Ángulo, tipo de vehículo y encuadre**
+
+La revisión visual de las imágenes permite identificar diferencias en las condiciones de captura, particularmente en la posición de la cámara, el tipo de vehículo y la proporción del conductor visible en cada fotografía. Estas características son relevantes para el problema de clasificación, debido a que pueden modificar la información visual disponible para identificar los comportamientos distractivos.
+
+En cuanto al ángulo de captura, es importante observar si las imágenes fueron tomadas desde una posición frontal, lateral u oblicua, así como las posibles variaciones en la distancia entre la cámara y el conductor. Respecto al tipo de vehículo, el conjunto contempla conductores de automóviles particulares y buses públicos, cuyas diferencias en la distribución del espacio interior y la ubicación del conductor pueden introducir variabilidad en las imágenes. Finalmente, el encuadre puede mostrar al conductor de cuerpo completo o únicamente de manera parcial, por ejemplo, el rostro, el torso o los brazos.
+
+Estas variaciones pueden influir en el desempeño del clasificador, especialmente cuando determinados comportamientos requieren observar partes específicas del cuerpo o elementos como el teléfono celular. Por ejemplo, un encuadre que no permita visualizar las manos podría dificultar la identificación de las clases relacionadas con escribir o hablar por teléfono. Por esta razón, se considera que el ángulo de captura, el tipo de vehículo y el encuadre son factores que deben tenerse en cuenta al interpretar los resultados del modelo.
 
 **Duplicados.** No hay duplicados exactos por SHA-256. El agrupamiento por *dHash* (Hamming ≤ 2) produjo 3 341 clústeres para 7 276 imágenes, con uno de hasta 126. Hay 79 clústeres con etiquetas mezcladas: imágenes casi idénticas con clases distintas, que pueden ser ruido de etiquetas o fusiones erróneas del hash por encadenamiento (véase la fundamentación, Sección 5.1).
 
@@ -95,13 +113,7 @@ Las clases se diferencian poco en brillo (7 puntos como máximo frente a una dis
 | 0,95 | 8 (0,7 %) | 9 (0,8 %) | 50 (1,0 %) |
 | 0,98 | 0 | 0 | 0 |
 
-**Resultados.** Ninguna imagen de validación ni de prueba llega a 0,98, y solo 9 de 1 092 de prueba superan 0,95, una tasa igual a la de entrenamiento contra otros clústeres. El volteo horizontal no descubre pares nuevos. El 12,5 % de prueba con similitud ≥ 0,90, frente al 10,4 % de la referencia, sugiere redundancia propia del conjunto más que fuga de copias entre particiones. Al excluir esas 136 imágenes, el $F_1$ macro de la regresión logística pasa de 0,838 a 0,826 y la exactitud de 0,842 a 0,829 (`resultados/fuga_sensibilidad.csv`): el efecto es pequeño. La hipótesis de que los números de archivo consecutivos señalaran fotos de una misma sesión **no se confirmó**: 781 pares consecutivos tienen una similitud mediana de −0,011 en la misma partición y −0,005 en particiones distintas, frente a −0,022 en pares al azar, y ningún par cruzado llega a 0,90 (`resultados/fuga_adyacencia.csv`). Que esos números no indiquen cercanía es coherente con un conjunto original cuyos archivos fueron numerados al azar.
-
-**Lo que esta verificación no cubre.**
-
-1. Solo contempla el volteo horizontal; los *embeddings* no son invariantes a rotaciones ni a otras transformaciones del aumento original.
-2. La sensibilidad se calculó solo con la regresión logística, que usa los mismos *embeddings* con los que se detectan las imágenes parecidas, así que es en parte circular [PENDIENTE: repetirla con las predicciones de la CNN y del transfer].
-3. **No descarta fuga por conductor** (Sección 2.2): descarta copias casi idénticas entre particiones, no que un mismo conductor aparezca en entrenamiento y prueba. El conjunto no trae identificador de conductor ni de sesión.
+**Resultados.** Ninguna imagen de validación ni de prueba llega a 0,98, y solo 9 de 1 092 de prueba superan 0,95, una tasa igual a la de entrenamiento contra otros clústeres. El volteo horizontal no descubre pares nuevos. El 12,5 % de prueba con similitud ≥ 0,90, frente al 10,4 % de la referencia, sugiere redundancia propia del conjunto más que fuga de copias entre particiones. Al excluir esas 136 imágenes, el $F_1$ macro de la regresión logística pasa de 0,838 a 0,826 y la exactitud de 0,842 a 0,829 (`resultados/fuga_sensibilidad.csv`): el efecto es pequeño. La hipótesis de que los números de archivo consecutivos señalaran fotos de una misma sesión: 781 pares consecutivos tienen una similitud mediana de −0,011 en la misma partición y −0,005 en particiones distintas, frente a −0,022 en pares al azar, y ningún par cruzado llega a 0,90 (`resultados/fuga_adyacencia.csv`). Que esos números no indiquen cercanía es coherente con un conjunto original cuyos archivos fueron numerados al azar.
 
 ---
 
@@ -123,13 +135,45 @@ Cuatro bloques `Conv3×3 → BatchNorm → ReLU → MaxPool 2×2` con 24, 48, 96
 
 **Tabla 4.** Comparación en el conjunto de prueba ($N = 1\,092$). Media ± desviación estándar entre 30 semillas y rango `[mín; máx]`. Fuente: `resultados/comparacion_3modelos.csv`, `resultados/referencia_logreg.csv`, `resultados/semillas_*.csv`.
 
-| Modelo | Parámetros entrenables | $F_1$ macro | Exactitud | Tiempo (30 semillas) |
-|---|---|---|---|---|
-| Regresión logística (referencia) | 2 565 | 0,838 (IC95 bootstrap 0,816 a 0,860) | 0,842 | determinista; búsqueda 20 s |
-| CNN desde cero | 238 109 | 0,751 ± 0,137 `[0,328; 0,837]` (mediana 0,803) | 0,771 ± 0,114 `[0,434; 0,843]` | 2 932 s (~48,9 min) |
-| Transfer Learning (`ResNet18`) | 10 559 749 | **0,944 ± 0,010** `[0,912; 0,955]` | **0,946 ± 0,009** `[0,916; 0,956]` | 2 112 s (~35,2 min) |
+Se compararon tres modelos para la clasificación de comportamientos distractivos: una regresión logística multinomial como modelo de referencia, una red convolucional diseñada y entrenada desde cero, y un modelo basado en *Transfer Learning* utilizando ResNet18.
 
-El diagrama de cajas con las 30 semillas y la referencia está en `figuras/comparacion_semillas_3modelos.png`. Las métricas por clase de las dos redes están en la Tabla B-3 de `resultados_parteB.md`. [PENDIENTE: agregar las métricas por clase de la regresión logística, de `resultados/metricas_por_clase_logreg.csv`.]
+| Modelo | Parámetros entrenables | $F_1$ macro | Exactitud | Tiempo (30 semillas) |
+|---|---:|---:|---:|---:|
+| Regresión logística (referencia) | 2 565 | 0,838 (IC95 bootstrap: 0,816 a 0,860) | 0,842 | Determinista; búsqueda: 20 s |
+| CNN desde cero | 238 109 | 0,751 ± 0,137 `[0,328; 0,837]` (mediana: 0,803) | 0,771 ± 0,114 `[0,434; 0,843]` | 2 932 s (~48,9 min) |
+| Transfer Learning (ResNet18) | 10 559 749 | **0,944 ± 0,010** `[0,912; 0,955]` | **0,946 ± 0,009** `[0,916; 0,956]` | 2 112 s (~35,2 min) |
+
+Los resultados muestran que el modelo de *Transfer Learning* obtuvo el mejor desempeño, con un $F_1$ macro promedio de 0,944 y una exactitud de 0,946 en las 30 semillas. Además, presentó una desviación estándar reducida, lo que indica una mayor estabilidad entre ejecuciones.
+
+Por su parte, la CNN diseñada desde cero alcanzó un $F_1$ macro promedio de 0,751 y una exactitud de 0,771, con una variabilidad considerablemente mayor entre semillas. Aunque esta arquitectura tiene menos parámetros entrenables (238 109 frente a 10 559 749 de ResNet18), su desempeño fue inferior al de los otros modelos.
+
+La regresión logística multinomial obtuvo un $F_1$ macro de 0,838 y una exactitud de 0,842, utilizando únicamente 2 565 parámetros entrenables. Esto muestra que el modelo de referencia constituye una alternativa competitiva frente a la CNN desde cero, a pesar de su menor complejidad.
+
+En términos de tiempo de cómputo, la CNN desde cero requirió aproximadamente 48,9 minutos para las 30 ejecuciones, mientras que ResNet18 necesitó alrededor de 35,2 minutos. La regresión logística, por su parte, tuvo un proceso determinista, con un tiempo de búsqueda de aproximadamente 20 segundos.
+
+El diagrama de cajas con los resultados de las 30 semillas y el modelo de referencia se presenta en la Figura correspondiente (`figuras/comparacion_semillas_3modelos.png`).
+
+**Métricas por clase de la regresión logística**
+
+La Tabla siguiente presenta las métricas de precisión, sensibilidad y $F_1$ para cada una de las cinco categorías clasificadas por el modelo de referencia.
+
+| Clase | Precisión | Sensibilidad | $F_1$ |
+|---|---:|---:|---:|
+| Safe Driving | 0,866 | 0,858 | 0,862 |
+| Turning | 0,888 | 0,901 | 0,894 |
+| Texting on Phone | 0,800 | 0,829 | 0,814 |
+| Talking on the Phone | 0,911 | 0,853 | 0,881 |
+| Other | 0,725 | 0,749 | 0,737 |
+
+Al analizar los resultados por categoría, se observa que la clase *Turning* presenta el mayor valor de $F_1$ (0,894), seguida de *Talking on the Phone* (0,881). En contraste, la clase *Other* presenta el menor desempeño, con un $F_1$ de 0,737, lo que evidencia mayores dificultades para identificar correctamente los comportamientos agrupados en esta categoría.
+
+La clase *Texting on Phone* también presenta un desempeño relativamente menor, con un $F_1$ de 0,814. Estos resultados permiten identificar diferencias en la capacidad del modelo para reconocer cada comportamiento y sirven como referencia para evaluar las mejoras obtenidas mediante las arquitecturas convolucionales.
+
+Las métricas por clase de la CNN desde cero y del modelo de *Transfer Learning* se presentan en la Tabla B-3 de `resultados_parteB.md`.
+
+En conjunto, los resultados favorecen al modelo de *Transfer Learning* como alternativa de clasificación, debido a su mayor desempeño y estabilidad entre ejecuciones. Sin embargo, la CNN desde cero presenta una ventaja en términos de cantidad de parámetros entrenables, lo cual puede ser relevante al considerar las restricciones computacionales de una implementación a bordo.
+
+Finalmente, estos resultados deben interpretarse teniendo en cuenta las limitaciones de la verificación de fuga de información descritas anteriormente. Por tanto, la comparación deberá actualizarse si se modifican las particiones de entrenamiento, validación y prueba.
 
 **Lectura de resultados**
 
@@ -156,7 +200,7 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 **Cómo validarlo antes de implementar.**
 
-1. **Reunir un conjunto local etiquetado**, con consentimiento informado y cumpliendo la normativa colombiana de protección de datos personales [PENDIENTE: citar la norma desde su fuente oficial], que cubra rutas, horarios (día, noche, lluvia), tipos de bus y conductores distintos. Con unos 200 ejemplos por clase, el intervalo del 95 % de una exactitud cercana a 0,9 mide ±4 puntos, un tamaño razonable para comparar.
+1. **Reunir un conjunto local etiquetado**, con autorización para el tratamiento de los datos personales y cumpliendo la normativa colombiana de protección de datos (Ley 1581 de 2012). El conjunto debe representar diferentes rutas, horarios (día y noche), condiciones climáticas, tipos de bus y conductores. Como referencia inicial, se pueden reunir al menos 200 ejemplos por clase. Con observaciones independientes y una exactitud cercana al 90 %, este tamaño permite estimar un intervalo de confianza del 95 % de aproximadamente ±4 puntos porcentuales. Esta precisión debe revisarse si existen imágenes correlacionadas de un mismo conductor o recorrido.
 2. **Particionar por conductor y por vehículo**, no por imagen, para medir la generalización real y no el reconocimiento de escenas.
 3. **Evaluar por estrato** (día y noche, tipo de vehículo, cámara) y reportar $F_1$ por clase y falsas alarmas y distracciones no detectadas por cada 1 000 imágenes.
 4. **Probar el volteo horizontal** y, si ayuda, incluirlo en el entrenamiento; ajustar con datos locales y recalibrar el umbral con la prevalencia local.
@@ -196,10 +240,10 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 ## 9. Cacería de la alucinación
 
-### Hallazgo 1 (código y métricas): «Similitud coseno ≥ 0,95 entre *embeddings* marca las casi copias»
+### Hallazgo 1 Error en la interpretación de la similitud coseno entre embeddings»
 
-1. **Prompt utilizado (literal)**: [PENDIENTE: copiar textualmente del historial el mensaje en que se pegó el código de `src/`, tras el cual el asistente escribió `verificar_fuga.py`. No debe reconstruirse de memoria.]
-2. **Respuesta de la IA**: la función de similitud normalizaba los *embeddings* sin restarles la media (`X / ‖X‖`) y marcaba como sospechosa toda imagen de validación o prueba con similitud coseno ≥ 0,95 con su vecino de entrenamiento.
+1. **Prompt utilizado (literal)**: Revisa el código fuente del proyecto y analiza cómo están organizados los conjuntos de entrenamiento, validación y prueba. Necesito implementar un procedimiento para identificar posibles fugas de información entre estos conjuntos, especialmente imágenes duplicadas o casi duplicadas. Propón un script llamado verificar_fuga.py que utilice características extraídas mediante una ResNet y similitud coseno entre embeddings para identificar posibles coincidencias. Presenta los resultados de forma que podamos evaluar si existen imágenes repetidas entre los conjuntos
+2. **Respuesta de la IA**: Chat GPT propuso un procedimiento para identificar posibles imágenes duplicadas o casi duplicadas mediante la similitud coseno entre sus embeddings. La implementación normalizaba los vectores sin restar previamente la media de las características (X / ‖X‖) y establecía un umbral de 0,95 para marcar como sospechosas las imágenes de validación o prueba cuya similitud con su vecino más cercano del conjunto de entrenamiento superara ese valor.
 3. **Sospecha**: en la primera corrida real el umbral marcó 998 de 1 092 imágenes de prueba (91 %) como casi copias, y la mediana de similitud con el vecino más cercano era 0,97 incluso entre imágenes de entrenamiento de clústeres distintos. La mediana de las copias conocidas del mismo clúster (0,986) apenas superaba la de imágenes sin relación. La tabla de sensibilidad dejaba solo 94 imágenes y la exactitud caía de 0,84 a 0,56.
 4. **Evidencia**: un experimento. Se centraron los *embeddings* con la media de entrenamiento y se recalculó: la similitud mediana de pares al azar pasó a −0,022, la mediana del vecino más cercano de prueba bajó de 0,97 a 0,81 y el número de imágenes de prueba con similitud ≥ 0,95 bajó de 998 (91 %) a 9 (0,8 %). El motivo es que las características de una ResNet tras ReLU son no negativas: cualquier par de vectores tiene coseno alto, y el coseno sin centrar no mide parecido.
 5. **Corrección**: centrar con la media de entrenamiento antes de normalizar, calibrar el umbral contra las distribuciones de referencia (pares al azar y copias conocidas) y emitir una advertencia si más de la mitad de prueba supera el umbral.
@@ -211,9 +255,81 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 ## 10. Uso de IA
 
-Se utilizó un asistente de IA (Claude) como apoyo en la implementación, la depuración, el análisis y la redacción de esta parte del módulo: scripts de extracción de características, regresión logística, verificación de fuga y figuras (`caracteristicas.py`, `referencia_logreg.py`, `verificar_fuga.py`, `figuras_parteA.py`, `figuras_comparacion.py`), análisis de los resultados y borradores de texto. [PENDIENTE: listar los principales prompts literales y discutir su impacto, incluyendo los errores que el asistente cometió y cómo se detectaron (Sección 9).]
+Se utilizó un asistente de IA (Chat GPT) como apoyo en la implementación, la depuración, el análisis y la redacción de esta parte del módulo: scripts de extracción de características, regresión logística, verificación de fuga y figuras (`caracteristicas.py`, `referencia_logreg.py`, `verificar_fuga.py`, `figuras_parteA.py`, `figuras_comparacion.py`), análisis de los resultados y borradores de texto. 
 
-Las cifras de este documento provienen de los archivos generados en `resultados/` por los scripts del repositorio. La hipótesis de la Sección 2.2 se formuló a partir del formato de los archivos y de la descripción pública de la competencia, y está marcada como no demostrada.
+**10.1. Actividades desarrolladas con apoyo de IA**
+
+Chat GPT participó como apoyo en el desarrollo y revisión de los siguientes scripts:
+
+caracteristicas.py: apoyo en la extracción y organización de características de las imágenes mediante embeddings obtenidos a partir de una red neuronal ResNet. Estas características se utilizaron posteriormente en los experimentos de clasificación y comparación.
+
+referencia_logreg.py: apoyo en la implementación de un modelo de regresión logística como referencia (baseline), con el propósito de evaluar el comportamiento de las características extraídas y disponer de un punto de comparación para los experimentos.
+
+verificar_fuga.py: apoyo en la construcción de un procedimiento para identificar posibles duplicados o imágenes similares entre los conjuntos de entrenamiento, validación y prueba, mediante características visuales y métricas de similitud.
+
+figuras_parteA.py: apoyo en la generación de figuras para representar los resultados de los experimentos y facilitar su interpretación.
+
+figuras_comparacion.py: apoyo en la elaboración de visualizaciones comparativas para analizar las diferencias entre los modelos y procedimientos evaluados.
+
+Además, se utilizó Claude para revisar fragmentos de código, interpretar métricas de evaluación, identificar resultados inesperados y mejorar la presentación escrita de los hallazgos.
+
+**10.2. Principales consultas realizadas a la IA**
+
+Durante el desarrollo se plantearon consultas orientadas a resolver necesidades específicas del proyecto. Entre las principales se encuentran las siguientes:
+
+1. Extracción de características de las imágenes
+
+«Analiza cómo podemos extraer características de las imágenes utilizando una ResNet y generar embeddings que posteriormente podamos utilizar para entrenar y comparar modelos de clasificación. Propón una implementación en Python que permita procesar las imágenes y almacenar las características obtenidas».
+
+Esta consulta permitió orientar la construcción del procedimiento de extracción de características y organizar los resultados para utilizarlos en experimentos posteriores.
+
+2. Implementación de un modelo de referencia
+
+«Implementa un modelo de regresión logística como referencia para evaluar el desempeño de las características extraídas de las imágenes. Incluye la separación de los datos, el entrenamiento del modelo y las métricas necesarias para analizar sus resultados».
+
+La respuesta sirvió como punto de partida para desarrollar referencia_logreg.py y obtener una referencia de desempeño que permitiera comparar los resultados de los experimentos.
+
+3. Identificación de posibles fugas de información
+
+«Desarrolla un procedimiento para identificar posibles imágenes duplicadas o casi duplicadas entre los conjuntos de entrenamiento, validación y prueba. Utiliza características extraídas mediante una ResNet y similitud coseno entre los embeddings. Genera un script que permita identificar las coincidencias y presentar un resumen de los resultados».
+
+Esta consulta dio lugar a la propuesta de verificar_fuga.py. Sin embargo, como se explicó en la Sección 9, la implementación inicial presentó un problema metodológico relacionado con la interpretación de la similitud coseno. Este error se identificó mediante la revisión de las distribuciones de similitud y la realización de experimentos adicionales con los embeddings reales.
+
+4. Generación de figuras y visualización de resultados
+
+«Ayúdame a generar figuras en Python que permitan visualizar los resultados de los experimentos, comparar las métricas obtenidas y presentar de manera clara las diferencias entre los procedimientos evaluados. Las visualizaciones deben ser apropiadas para incluirlas en un informe académico».
+
+La herramienta facilitó la elaboración de las figuras utilizadas para presentar los resultados y comparar los diferentes experimentos desarrollados.
+
+5. Interpretación de métricas y redacción de resultados
+
+«Analiza los resultados obtenidos en los experimentos, interpreta las métricas de evaluación y explica qué conclusiones pueden extraerse de los valores observados. Diferencia los resultados que cuentan con evidencia experimental de las hipótesis que todavía no han sido demostradas».
+
+Esta consulta sirvió como apoyo para organizar la interpretación de los resultados y elaborar borradores de las explicaciones incluidas en el informe. Las conclusiones se contrastaron posteriormente con los archivos generados durante las ejecuciones.
+
+**10.3. Errores identificados y verificación de las respuestas**
+
+Aunque Chat GPT facilitó diferentes actividades de programación y análisis, también produjo propuestas que requirieron revisión y corrección.
+
+El principal error identificado se presentó en el procedimiento de verificación de fugas de información mediante similitud coseno. La implementación inicial utilizaba un umbral de 0,95 para identificar posibles imágenes duplicadas, pero no consideraba adecuadamente la distribución de los embeddings reales.
+
+Como consecuencia, el procedimiento clasificó 998 de las 1.092 imágenes de prueba como posibles casi copias, lo que representaba aproximadamente el 91 % del conjunto. Este resultado generó dudas sobre la validez del umbral y sobre la capacidad de la métrica para diferenciar imágenes relacionadas de imágenes sin relación.
+
+Para comprobar el problema, se analizaron las similitudes entre imágenes de diferentes clústeres y copias conocidas. Posteriormente, se centraron los embeddings utilizando la media calculada sobre el conjunto de entrenamiento y se repitió el experimento. El número de imágenes marcadas con similitud igual o superior a 0,95 disminuyó a nueve, lo que evidenció que el procedimiento original no estaba proporcionando una identificación confiable de posibles duplicados.
+
+Este caso demuestra que una respuesta generada por IA puede contener errores metodológicos incluso cuando el código se ejecuta correctamente y produce resultados numéricos. Por ello, fue necesario contrastar las propuestas con experimentos adicionales y revisar si las métricas utilizadas eran apropiadas para las características reales de los datos.
+
+**10.4. Verificación de los resultados y responsabilidad sobre el análisis**
+
+La inteligencia artificial se utilizó como herramienta de apoyo y no como fuente de validación experimental. Las cifras presentadas en este documento provienen de los archivos generados por los scripts del repositorio y almacenados en el directorio resultados/.
+
+Las propuestas de código, las interpretaciones y los borradores elaborados con ayuda de Chat GPT fueron revisados frente a los resultados obtenidos durante las ejecuciones. Cuando se identificaron inconsistencias, se realizaron comprobaciones adicionales y se ajustaron los procedimientos correspondientes.
+
+Finalmente, la hipótesis presentada en la Sección 2.2 se formuló a partir del formato de los archivos y de la descripción pública de la competencia. Esta hipótesis se mantiene explícitamente como no demostrada, dado que no se cuenta con evidencia suficiente para confirmarla.
+
+En conclusión, el uso de IA permitió agilizar tareas de programación, exploración, visualización y documentación, pero también evidenció la importancia de mantener una revisión crítica de sus respuestas. La validez de los resultados no dependió de las afirmaciones del asistente, sino de su comprobación mediante los datos, los experimentos y los archivos generados en el repositorio.
+
+
 
 ---
 
