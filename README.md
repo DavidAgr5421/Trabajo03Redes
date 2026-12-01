@@ -13,6 +13,15 @@ pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124   # 
 pip install -r requirements.txt
 ```
 
+## Aplicación web y reporte técnico
+
+| Comando | Qué hace |
+|---|---|
+| `python ejecutar_app.py` | levanta la aplicación (http://localhost:8501) con los tres módulos y los modelos guardados, sin reentrenar ni usar GPU |
+| `python reporte/construir_blog.py` | regenera el reporte técnico (`reporte/blog.md` → `docs/index.html`, publicado con GitHub Pages) |
+
+Despliegue de la aplicación: `app/DESPLIEGUE.md`. Enlaces del reporte, el repositorio y los videos: `app/config_app.yaml`.
+
 ## Módulo 1 — Pronóstico de demanda (`modulo1_demanda/`)
 
 Datos crudos (no versionados por tamaño, 768 MB): *Operación de pasajeros y despacho de vehículos en la
@@ -27,6 +36,8 @@ sí están versionadas en `modulo1_demanda/data/processed/`, así que los experi
 | `python modulo1_demanda/ejecutar_parteB.py --completo` | referencias, búsqueda (40 trials × 2), 30 semillas × 2, Q3, figuras | ~35 min |
 | `python modulo1_demanda/src/preparar_series.py` | regenera las series desde el CSV crudo | ~10 s |
 | `python modulo1_demanda/src/valor_pronostico.py --ocupacion 0.9 --cuantil-col q90` | Pregunta 3 con otros parámetros | segundos |
+| `python modulo1_demanda/src/descriptivo.py` | series, descomposición STL e hipótesis sobre la serie completa | ~3 s |
+| `python modulo1_demanda/src/dimensionamiento.py --ocupacion 0.9` | Preguntas 1, 2 y 4: flota, conductores, sensibilidad y temporada alta | ~3 s |
 
 Configuración (sin editar código): `modulo1_demanda/config/*.yaml` (`datos`, `evaluacion`, `redes`,
 `mejor_mlp`, `mejor_rnn`, `operacion`). Semillas: búsqueda con sampler de semilla 0; redes finales con
