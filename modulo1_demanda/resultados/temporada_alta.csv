@@ -1,0 +1,7 @@
+ventana,demanda_tipo,dias,demanda_temporada,demanda_normal,var_demanda_pct,veh_pico_temporada,veh_pico_normal,veh_adicionales_pico,vehdia_temporada,vehdia_normal,vehdia_adicionales,cond_pico_temporada,cond_pico_normal,cond_adicionales_pico,conddia_adicionales
+"puente San José, semana 17-23 mar 2026 vs 10-16 mar",puntual,7,224683.828902181,205799.159769694,9.176261532661488,684,627,57,4048,3720,328,2208,2025,183,1054
+"puente San José, solo sáb-lun 21-23 mar vs sáb-lun 14-16 mar",puntual,3,108869.57554117839,97599.82613118489,11.546894965617781,641,581,60,1908,1718,190,2052,1851,201,612
+inicio Semana Santa (dom-mar 29-31 mar; horizonte termina el 31) vs dom-mar 15-17 mar,puntual,3,104828.77274576822,93480.32728678387,12.13992910419428,650,581,69,1822,1635,187,2069,1848,221,603
+"puente San José, semana 17-23 mar 2026 vs 10-16 mar",P90,7,292149.14286295575,268581.95654296875,8.77467221675281,888,815,73,5259,4846,413,2865,2629,236,1332
+"puente San José, solo sáb-lun 21-23 mar vs sáb-lun 14-16 mar",P90,3,141338.22889811196,127349.60539550781,10.984426264345215,831,755,76,2474,2235,239,2669,2410,259,774
+inicio Semana Santa (dom-mar 29-31 mar; horizonte termina el 31) vs dom-mar 15-17 mar,P90,3,135662.3865234375,121916.4700764974,11.274864206874714,838,755,83,2356,2127,229,2664,2400,264,735

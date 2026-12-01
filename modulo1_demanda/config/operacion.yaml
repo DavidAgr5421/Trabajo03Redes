@@ -1,11 +1,14 @@
-# Parámetros operativos para traducir pronóstico de pasajeros -> despachos -> vehículos (Pregunta de negocio 3).
-# PROVISIONAL: el Integrante 1 (Parte A) lo reemplazará con valores y normas citadas. Todo es editable
-# y se puede sobreescribir por CLI en src/valor_pronostico.py (--ocupacion, --config).
+# Parámetros operativos para traducir el pronóstico de pasajeros a despachos, vehículos y conductores
+# (Preguntas de negocio 1 a 4 del Módulo 1). Todo es editable aquí o por CLI (--ocupacion, --config) sin tocar código.
+# Fuentes primarias consultadas en el Gestor Normativo de Función Pública (ver docs y reporte, sección Referencias).
 
 clases_vehiculo:            # sillas por clase de vehículo
-  bus: 40
-  buseta: 19
-  microbus: 12
+  # Decreto 1079 de 2015, arts. 2.2.1.4.7.3 y 2.2.1.4.7.4 (pasajeros por carretera): Grupo B = microbús/van de
+  # 10 a 19 pasajeros; Grupo C = buseta/bus de más de 19. Ley 769 de 2002, art. 2: microbús 10-19 pasajeros.
+  # La capacidad exacta de cada vehículo la fija su ficha de homologación; los valores son supuestos dentro del rango.
+  bus: 40                   # Grupo C (supuesto: bus intermunicipal típico)
+  microbus_grande: 19       # Grupo B, tope del rango (10-19)
+  microbus: 12              # Grupo B
 
 asignacion_clase:
   # menor_clase_que_cubre: la clase más pequeña tal que capacidad*ocupacion >= pasajeros_por_despacho_media
@@ -14,10 +17,10 @@ asignacion_clase:
   clase_por_defecto: bus
   por_ruta: {}              # excepciones, p. ej. {"11001-76001": bus}
 
-ocupacion_objetivo: 0.85    # fracción de sillas que se planea ocupar por despacho
-velocidad_media_kmh: 55
-alistamiento_terminal_h: 0.5   # por extremo (2 por vuelta ida+regreso)
-horas_operacion_dia: 18
+ocupacion_objetivo: 0.85    # fracción de sillas que se planea ocupar por despacho (supuesto de política)
+velocidad_media_kmh: 55     # supuesto; la distancia de rutas.parquet es en línea recta, subestima la vial
+alistamiento_terminal_h: 0.5   # por extremo (2 por vuelta ida+regreso); supuesto
+horas_operacion_dia: 18     # supuesto de operación de las terminales
 
 costos:                     # costos RELATIVOS (unidad arbitraria); solo importa la razón cv/cu
   costo_pasajero_no_atendido: 1.0      # c_u, por pasajero que no encuentra silla
@@ -25,6 +28,18 @@ costos:                     # costos RELATIVOS (unidad arbitraria); solo importa
   # razones c_v/c_u (en pasajeros-equivalentes por vehículo-día sobrante) para el análisis de sensibilidad
   rejilla_razon_cv_cu: [0.1, 0.2, 0.5, 1, 2, 3, 5, 7.5, 10, 15, 20]
 
-personal:                   # PENDIENTE de cita normativa (Parte A)
-  jornada_conductor_h: 8    # PENDIENTE: fuente normativa
-  ausentismo: 0.08          # PENDIENTE: fuente
+personal:
+  # Ley 336 de 1996, art. 36: la jornada de los conductores es la de las normas laborales.
+  # CST art. 161 modificado por la Ley 2101 de 2021 (arts. 2 y 3): 42 h semanales desde el 15-jul-2026,
+  # distribuibles en 5 o 6 días. Con 6 días: 42/6 = 7 h por día.
+  jornada_semanal_h: 42
+  jornada_diaria_h: 7       # horas por turno de conductor (la usa dimensionamiento.py)
+  jornada_conductor_h: 8    # valor con que se calculó la Pregunta 3 (valor_pronostico.py); no cambia sus resultados
+  # CST art. 172: descanso dominical remunerado mínimo de 24 h -> 6 días trabajados por semana.
+  dias_laborables_semana: 6 # factor de descanso = 7 / dias_laborables_semana
+  # CST art. 186: 15 días hábiles de vacaciones al año (no se modela aparte; queda dentro del ausentismo).
+  # Resolución 315 de 2013 (MinTransporte), art. 6: recorridos de más de 8 h exigen segundo conductor.
+  umbral_segundo_conductor_h: 8
+  # No se encontró una tasa oficial de ausentismo laboral en Colombia (DANE, MinTrabajo, Supertransporte):
+  # es un SUPUESTO declarado (incluye vacaciones e incapacidades) y se analiza en sensibilidad.
+  ausentismo: 0.08
