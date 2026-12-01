@@ -18,7 +18,7 @@ Referencias para interpretar (calculadas con los mismos embeddings):
 Salidas en resultados/: fuga_resumen.csv, fuga_pares_sospechosos.csv, fuga_sensibilidad.csv
 y figuras/fuga_similitud.png (+ fuga_pares_top.png si las imágenes crudas están disponibles).
 
-Uso: python modulo2_conduccion/src/verificar_fuga.py [--tau 0.95]
+Uso: python modulo2_conduccion/src/verificar_fuga.py [--tau 0.90 | --tau auto]
 """
 import argparse
 import sys
@@ -175,10 +175,12 @@ def figura_pares(pares: pd.DataFrame, destino: Path, n=6):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
-    ap.add_argument("--tau", type=float, default=None,
-                    help="Umbral de similitud coseno que marca sospecha (por defecto: percentil 5 de la similitud entre copias conocidas del mismo clúster dHash)")
+    ap.add_argument("--tau", default="0.90",
+                    help="Umbral de similitud coseno que marca sospecha (por defecto 0.90; 'auto' = percentil 5 "
+                         "de la similitud entre copias conocidas del mismo clúster dHash, que suele ser demasiado bajo)")
     ap.add_argument("--recalcular", action="store_true")
     args = ap.parse_args()
+    args.tau = None if str(args.tau).lower() == "auto" else float(args.tau)
     raiz = Path(args.raiz)
     cfg_datos, _, _ = C.cargar_configs(raiz)
     res_dir, fig_dir = raiz / "resultados", raiz / "figuras"
