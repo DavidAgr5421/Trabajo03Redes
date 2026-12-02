@@ -1,0 +1,42 @@
+# =====================================================================================================
+# descriptivo.yaml - análisis descriptivo y contraste de hipótesis (Parte A; descriptivo.py)
+# =====================================================================================================
+# Cambiar sin editar código:
+#   python modulo1_demanda/src/descriptivo.py --set alfa=0.01 --set umbral_efecto_pct=10
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set stl.periodo=14
+#
+# PARÁMETRO                   QUÉ HACE                                                    VALORES / RANGO     DEFECTO
+# min_dias                    días confiables mínimos para evaluar un periodo             entero              3
+# min_cobertura               cobertura mínima (días confiables / días del periodo)       [0, 1]              0.5
+# min_dias_referencia         días ordinarios mínimos de la referencia                    entero              10
+# umbral_efecto_pct           |efecto| (%) para confirmar una hipótesis                   >= 0                5.0
+# umbral_amplitud_pct         amplitud (%) para confirmar H1 (día de la semana)           >= 0                10.0
+# alfa                        nivel de significancia                                      (0, 1)              0.05
+# alfa_parcial                nivel para el veredicto parcial                             (0, 1)              0.10
+# stl.periodo                 periodo estacional de la descomposición STL                 entero >= 2         7
+# stl.robusto                 STL robusto a atípicos                                      true | false        true
+# min_tramo_stl               tramo confiable mínimo (días) para recortar la cola         entero              7
+# min_dias_mes_perfil         días confiables mínimos para mostrar un mes del perfil      entero              10
+# dias_estacional_figura      días del componente estacional que se grafican              entero              70
+# tendencia_dias_anio         días por año para expresar la pendiente de H6               número              365.0
+# periodos.<nombre>           [inicio, fin] de los periodos de H3, H4 y H5                fechas AAAA-MM-DD   ver abajo
+# =====================================================================================================
+min_dias: 3                 # días confiables mínimos del periodo
+min_cobertura: 0.5          # cobertura mínima
+min_dias_referencia: 10     # días ordinarios mínimos de referencia
+umbral_efecto_pct: 5.0      # efecto mínimo (%) para confirmar
+umbral_amplitud_pct: 10.0   # amplitud mínima (%) de H1
+alfa: 0.05                  # significancia
+alfa_parcial: 0.10          # significancia del veredicto parcial
+stl:
+  periodo: 7                # periodo estacional
+  robusto: true             # STL robusto
+min_tramo_stl: 7            # tramo confiable mínimo
+min_dias_mes_perfil: 10     # días mínimos de un mes del perfil
+dias_estacional_figura: 70  # días del componente estacional mostrados
+tendencia_dias_anio: 365.0  # días por año de H6
+periodos:                   # periodos de las hipótesis (inicio, fin)
+  fin_de_anio: ["2025-12-20", "2026-01-06"]                 # H3
+  semana_santa_2025: ["2025-04-13", "2025-04-20"]           # H4
+  semana_santa_2026: ["2026-03-29", "2026-04-05"]           # H4
+  vacaciones_mitad_anio: ["2025-06-15", "2025-07-15"]       # H5 (sin festivos/puentes)

@@ -1,6 +1,7 @@
 """Análisis descriptivo de la demanda (Módulo 1, Parte A): series, descomposición STL y contraste de hipótesis.
 
-Uso: python src/descriptivo.py [--raiz DIR]
+Uso: python src/descriptivo.py [--raiz DIR] [--set clave=valor ...] [--sufijo _x] [--figuras-dir DIR]
+(umbrales, STL y periodos de las hipótesis en config/descriptivo.yaml; dpi en figuras.yaml)
 
 Salidas:
   figuras/series_demanda.png              series diarias de las 10 rutas de evaluación (huecos = días no confiables)
@@ -47,7 +48,8 @@ DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 MESES = {1: "ene", 2: "feb", 3: "mar", 4: "abr", 5: "may", 6: "jun", 7: "jul", 8: "ago", 9: "sep", 10: "oct",
          11: "nov", 12: "dic"}
 GRIS, AZUL, ROJO, NARANJA = "#9a9a9a", "#1f77b4", "#d62728", "#c28a00"
-MIN_DIAS, MIN_COBERTURA, MIN_EFECTO = 3, 0.5, 5.0
+CFG = C.leer_yaml(C.RAIZ / "config" / "descriptivo.yaml")  # main() la reemplaza (con --set)
+DIR_FIG, SUF = None, ""
 
 
 def fmt_mes(x, _=None):
@@ -56,10 +58,10 @@ def fmt_mes(x, _=None):
 
 
 def guardar(fig, raiz, nombre):
-    d = Path(raiz) / "figuras"
-    d.mkdir(exist_ok=True)
-    p = d / nombre
-    fig.savefig(p, dpi=150, bbox_inches="tight", facecolor="white")
+    d = Path(DIR_FIG or Path(raiz) / "figuras")
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / C.sufijar(nombre, SUF)
+    fig.savefig(p, dpi=plt.rcParams["savefig.dpi"], bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"  figura: {p}")
 
@@ -84,7 +86,10 @@ def nombre_ruta(ev, rid):
 # ----------------------------------------------------------------------------- figura 1: series
 def figura_series(s, ev, raiz):
     orden = ev.sort_values("pasajeros_media_dia", ascending=False)["ruta_id"].tolist()
-    fig, axs = plt.subplots(5, 2, figsize=(14, 13), sharex=True)
+    nf = max(1, -(-len(orden) // 2))
+    fig, axs = plt.subplots(nf, 2, figsize=(14, 2.6 * nf), sharex=True, squeeze=False)
+    for ax in axs.ravel()[len(orden):]:
+        ax.axis("off")
     for ax, rid in zip(axs.ravel(), orden):
         d = s[s["ruta_id"] == rid].sort_values("fecha")
         y = d["pasajeros"].where(d["confiable"])
@@ -111,7 +116,7 @@ def figura_series(s, ev, raiz):
                plt.Rectangle((0, 0), 1, 1, color=GRIS, alpha=0.35,
                              label="día no confiable (hueco de reporte, carga parcial o corte de ruta): sin dato")]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.005))
-    fig.suptitle("Demanda diaria de las 10 rutas de evaluación (abr-2025 a abr-2026)", fontsize=13,
+    fig.suptitle(f"Demanda diaria de las {len(orden)} rutas de evaluación (abr-2025 a abr-2026)", fontsize=13,
                  fontweight="bold", y=0.995)
     fig.tight_layout(rect=(0, 0.03, 1, 0.98))
     guardar(fig, raiz, "series_demanda.png")
@@ -126,12 +131,12 @@ def figura_stl(s, ev, raiz):
     tramo = (conf != conf.shift()).cumsum()
     largos = conf.groupby(tramo).agg(["first", "size"])
     fin_tramos = conf.index.to_series().groupby(tramo).max()
-    ultimo = fin_tramos[largos["first"] & (largos["size"] >= 7)].max()
+    ultimo = fin_tramos[largos["first"] & (largos["size"] >= CFG["min_tramo_stl"])].max()
     d = d.loc[:ultimo]
     y = d["pasajeros"].where(d["confiable"])
     n_interp = int(y.isna().sum())
     yi = y.interpolate(method="time", limit_area="inside")
-    res = STL(yi, period=7, robust=True).fit()
+    res = STL(yi, period=int(CFG["stl"]["periodo"]), robust=bool(CFG["stl"]["robusto"])).fit()
     tend, est, resid = res.trend, res.seasonal, res.resid
 
     fig = plt.figure(figsize=(15, 9.5))
@@ -143,7 +148,7 @@ def figura_stl(s, ev, raiz):
     axs[0].legend(loc="lower left", fontsize=8, ncol=2, frameon=False)
     axs[1].plot(tend.index, tend, color=ROJO, lw=1.6)
     axs[1].set_ylabel("tendencia")
-    axs[2].plot(est.index[:70], est.iloc[:70], color=NARANJA, lw=1.1)
+    axs[2].plot(est.index[:CFG["dias_estacional_figura"]], est.iloc[:CFG["dias_estacional_figura"]], color=NARANJA, lw=1.1)
     axs[2].set_ylabel("estacional\nsemanal")
     axs[3].plot(resid.index, resid, color="#555", lw=0.7)
     axs[3].axhline(0, color="k", lw=0.6)
@@ -157,7 +162,7 @@ def figura_stl(s, ev, raiz):
     axs[2].tick_params(axis="x", labelsize=8)
     axs[2].set_title("Componente estacional semanal (se muestran las primeras 10 semanas; el patrón se repite)",
                      fontsize=9, fontweight="normal")
-    axs[0].set_title(f"Descomposición STL (periodo = 7, robusta) — {nombre_ruta(ev, rid)} ({rid})")
+    axs[0].set_title(f"Descomposición STL (periodo = {CFG['stl']['periodo']}{', robusta' if CFG['stl']['robusto'] else ''}) — {nombre_ruta(ev, rid)} ({rid})")
     axs[1].set_title("Tendencia de largo plazo", fontsize=9, fontweight="normal")
     axs[3].set_title("Residuo", fontsize=9, fontweight="normal")
 
@@ -166,7 +171,7 @@ def figura_stl(s, ev, raiz):
     dd = d[d["confiable"]].copy()
     dd["mes"] = dd.index.to_period("M")
     g = dd.groupby("mes")["pasajeros"].agg(["mean", "count"])
-    g = g[g["count"] >= 10]
+    g = g[g["count"] >= CFG["min_dias_mes_perfil"]]
     rel = 100 * (g["mean"] / dd["pasajeros"].mean() - 1)
     etiquetas = [f"{MESES[m.month]}-{str(m.year)[2:]}" for m in g.index]
     ax.bar(range(len(g)), rel.values, color=[AZUL if v >= 0 else ROJO for v in rel.values], alpha=0.85)
@@ -199,10 +204,12 @@ def figura_stl(s, ev, raiz):
 
 
 # ----------------------------------------------------------------------------- hipótesis
-def _veredicto(p, efecto, umbral=MIN_EFECTO):
-    if p < 0.05 and abs(efecto) >= umbral:
+def _veredicto(p, efecto, umbral=None):
+    umbral = CFG["umbral_efecto_pct"] if umbral is None else umbral
+    a1, a2 = CFG["alfa"], CFG["alfa_parcial"]
+    if p < a1 and abs(efecto) >= umbral:
         return "confirmada"
-    if p < 0.05 or (p < 0.10 and abs(efecto) >= umbral):
+    if p < a1 or (p < a2 and abs(efecto) >= umbral):
         return "parcial"
     return "no confirmada"
 
@@ -220,10 +227,10 @@ def _contraste(grupo, ordinarios, n_dias_periodo, nombre, ruta, periodo):
     fila = dict(hipotesis=nombre, ruta_id=ruta, periodo=periodo, n_dias_periodo=n_dias_periodo,
                 n_dias_confiables=len(grupo), n_dias_referencia=len(ordinarios))
     cob = len(grupo) / n_dias_periodo if n_dias_periodo else 0
-    if len(grupo) < MIN_DIAS or cob < MIN_COBERTURA or len(ordinarios) < 10:
+    if len(grupo) < CFG["min_dias"] or cob < CFG["min_cobertura"] or len(ordinarios) < CFG["min_dias_referencia"]:
         fila.update(efecto_pct=np.nan, prueba="", estadistico=np.nan, p_valor=np.nan, veredicto="no evaluable",
-                    detalle=f"{len(grupo)} días confiables de {n_dias_periodo} (mín. {MIN_DIAS} y "
-                            f"{int(MIN_COBERTURA * 100)} % de cobertura)")
+                    detalle=f"{len(grupo)} días confiables de {n_dias_periodo} (mín. {CFG['min_dias']} y "
+                            f"{int(CFG['min_cobertura'] * 100)} % de cobertura)")
         return fila
     g = _razones(grupo, ordinarios)
     o = _razones(ordinarios, ordinarios)
@@ -245,20 +252,25 @@ def hipotesis(s):
     def dias_periodo(a, b):
         return (pd.Timestamp(b) - pd.Timestamp(a)).days + 1
 
+    PER = CFG["periodos"]
+
+    def en(k):
+        a, b = PER[k]
+        return lambda x: (x["fecha"] >= a) & (x["fecha"] <= b)
+
+    def lab(k):
+        return f"{PER[k][0]} a {PER[k][1]}"
+
     periodos = [
         ("H2_festivo", "días festivos (Ley Emiliani)", lambda x: x["festivo"] == 1, None),
         ("H2_puente", "puentes (vie-sáb-dom previos a lunes festivo; fin de semana largo)",
          lambda x: (x["puente"] == 1) & (x["festivo"] == 0),
          None),
-        ("H3_fin_de_anio", "2025-12-20 a 2026-01-06", lambda x: (x["fecha"] >= "2025-12-20") & (x["fecha"] <= "2026-01-06"),
-         dias_periodo("2025-12-20", "2026-01-06")),
-        ("H4_semana_santa_2025", "2025-04-13 a 2025-04-20", lambda x: (x["fecha"] >= "2025-04-13") & (x["fecha"] <= "2025-04-20"),
-         dias_periodo("2025-04-13", "2025-04-20")),
-        ("H4_semana_santa_2026", "2026-03-29 a 2026-04-05", lambda x: (x["fecha"] >= "2026-03-29") & (x["fecha"] <= "2026-04-05"),
-         dias_periodo("2026-03-29", "2026-04-05")),
-        ("H5_vacaciones_mitad_anio", "2025-06-15 a 2025-07-15 (sin festivos/puentes)",
-         lambda x: (x["fecha"] >= "2025-06-15") & (x["fecha"] <= "2025-07-15") & (x["festivo"] == 0) & (x["puente"] == 0),
-         None),
+        ("H3_fin_de_anio", lab("fin_de_anio"), en("fin_de_anio"), dias_periodo(*PER["fin_de_anio"])),
+        ("H4_semana_santa_2025", lab("semana_santa_2025"), en("semana_santa_2025"), dias_periodo(*PER["semana_santa_2025"])),
+        ("H4_semana_santa_2026", lab("semana_santa_2026"), en("semana_santa_2026"), dias_periodo(*PER["semana_santa_2026"])),
+        ("H5_vacaciones_mitad_anio", lab("vacaciones_mitad_anio") + " (sin festivos/puentes)",
+         lambda x: en("vacaciones_mitad_anio")(x) & (x["festivo"] == 0) & (x["puente"] == 0), None),
     ]
     todas = s["fecha"].drop_duplicates()
     grupos = list(s["ruta_id"].unique()) + ["TODAS"]
@@ -280,7 +292,7 @@ def hipotesis(s):
         fil.append(dict(hipotesis="H1_dia_semana", ruta_id=rid, periodo="días ordinarios (perfil lun-dom)",
                         n_dias_periodo=len(oo), n_dias_confiables=len(oo), n_dias_referencia=len(oo),
                         efecto_pct=amp, prueba="Kruskal–Wallis entre los 7 días", estadistico=h, p_valor=p,
-                        veredicto=_veredicto(p, amp, 10.0),
+                        veredicto=_veredicto(p, amp, CFG["umbral_amplitud_pct"]),
                         detalle=f"máx {DIAS[int(medias.idxmax())]}, mín {DIAS[int(medias.idxmin())]}; "
                                 f"amplitud (máx-mín)/media; perfil/media: "
                                 + " ".join(f"{DIAS[i]}={100 * medias[i] / medias.mean() - 100:+.0f}%" for i in medias.index)))
@@ -294,7 +306,7 @@ def hipotesis(s):
         r = _razones(oo, oo).dropna(subset=["razon"])
         t = (r["fecha"] - r["fecha"].min()).dt.days.to_numpy(float)
         lr = stats.linregress(t, r["razon"].to_numpy())
-        efecto = 100 * lr.slope * 365.0 / r["razon"].mean()
+        efecto = 100 * lr.slope * CFG["tendencia_dias_anio"] / r["razon"].mean()
         # prueba robusta a valores atípicos: tau de Kendall
         tau, pk = stats.kendalltau(t, r["razon"].to_numpy())
         ver = _veredicto(lr.pvalue, efecto)
@@ -330,8 +342,15 @@ def imprimir_resumen(h):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raiz", default=str(C.RAIZ))
+    C.anadir_args_comunes(ap)
+    ap.add_argument("--figuras-dir", default=None, dest="figuras_dir", help="carpeta de las figuras (defecto: figuras/)")
     a = ap.parse_args(argv)
     raiz = Path(a.raiz)
+    global CFG, DIR_FIG, SUF
+    cfgs = C.cargar_configs("descriptivo", a.set, None, raiz, a.config)
+    CFG, DIR_FIG = cfgs["descriptivo"], a.figuras_dir
+    SUF = a.sufijo if a.sufijo is not None else ("_mod" if a.set else "")
+    plt.rcParams["savefig.dpi"] = cfgs["figuras"]["dpi"]
     t0 = time.time()
     s, ev = preparar(raiz)
     print(f"Rutas de evaluación: {s['ruta_id'].nunique()}; días: {s['fecha'].nunique()}; "
@@ -341,8 +360,8 @@ def main(argv=None):
     print(f"Ruta de mayor demanda: {rid}")
     h = hipotesis(s)
     (raiz / "resultados").mkdir(exist_ok=True)
-    h.to_csv(raiz / "resultados" / "hipotesis_demanda.csv", index=False, encoding="utf-8-sig")
-    print(f"  tabla: {raiz / 'resultados' / 'hipotesis_demanda.csv'}")
+    h.to_csv(raiz / "resultados" / f"hipotesis_demanda{SUF}.csv", index=False, encoding="utf-8-sig")
+    print(f"  tabla: {raiz / 'resultados' / f'hipotesis_demanda{SUF}.csv'}")
     imprimir_resumen(h)
     print(f"\nTiempo: {time.time() - t0:.1f} s")
     return h

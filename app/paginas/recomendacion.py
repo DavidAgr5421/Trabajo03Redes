@@ -7,7 +7,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import comun  # noqa: E402
 
-comun.encabezado("Recomendación de destinos",
+comun.encabezado("1.3", "Recomendación de destinos",
                  "Destinos sugeridos para un cliente existente o para un perfil nuevo.")
 
 
@@ -54,9 +54,7 @@ st.warning(
 modo = st.radio("¿Para quién quiere recomendar?", ["Cliente existente", "Perfil nuevo"], horizontal=True, key="m3_modo")
 k = st.slider("Cantidad de destinos a recomendar (K)", 1, 20, 10, key="m3_k")
 
-cfg_tabla = {"DestinoID": st.column_config.NumberColumn("DestinoID", format="%d"),
-             "Popularidad": st.column_config.NumberColumn(format="%.2f"),
-             "Score": st.column_config.NumberColumn(format="%.4f")}
+fmt_tabla = {"DestinoID": "{:.0f}", "Popularidad": "{:.2f}", "Score": "{:.4f}"}
 
 if modo == "Cliente existente":
     us = _usuarios()
@@ -71,21 +69,20 @@ if modo == "Cliente existente":
                     f"Viaja con {int(u['Adultos'])} adulto(s) y {int(u['Niños'])} niño(s) · "
                     f"Destinos ya calificados: **{int(u['Interacciones'])}**")
 
-    col_h, col_r = st.columns(2)
-    with col_h:
-        st.subheader("Historial del cliente")
-        h = _historial(int(uid))
-        if h.empty:
-            st.caption("Este cliente aún no ha calificado destinos.")
-        else:
-            st.dataframe(h, hide_index=True, width="stretch", column_config=cfg_tabla)
-        st.caption("Calificación de 1 a 5. Estos destinos no se vuelven a recomendar.")
-    with col_r:
-        st.subheader(f"{k} destinos recomendados")
-        r = _recomendar(int(uid), int(k))
-        st.dataframe(r, hide_index=True, width="stretch", column_config=cfg_tabla)
-        st.caption("Score: probabilidad estimada de que el cliente califique el destino con 4 o más (sin calibrar; "
-                   "úsela solo para ordenar).")
+    # Las dos tablas van una debajo de la otra, a ancho completo: la de recomendados tiene 7 columnas y en media
+    # página se recortaba (justo la columna Score).
+    comun.subtitulo_icono("history", "Historial del cliente")
+    h = _historial(int(uid))
+    if h.empty:
+        st.caption("Este cliente aún no ha calificado destinos.")
+    else:
+        comun.tabla(h, formatos=fmt_tabla)
+    st.caption("Calificación de 1 a 5. Estos destinos no se vuelven a recomendar.")
+    comun.subtitulo_icono("explore", f"{k} destinos recomendados")
+    r = _recomendar(int(uid), int(k))
+    comun.tabla(r, formatos=fmt_tabla)
+    st.caption("Score: probabilidad estimada de que el cliente califique el destino con 4 o más (sin calibrar; "
+               "úsela solo para ordenar).")
 else:
     op = _opciones()
     st.markdown("Marque lo que le interesa al cliente nuevo. El sistema sube los destinos populares que "
@@ -100,9 +97,9 @@ else:
                           help="Solo informativo: el modelo no lo usa para recomendar.")
     if not tipos and not estados:
         st.info("Sin preferencias marcadas, se muestran los destinos más populares.")
-    st.subheader(f"{k} destinos recomendados")
+    comun.subtitulo_icono("explore", f"{k} destinos recomendados")
     r = _recomendar_nuevo(tuple(tipos), tuple(estados), int(adultos), int(ninos), genero, int(k))
-    st.dataframe(r, hide_index=True, width="stretch", column_config=cfg_tabla)
+    comun.tabla(r, formatos=fmt_tabla)
     st.caption("Un cliente nuevo no tiene historial, así que no se puede usar la red neuronal (que aprende un perfil por "
                "cliente). Se usa la estrategia de arranque en frío del proyecto: popularidad del destino más un bono "
                "si coincide con las preferencias. Score: puntaje de ordenamiento, no una probabilidad.")

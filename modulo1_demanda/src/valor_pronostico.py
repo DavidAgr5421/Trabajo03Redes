@@ -16,9 +16,13 @@ Costo = c_u * sin_atender + c_v * veh_sobrantes; con c_u = 1 se barre la razón 
 Newsvendor (docs/fundamentacion_parteB.md sec. 5): con c_o = c_v / asientos_por_vehículo_día (costo por silla
 sobrante), tau* = c_u/(c_u+c_o) = 1/(1 + r/asientos_por_vehículo_día).
 
-Uso: python src/valor_pronostico.py [--raiz DIR] [--config config/operacion.yaml]
+Uso: python src/valor_pronostico.py [--raiz DIR] [--config config/operacion.yaml] [--set clave=valor ...]
         [--ocupacion 0.85] [--cuantil-col q90] [--red mlp|rnn] [--referencia naive_estacional]
-Salidas: resultados/q3_resumen.csv, q3_costos.csv, q3_detalle.parquet.
+        [--sufijo _x] [--pred-sufijo _demo]
+(--ocupacion / --cuantil-col / --red / --referencia son atajos de --set ocupacion_objetivo=... / q3.cuantil_col=... /
+q3.red=... / q3.referencia=...; toda la operación está en config/operacion.yaml.)
+Salidas: resultados/q3_resumen<sufijo>.csv, q3_costos<sufijo>.csv, q3_detalle<sufijo>.parquet (con --set sin
+--sufijo se usa _mod para no sobreescribir los finales). --pred-sufijo lee pred_<familia>_semillas_prueba<pred-sufijo>.parquet.
 """
 import argparse
 import sys
@@ -158,28 +162,36 @@ def analisis_costos(agg, sel, razones, cap_dia_med, cu=1.0):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raiz", default=str(C.RAIZ))
-    ap.add_argument("--config", default=None)
+    C.anadir_args_comunes(ap)
+    ap.add_argument("--pred-sufijo", default="", dest="pred_sufijo", help="sufijo de las predicciones de las redes")
     ap.add_argument("--ocupacion", type=float, default=None)
-    ap.add_argument("--cuantil-col", default="q90")
+    ap.add_argument("--cuantil-col", default=None, dest="cuantil_col")
     ap.add_argument("--red", default=None, help="forzar familia de red (mlp|rnn)")
     ap.add_argument("--referencia", default=None, help="forzar referencia")
     a = ap.parse_args(argv)
     raiz = Path(a.raiz)
-    cfg = C.leer_yaml(a.config or raiz / "config" / "operacion.yaml")
-    occ = a.ocupacion if a.ocupacion is not None else cfg["ocupacion_objetivo"]
-    qcol = a.cuantil_col
+    sets = list(a.set)
+    for k, v in (("ocupacion_objetivo", a.ocupacion), ("q3.cuantil_col", a.cuantil_col), ("q3.red", a.red),
+                 ("q3.referencia", a.referencia)):
+        if v is not None:
+            sets.append(f"{k}={v}")
+    cfgs = C.cargar_configs("valor_pronostico", sets, None, raiz, a.config)
+    cfg = cfgs["operacion"]
+    suf = a.sufijo if a.sufijo is not None else ("_mod" if sets else "")
+    occ = cfg["ocupacion_objetivo"]
+    qcol = cfg["q3"]["cuantil_col"]
     etq_q = etiqueta_cuantil(qcol)
 
     refs = C.cargar_referencias(raiz)
-    redes = C.cargar_redes(raiz)
+    redes = C.cargar_redes(raiz, sufijo=a.pred_sufijo)
     rutas = C.cargar_rutas(raiz)
     if not len(refs):
         raise C.FaltaInsumo("pred_referencias.parquet no tiene filas de prueba")
     ref_mejor, maes_ref = C.mejor_referencia(refs)
-    ref_mejor = a.referencia or ref_mejor
+    ref_mejor = cfg["q3"]["referencia"] or ref_mejor
     red_mejor, maes_red = C.mejor_red(redes)
-    if a.red:
-        red_mejor = a.red
+    if cfg["q3"]["red"]:
+        red_mejor = cfg["q3"]["red"]
     if not redes:
         print("AVISO: no hay pred_<familia>_semillas_prueba.parquet; Q3 solo con referencias.")
     print(f"MAE prueba referencias: { {k: round(v, 1) for k, v in maes_ref.items()} } -> mejor: {ref_mejor}")
@@ -219,9 +231,9 @@ def main(argv=None):
 
     res = raiz / "resultados"
     res.mkdir(exist_ok=True)
-    resumen.to_csv(res / "q3_resumen.csv", index=False)
-    costos.to_csv(res / "q3_costos.csv", index=False)
-    det.to_parquet(res / "q3_detalle.parquet", index=False)
+    resumen.to_csv(res / f"q3_resumen{suf}.csv", index=False)
+    costos.to_csv(res / f"q3_costos{suf}.csv", index=False)
+    det.to_parquet(res / f"q3_detalle{suf}.parquet", index=False)
 
     # ---------------- impresión
     def fmt(m, s, nd=1):
@@ -257,7 +269,7 @@ def main(argv=None):
             print("\n¿Justifica la red su complejidad? (todos los orígenes, c_v/c_u = %g)" % r0)
             print(v[["modelo", "demanda", "dif_vs_ref_media", "dif_vs_ref_sd", "frac_semillas_red_mejor", "veredicto"]]
                   .round(2).to_string(index=False))
-    print(f"\nGuardado: {res / 'q3_resumen.csv'}, {res / 'q3_costos.csv'}, {res / 'q3_detalle.parquet'}")
+    print(f"\nGuardado: {res / f'q3_resumen{suf}.csv'}, {res / f'q3_costos{suf}.csv'}, {res / f'q3_detalle{suf}.parquet'}")
     return resumen, costos
 
 

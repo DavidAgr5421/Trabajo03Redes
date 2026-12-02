@@ -76,16 +76,22 @@ def plot_destination_embeddings(
     item_features: np.ndarray,
     destination_ids: list[int],
     figures_dir: Path,
+    perplexity: float | None = None,
+    min_perplexity: int = 5,
+    max_perplexity: int = 30,
+    seed: int = 42,
 ) -> None:
     figures_dir.mkdir(parents=True, exist_ok=True)
     n_components = min(2, item_features.shape[1])
-    perplexity = min(30, max(5, len(destination_ids) // 10))
+    if perplexity is None:
+        perplexity = min(max_perplexity, max(min_perplexity, len(destination_ids) // 10))
+    perplexity = min(float(perplexity), max(1.0, len(destination_ids) - 1.0))
     coordinates = TSNE(
         n_components=n_components,
         perplexity=perplexity,
         init="random",
         learning_rate="auto",
-        random_state=42,
+        random_state=seed,
     ).fit_transform(item_features)
     frame = destinations.set_index("DestinationID").loc[destination_ids]
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -136,8 +142,10 @@ def plot_neural_architecture(
     hidden_dim: int,
     trainable_parameters: int,
     figures_dir: Path,
+    hidden_layers: list[int] | None = None,
 ) -> None:
     figures_dir.mkdir(parents=True, exist_ok=True)
+    hidden_layers = list(hidden_layers) if hidden_layers else [hidden_dim, hidden_dim // 2]
     labels = [
         f"User features\n{user_feature_dim}",
         f"User embedding\n{embedding_dim}",
@@ -150,7 +158,7 @@ def plot_neural_architecture(
     ]
     fig, ax = plt.subplots(figsize=(12, 4))
     x = np.arange(len(labels))
-    ax.bar(x, [1] * len(labels), color=["#8ecae6", "#219ebc", "#8ecae6", "#219ebc", "#ffb703", "#fb8500", "#fb8500", "#d62828"])
+    ax.bar(x, [1] * len(labels), color=["#8ecae6", "#219ebc", "#8ecae6", "#219ebc", "#ffb703", *["#fb8500"] * len(hidden_layers), "#d62828"])
     ax.set_xticks(x, labels)
     ax.set_yticks([])
     ax.set_title(f"Arquitectura Content-NCF — {trainable_parameters:,} parámetros entrenables")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import base64
 import html
 import json
@@ -7,6 +8,8 @@ from pathlib import Path
 
 import pandas as pd
 from weasyprint import HTML
+
+from src.config import add_config_arguments, config_from_args
 
 
 def image_data_uri(path: Path) -> str:
@@ -55,10 +58,15 @@ def table_numbered(table_id: str, number: int, title: str, table_html: str, sour
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Genera el reporte HTML/PDF a partir de results/")
+    add_config_arguments(parser)
+    args = parser.parse_args()
     project_dir = Path(__file__).resolve().parent
-    metrics_dir = project_dir / "results" / "metrics"
-    figures_dir = project_dir / "results" / "figures"
-    reports_dir = project_dir / "reports"
+    config = config_from_args(project_dir, args)
+    results_dir = project_dir / config["paths"]["results"]
+    metrics_dir = results_dir / "metrics"
+    figures_dir = results_dir / "figures"
+    reports_dir = project_dir / config["paths"]["reports"]
     reports_dir.mkdir(parents=True, exist_ok=True)
 
     diagnosis = load_json(metrics_dir / "dataset_diagnosis.json")
@@ -69,7 +77,7 @@ def main() -> None:
     partition = load_json(metrics_dir / "partition_verification.json")
     neural_info = load_json(metrics_dir / "neural_model_info.json")
     hyper = load_json(metrics_dir / "hyperparameter_search.json")
-    profiles = load_json(project_dir / "results" / "recommendations" / "five_user_profiles.json")
+    profiles = load_json(results_dir / "recommendations" / "five_user_profiles.json")
     seed_result = load_json(metrics_dir / "neural_seed_experiment.json")
 
     model_rows = []

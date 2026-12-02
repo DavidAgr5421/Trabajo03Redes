@@ -1,35 +1,105 @@
-# Hiperparametros por defecto de las redes (Parte B). Todo se puede sobreescribir por CLI:
-#   python src/entrenar.py --modelo rnn --bloque validacion --set cell=gru --set unidades=96 --set lr=0.003
-# La configuracion efectiva = comun + seccion del modelo (mlp | rnn). Los valores de --set se
-# interpretan con yaml.safe_load (numeros, booleanos, null, cadenas).
+# =====================================================================================================
+# redes.yaml - hiperparámetros por defecto de las redes (MLP / LSTM / GRU) de la Parte B
+# =====================================================================================================
+# La configuración efectiva = comun + sección de la familia (mlp | rnn). Las que se usan para los resultados
+# finales están en mejor_mlp.yaml / mejor_rnn.yaml (las escribe busqueda.py) y se montan ENCIMA de ésta.
+# Todo se cambia desde la línea de comandos, sin editar código (valor interpretado con yaml.safe_load):
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set lr=0.003 --set dropout=0.4 --set cell=gru
+#   python modulo1_demanda/src/entrenar.py --modelo rnn --bloque validacion --set cell=gru --set unidades=96
+#
+# PARÁMETRO            QUÉ HACE                                                VALORES / RANGO            DEFECTO
+# H                    horizonte (días); debe coincidir con evaluacion.horizonte  entero >= 1            30
+# L                    ventana de pasado (días) que ve la red                  entero 7..90               28
+# perdida              verosimilitud: Poisson o Binomial Negativa              poisson | negbin           negbin
+# salida               parametrización: residual multiplicativo sobre el       relativa | absoluta        relativa
+#                      naive estacional, o salida absoluta softplus
+# base                 (salida relativa) base del residual: media de los 4     media4 | semana            media4
+#                      últimos mismos-días, o solo el más reciente
+# rutas_entrenamiento  rutas con que se entrena (todas = las de series)        todas | evaluacion         todas
+# tau                  cuantil de la salida q (pinball)                        (0, 1)                     0.9
+# lambda_cuantil       peso del pinball en la pérdida total                    >= 0                       1.0
+# ponderar_escala      dividir la NLL y el pinball por la escala de la ruta    true | false               true
+# dim_embedding_ruta   dimensión del embedding de ruta                         entero >= 1                8
+# optimizador          optimizador                                             adam | adamw | sgd         adamw
+# lr                   tasa de aprendizaje                                     > 0 (1e-4 .. 1e-2)         0.001
+# weight_decay         regularización L2 / decaimiento de pesos                >= 0                       0.0001
+# momentum             (solo sgd) momentum                                     [0, 1)                     0.9
+# batch_size           tamaño de lote                                          entero >= 1                256
+# max_epocas           épocas máximas (parada temprana puede cortar antes)     entero >= 1                40
+# paciencia            épocas sin mejora de la validación interna              entero >= 1                6
+# min_delta            mejora mínima de la validación para contar como mejora  >= 0                       1.0e-6
+# clip_grad            recorte de la norma del gradiente                       > 0                        5.0
+# batch_eval           lote al evaluar/predecir (no cambia resultados)         entero >= 1                4096
+# semilla              semilla de las redes (semillas.py recorre 0..n-1)       entero                     0
+# dispositivo          dispositivo de cómputo                                  auto | cpu | cuda         auto
+# activacion           activación de las capas densas                          relu | tanh | gelu        relu
+# lags_imputacion      semanas hacia atrás para imputar días faltantes         entero >= 1                12
+# escala_minima        piso de la escala de ruta (media de entrenamiento)      > 0                        1.0
+# piso_base            (relativa) piso de la base = piso_base x escala         [0, 1)                     0.05
+# rango_residual       (relativa) mu_h = base x exp(R tanh(a/R)): factor en    > 0                        3.0
+#                      [e^-R, e^R]
+# alpha_inicial        (negbin) dispersión inicial por ruta                    > 0                        0.2
+# escala_init_salida   factor de los pesos iniciales de la capa de salida      > 0                        0.1
+# q_inicial_rel        (relativa) q inicial = mu + q_inicial_rel x base        > 0                        0.3
+# mu_inicial_abs       (absoluta) mu inicial = mu_inicial_abs x escala         > 0                        1.0
+# q_inicial_abs        (absoluta) q inicial = mu + q_inicial_abs x escala      > 0                        0.5
+# epsilon_mu           suma pequeña que mantiene mu > 0                        >= 0                       0.001
+# --- sección mlp ---
+# capas                capas densas ocultas                                    entero >= 1                2
+# unidades             neuronas por capa densa                                 entero >= 1                128
+# dropout              probabilidad de dropout                                 [0, 1)                     0.2
+# --- sección rnn ---
+# cell                 tipo de celda recurrente                                lstm | gru                 lstm
+# capas                capas recurrentes                                       entero >= 1                1
+# unidades             estado oculto recurrente                                entero >= 1                64
+# capas_densas         capas densas tras el codificador                        entero >= 0                1
+# unidades_densas      neuronas por capa densa                                 entero >= 1                128
+# dropout              dropout (entre capas recurrentes y densas)              [0, 1)                     0.2
+# =====================================================================================================
 comun:
-  H: 30                  # horizonte (dias)
-  L: 28                  # ventana de pasado (dias)
+  H: 30                  # horizonte (días)
+  L: 28                  # ventana de pasado (días)
   perdida: negbin        # poisson | negbin (NLL ponderada por 1/escala de ruta)
   salida: relativa       # relativa (residual multiplicativo sobre naive estacional) | absoluta
   base: media4           # media4 | semana (solo salida relativa: base del residual multiplicativo)
   rutas_entrenamiento: todas   # todas (las de series_diarias) | evaluacion (solo evaluar=True)
   tau: 0.9               # cuantil de la salida q
   lambda_cuantil: 1.0    # peso del pinball en la perdida total
-  dim_embedding_ruta: 8
-  optimizador: adamw     # adam | adamw
-  lr: 0.001
-  weight_decay: 0.0001
-  batch_size: 256
-  max_epocas: 40
+  ponderar_escala: true  # dividir NLL y pinball por la escala de la ruta
+  dim_embedding_ruta: 8  # dimensión del embedding de ruta
+  optimizador: adamw     # adam | adamw | sgd
+  lr: 0.001              # tasa de aprendizaje
+  weight_decay: 0.0001   # decaimiento de pesos (L2)
+  momentum: 0.9          # solo sgd
+  batch_size: 256        # tamaño de lote
+  max_epocas: 40         # épocas máximas
   paciencia: 6           # epocas sin mejora de la validacion interna
-  semilla: 0
+  min_delta: 1.0e-6      # mejora mínima de la validación interna
+  clip_grad: 5.0         # recorte de norma del gradiente
+  batch_eval: 4096       # lote al evaluar/predecir
+  semilla: 0             # semilla
   dispositivo: auto      # auto | cpu | cuda
+  activacion: relu       # relu | tanh | gelu
+  lags_imputacion: 12    # semanas atrás para imputar faltantes
+  escala_minima: 1.0     # piso de la escala de ruta
+  piso_base: 0.05        # piso de la base relativa (x escala)
+  rango_residual: 3.0    # R del residual exp(R tanh(a/R))
+  alpha_inicial: 0.2     # dispersión inicial NB
+  escala_init_salida: 0.1   # factor de pesos iniciales de la salida
+  q_inicial_rel: 0.3     # q inicial (relativa)
+  mu_inicial_abs: 1.0    # mu inicial (absoluta)
+  q_inicial_abs: 0.5     # q inicial (absoluta)
+  epsilon_mu: 0.001      # suma que mantiene mu > 0
 
 mlp:
   capas: 2               # capas densas ocultas
-  unidades: 128
-  dropout: 0.2
+  unidades: 128          # neuronas por capa
+  dropout: 0.2           # dropout
 
 rnn:
   cell: lstm             # lstm | gru
   capas: 1               # capas recurrentes
   unidades: 64           # estado oculto recurrente
   capas_densas: 1        # capas densas ocultas despues del codificador
-  unidades_densas: 128
-  dropout: 0.2
+  unidades_densas: 128   # neuronas por capa densa
+  dropout: 0.2           # dropout

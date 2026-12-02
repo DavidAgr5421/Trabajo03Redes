@@ -1,0 +1,38 @@
+# =============================================================================
+# config/evaluacion.yaml - Evaluacion en prueba, ejemplos, Grad-CAM y figuras
+#
+# PARAMETROS (nombre | que hace | valores posibles | defecto | ejemplo de cambio por CLI)
+#   evaluacion.familias            | familias a evaluar con pred_<fam>_test_semillas.npz | subconjunto de [cnn, transfer] | [cnn, transfer]
+#   evaluacion.familia_ejemplos    | familia de la que se eligen aciertos/errores y se hace Grad-CAM | cnn | transfer | transfer
+#   evaluacion.n_ejemplos          | nro. de aciertos y de errores a seleccionar | entero >= 1 | 10
+#        ej.: python modulo2_conduccion/ejecutar_parteB.py --demo --set n_ejemplos=6
+#   evaluacion.aciertos_por_clase  | aciertos (mayor confianza) por clase | entero | 2
+#   evaluacion.errores_por_clase   | errores (mayor confianza equivocada) por clase | entero | 2
+#   interpretabilidad.capa_objetivo| capa de Grad-CAM: "auto" (ultimo bloque conv) o ruta de modulo, p. ej. backbone.layer3.1 | texto | auto
+#        ej.: --set capa_objetivo=backbone.layer3.1
+#   interpretabilidad.alpha        | opacidad del mapa de calor | 0..1 | 0.45
+#   interpretabilidad.colormap     | mapa de color de matplotlib | texto (jet, viridis, ...) | jet
+#   interpretabilidad.clase        | clase explicada: pred (la predicha) | real (la verdadera) | pred
+#   interpretabilidad.columnas     | columnas del panel | entero | 5
+#   interpretabilidad.dpi          | resolucion de las figuras Grad-CAM | entero | 180
+#   figuras.dpi                    | resolucion de las figuras de figuras.py | entero | 180
+#   figuras.columnas_ejemplos      | columnas del panel de ejemplos | entero | 5
+# =============================================================================
+evaluacion:
+  familias: ["cnn", "transfer"]
+  familia_ejemplos: "transfer"
+  n_ejemplos: 10
+  aciertos_por_clase: 2
+  errores_por_clase: 2
+
+interpretabilidad:
+  capa_objetivo: "auto"
+  alpha: 0.45
+  colormap: "jet"
+  clase: "pred"
+  columnas: 5
+  dpi: 180
+
+figuras:
+  dpi: 180
+  columnas_ejemplos: 5

@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 from src.data_processing import build_mappings, combine_interactions, load_data, per_user_split
 from src.evaluation import catalog_metrics, precision_recall_ndcg
 from src.neural_models import ContentNCFModel
-from src.config import load_project_config
+from src.config import add_config_arguments, config_from_args, evaluation_kwargs, neural_kwargs, split_kwargs
 
 
 def summarize(values: list[float]) -> dict:
@@ -31,19 +31,19 @@ def summarize(values: list[float]) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/final.json")
-    parser.add_argument("--seeds", type=int)
-    parser.add_argument("--epochs", type=int)
-    parser.add_argument("--start-seed", type=int)
+    parser = argparse.ArgumentParser(description="Experimento de variabilidad entre semillas de Content-NCF")
+    add_config_arguments(parser)
+    parser.add_argument("--seeds", type=int, help="atajo de --set seed_experiment.count=N")
+    parser.add_argument("--epochs", type=int, help="atajo de --set seed_experiment.epochs=N")
+    parser.add_argument("--start-seed", type=int, help="atajo de --set seed_experiment.start_seed=N")
     args = parser.parse_args()
 
     project_dir = Path(__file__).resolve().parent
-    config = load_project_config(project_dir, args.config)
+    config = config_from_args(project_dir, args)
     seed_count = args.seeds if args.seeds is not None else int(config["seed_experiment"]["count"])
-    epochs = args.epochs if args.epochs is not None else int(config["neural"]["epochs"])
+    epochs = args.epochs if args.epochs is not None else config["seed_experiment"].get("epochs")
+    epochs = int(epochs) if epochs is not None else int(config["neural"]["epochs"])
     start_seed = args.start_seed if args.start_seed is not None else int(config["seed_experiment"]["start_seed"])
-    neural_config = config["neural"]
     k_values = [int(k) for k in config["k_values"]]
     data = load_data(project_dir / config["paths"]["data"])
     users = data["users"]
@@ -52,13 +52,14 @@ def main() -> None:
     train, val, test = per_user_split(
         interactions,
         seed=int(config["seed"]),
-        val_fraction=float(config["val_fraction"]),
-        test_fraction=float(config["test_fraction"]),
+        **split_kwargs(config),
     )
     user_ids = sorted(users["UserID"].unique())
     destination_ids = sorted(destinations["DestinationID"].unique())
     user_to_idx, destination_to_idx, user_features, item_features = build_mappings(users, destinations)
 
+    positive_threshold = float(config.get("positive_rating_threshold", 4.0))
+    eval_k = int(config["evaluation_k"])
     seeds = [start_seed + i for i in range(seed_count)]
     runs = []
     failures = []
@@ -66,18 +67,7 @@ def main() -> None:
     for seed in seeds:
         run_started = time.perf_counter()
         try:
-            model = ContentNCFModel(
-                embedding_dim=int(neural_config["embedding_dim"]),
-                hidden_dim=int(neural_config["hidden_dim"]),
-                learning_rate=float(neural_config["learning_rate"]),
-                epochs=epochs,
-                negatives=int(neural_config["negatives"]),
-                seed=seed,
-                patience=int(neural_config["patience"]),
-                weight_decay=float(neural_config["weight_decay"]),
-                batch_size=int(neural_config["batch_size"]),
-                dropout=float(neural_config["dropout"]),
-            )
+            model = ContentNCFModel(**{**neural_kwargs(config), "epochs": epochs}, seed=seed)
             model.fit(
                 train, val, test,
                 user_ids, destination_ids,
@@ -85,10 +75,10 @@ def main() -> None:
                 user_features, item_features,
             )
             metrics, _, _ = precision_recall_ndcg(
-                model, train, val, test, destination_ids, k_values
+                model, train, val, test, destination_ids, k_values, **evaluation_kwargs(config)
             )
             recommendations = {}
-            for user_id in sorted(set(test[test["rating"] >= 4]["UserID"])):
+            for user_id in sorted(set(test[test["rating"] >= positive_threshold]["UserID"])):
                 seen = set(train[train["UserID"] == user_id]["DestinationID"])
                 seen.update(val[val["UserID"] == user_id]["DestinationID"])
                 candidates = [item for item in destination_ids if item not in seen]
@@ -97,7 +87,7 @@ def main() -> None:
                     for item, _ in sorted(
                         zip(candidates, model.score(user_id, candidates)),
                         key=lambda pair: (-float(pair[1]), int(pair[0])),
-                    )[:10]
+                    )[:eval_k]
                 ]
             catalog = catalog_metrics(recommendations, destination_ids, int(config["evaluation_k"]))
             runs.append({
@@ -182,7 +172,7 @@ def main() -> None:
         axis.set_title(f"{metric_name.upper()} por K")
         axis.set_xlabel("K")
         axis.set_ylabel(metric_name)
-    fig.suptitle("Distribución entre 30 semillas — Content-NCF")
+    fig.suptitle(f"Distribución entre {len(runs)} semillas — Content-NCF")
     fig.tight_layout()
     fig.savefig(project_dir / config["paths"]["results"] / "figures" / "neural_seed_boxplot.png", dpi=180, bbox_inches="tight")
     plt.close(fig)

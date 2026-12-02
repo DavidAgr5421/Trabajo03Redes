@@ -1,21 +1,54 @@
-# Configuración de datos y particiones sin fuga (Módulo 2: Conducción Distractiva)
-# Dataset: Multi-Class Driver Behavior Image Dataset (Afridi et al., 2024/2025, Data in Brief)
+# =============================================================================
+# config/datos.yaml - Datos, particiones sin fuga, preprocesamiento y aumentos
+# Dataset: Multi-Class Driver Behavior Image Dataset (Afridi et al., Data in Brief)
 # Mendeley Data DOI: 10.17632/6y3g6vs2k4.2
-
+#
+# COMO CAMBIAR UN PARAMETRO SIN EDITAR CODIGO
+#   Todo script/orquestador acepta  --set clave=valor  (repetible). La clave puede ser el
+#   nombre corto (si es unico) o la ruta completa; el valor se lee como YAML.
+#   Ejemplo:  python modulo2_conduccion/ejecutar_parteB.py --demo --set imagen.tamano=160
+#   Con una clave invalida (p. ej. --set x=1) se imprime la lista de claves validas.
+#
+# PARAMETROS (nombre | que hace | valores posibles | defecto | ejemplo)
+#   dataset.raw_dir / processed_dir | carpetas de imagenes crudas y de particiones.csv | ruta relativa al repo | modulo2_conduccion/data/raw y .../processed
+#   dataset.extensiones      | extensiones de imagen aceptadas al escanear | lista | [.jpg,.jpeg,.png,.bmp,.webp]
+#   clases                   | nombres canonicos de las 5 clases (orden = clase_idx) | lista | ver abajo
+#   alerta.sin_alerta / con_alerta | agrupacion de clases de la politica de alertas | listas de clases | ver abajo
+#        ej.: --set alerta.con_alerta='[Texting on Phone, Talking on the Phone]'   (Other pasa a sin alerta)
+#   deduplicacion.hash_size  | lado del dHash (hash_size x hash_size bits) | entero 2..8 (hasta 64 bits) | 8
+#   deduplicacion.max_hamming_dist | distancia de Hamming maxima para agrupar casi-duplicados (-1 = solo SHA-256) | entero | 2
+#        ej.: python modulo2_conduccion/src/preparar_datos.py --set max_hamming_dist=4   (requiere imagenes crudas)
+#   particiones.train / val / test | proporciones de la particion por cluster | reales que suman 1 | 0.70 / 0.15 / 0.15
+#   particiones.semilla_split| semilla del reparto por cluster | entero | 42
+#   imagen.tamano            | lado de entrada de las redes (px) | 64..512 | 224
+#        ej.: python modulo2_conduccion/ejecutar_parteB.py --demo --set imagen.tamano=160
+#   imagen.tamano_cache      | lado de la cache de tensores uint8 en RAM | entero | 256
+#   imagen.hilos_carga       | hilos para leer imagenes a RAM | entero >= 1 | 8
+#   imagen.mean / imagen.std | normalizacion por canal (ImageNet) | listas de 3 reales | ver abajo
+#   muestreo.max_train / max_val / max_test | limita el nro. de imagenes por particion (subconjunto estratificado; null = todas) | entero o null | null
+#        ej.: --set muestreo.max_train=500 --set muestreo.max_val=150
+#   muestreo.semilla         | semilla del submuestreo | entero | 0
+#   aumento.<nivel>.*        | intensidad de los aumentos por nivel (light | medium | strong; el nivel se elige con aug_strength)
+#       recorte_escala [min,max] del RandomResizedCrop (null = solo Resize) | recorte_ratio [min,max] relacion de aspecto
+#       rotacion grados max. | flip_h prob. de volteo horizontal | brillo / contraste / saturacion / matiz intensidad de ColorJitter
+#        ej.: --set aumento.strong.rotacion=25     --set aumento.medium.flip_h=0.5
+#   (aug_strength, el nivel que se usa, vive en cnn / transfer:  --set cnn.aug_strength=strong)
+# =============================================================================
 dataset:
   mendeley_id: "6y3g6vs2k4"
   version: 2
   raw_dir: "modulo2_conduccion/data/raw"
   processed_dir: "modulo2_conduccion/data/processed"
+  extensiones: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]   # formatos aceptados al escanear data/raw
 
-clases:
+clases:                       # orden fijo = indice de clase (clase_idx)
   - "Safe Driving"
   - "Turning"
   - "Texting on Phone"
   - "Talking on the Phone"
   - "Other"
 
-alerta:
+alerta:                       # agrupacion binaria para la politica de alertas
   sin_alerta:
     - "Safe Driving"
     - "Turning"
@@ -25,18 +58,55 @@ alerta:
     - "Other"
 
 deduplicacion:
-  # Distancia de Hamming máxima en dHash (64 bits) para agrupar imágenes casi idénticas
-  # en el mismo clúster antes de particionar, evitando fuga entre train/val/test.
-  hash_size: 8
-  max_hamming_dist: 2
+  # Distancia de Hamming maxima en dHash (64 bits) para agrupar imagenes casi identicas
+  # en el mismo cluster antes de particionar, evitando fuga entre train/val/test.
+  hash_size: 8                # lado del dHash (8 -> 64 bits)
+  max_hamming_dist: 2         # umbral de Hamming para agrupar casi-duplicados
 
 particiones:
-  train: 0.70
-  val: 0.15
-  test: 0.15
-  semilla_split: 42
+  train: 0.70                 # fraccion de entrenamiento
+  val: 0.15                   # fraccion de validacion
+  test: 0.15                  # fraccion de prueba
+  semilla_split: 42           # semilla del reparto por cluster
 
 imagen:
-  tamano: 224
-  mean: [0.485, 0.456, 0.406]
-  std: [0.229, 0.224, 0.225]
+  tamano: 224                 # lado de entrada a las redes (px)
+  tamano_cache: 256           # lado de la cache uint8 en RAM (antes de recortar/redimensionar a 'tamano')
+  hilos_carga: 8              # hilos para cargar imagenes a RAM
+  mean: [0.485, 0.456, 0.406] # media ImageNet por canal
+  std: [0.229, 0.224, 0.225]  # desviacion ImageNet por canal
+
+muestreo:                     # subconjunto para demostraciones (null = usar todas las imagenes)
+  max_train: null             # max. imagenes de entrenamiento
+  max_val: null               # max. imagenes de validacion
+  max_test: null              # max. imagenes de prueba
+  semilla: 0                  # semilla del submuestreo estratificado
+
+aumento:                      # niveles de aumento (se eligen con cnn.aug_strength / transfer.aug_strength)
+  light:
+    recorte_escala: null      # null -> solo Resize(tamano)
+    recorte_ratio: [0.9, 1.1]
+    rotacion: 8               # grados
+    flip_h: 0.0               # prob. de volteo horizontal
+    brillo: 0.15
+    contraste: 0.15
+    saturacion: 0.0
+    matiz: 0.0
+  medium:
+    recorte_escala: [0.82, 1.0]
+    recorte_ratio: [0.9, 1.1]
+    rotacion: 12
+    flip_h: 0.0
+    brillo: 0.2
+    contraste: 0.2
+    saturacion: 0.15
+    matiz: 0.0
+  strong:
+    recorte_escala: [0.75, 1.0]
+    recorte_ratio: [0.9, 1.1]
+    rotacion: 15
+    flip_h: 0.3
+    brillo: 0.3
+    contraste: 0.3
+    saturacion: 0.25
+    matiz: 0.05

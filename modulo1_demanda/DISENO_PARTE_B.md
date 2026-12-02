@@ -19,6 +19,10 @@ modulo1_demanda/
     evaluacion.yaml     # orígenes de validación y prueba, horizonte, semillas
     mejor_mlp.yaml      # mejor configuración encontrada por busqueda.py para MLP
     mejor_rnn.yaml      # mejor configuración encontrada por busqueda.py para RNN
+    busqueda.yaml       # n_trials, sampler y ESPACIO de búsqueda de Optuna (antes fijo en busqueda.py)
+    descriptivo.yaml    # umbrales, STL y periodos de las hipótesis (descriptivo.py)
+    figuras.yaml        # dpi, origen, banda, días de pasado, figuras por ruta
+    demo.yaml           # recortes de la demo (semillas, épocas, trials, figuras, sufijo)
   data/processed/
     series_diarias.parquet   # contrato 1
     rutas.parquet            # contrato 2
@@ -34,6 +38,7 @@ modulo1_demanda/
     entrenar.py         # entrena una configuración (CLI), parada temprana, guarda curva
     busqueda.py         # búsqueda de hiperparámetros (Optuna TPE) con presupuesto registrado
     semillas.py         # 30 semillas de la configuración final
+    configuracion.py    # carga de config/*.yaml y --set clave=valor (validado); lo importa comun_parteB
     comun_parteB.py     # lectura compartida de predicciones, series y rutas para evaluación/figuras
     comparar_redes.py   # ablación rápida de salida (relativa/absoluta) y pérdida (poisson/negbin)
     tabla_comparacion.py # tabla unificada de métricas en prueba (agregada y por ruta)
@@ -98,3 +103,27 @@ Semana Santa). Fuente de festivos: Ley 51 de 1983 (Ley Emiliani) vía paquete `h
 - Pérdida: NLL Poisson o Binomial Negativa (dispersión aprendida por ruta) sobre `mu` +
   λ · pinball(τ=0.9) sobre `q`. Seleccionable en `redes.yaml`.
 - Modelos: `mlp` (ventana aplanada) y `lstm`/`gru` (codificador secuencial + cabeza densa).
+
+## Contrato de configuración (--set, --config, sufijos)
+
+- Todo parámetro de modelado u operación está en `config/*.yaml` (cada archivo documenta sus parámetros en un
+  encabezado). Los scripts no tienen valores de modelado fijos en código.
+- Todo script principal (`preparar_series`, `referencias`, `busqueda`, `semillas`, `entrenar`, `valor_pronostico`,
+  `descriptivo`, `dimensionamiento`, `figuras_parteB`, `tabla_comparacion`, `ejecutar_parteB`) acepta
+  `--set clave=valor` (repetible, claves con puntos, valor con `yaml.safe_load`) y `--config RUTA` (yaml principal).
+  La implementación única es `src/configuracion.py` (`aplicar_sets_multi`, `cargar_configs`, `repartir_sets`).
+  El espacio de claves de cada script es `configuracion.ESPACIOS`; una clave inexistente es un error con la lista de
+  claves válidas, y un valor de tipo distinto del actual también.
+- `ejecutar_parteB.py` reenvía cada `--set` a todos los scripts de la ejecución que contienen la clave (p. ej. `tau` va
+  a las referencias y a las redes). Las claves `demo.*` las usa el orquestador.
+- `redes.yaml` + `mejor_<familia>.yaml` se combinan (el segundo encima); `busqueda.py` reescribe el segundo
+  conservando su encabezado y comentarios.
+- Contrato de sufijos: `--sufijo S` agrega S a los archivos de salida (`q3_resumen_demo.csv`,
+  `pred_mlp_semillas_prueba_demo.parquet`, ...); `--pred-sufijo S` hace que valor_pronostico, dimensionamiento,
+  tabla_comparacion y figuras_parteB lean las predicciones/modelos/historiales con ese sufijo (las referencias son
+  siempre las finales). `--demo` usa `_demo`; con `--set` sin sufijo explícito la salida lleva `_mod`; `--completo`
+  escribe los archivos finales. Las figuras de la demo van a `resultados/figuras_demo/` (`--figuras-dir`).
+- Salvo las lecturas de `--pred-sufijo`, la forma de los archivos (columnas de las predicciones, `q3_*`, etc.) no cambió.
+  `metricas.resumen_por_horizonte` etiqueta el bloque total como `h1-<H>` (H = horizonte; con el valor por defecto
+  sigue siendo `h1-30`); `bloques_horizonte` y `mase_m` salen de `evaluacion.yaml` vía `particiones.fijar_config`.
+

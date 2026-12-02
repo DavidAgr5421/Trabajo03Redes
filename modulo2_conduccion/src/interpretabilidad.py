@@ -4,7 +4,8 @@ Calcula los mapas de activación ponderados por gradiente en la última capa con
 del mejor modelo de Transfer Learning para las 10 imágenes bien clasificadas y las 10
 mal clasificadas, y genera las figuras superpuestas.
 
-Uso: python modulo2_conduccion/src/interpretabilidad.py
+Uso: python modulo2_conduccion/src/interpretabilidad.py [--demo] [--set capa_objetivo=backbone.layer3.1]
+     [--set n_ejemplos=6] [--set interpretabilidad.alpha=0.6]   (requiere las imagenes crudas)
 """
 import argparse
 import sys
@@ -68,16 +69,17 @@ class GradCAM:
         self._h_bwd.remove()
 
 
-def _superponer(img_rgb: np.ndarray, cam: np.ndarray, alpha: float = 0.45) -> np.ndarray:
-    heatmap = cm.jet(cam)[:, :, :3]
+def _superponer(img_rgb: np.ndarray, cam: np.ndarray, alpha: float = 0.45, colormap: str = "jet") -> np.ndarray:
+    heatmap = plt.get_cmap(colormap)(cam)[:, :, :3]
     blend = (1 - alpha) * img_rgb + alpha * heatmap
     return np.clip(blend, 0.0, 1.0)
 
 
 def _render_panel(df_ej: pd.DataFrame, gradcam: GradCAM, eval_tf, tamano: int,
-                  titulo: str, salida_png: Path):
+                  titulo: str, salida_png: Path, ic: dict | None = None):
+    ic = ic or {"alpha": 0.45, "colormap": "jet", "clase": "pred", "columnas": 5, "dpi": 180}
     n = len(df_ej)
-    ncols = 5
+    ncols = int(ic["columnas"])
     nrows = int(np.ceil(n / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 3.6 * nrows))
     axes = np.atleast_2d(axes).ravel()
@@ -91,8 +93,8 @@ def _render_panel(df_ej: pd.DataFrame, gradcam: GradCAM, eval_tf, tamano: int,
         arr_rgb = np.asarray(im_res, dtype=np.float32) / 255.0
 
         x = eval_tf(im).unsqueeze(0).to(device)
-        cam = gradcam.generar(x, class_idx=int(row["y_pred"]))
-        vis = _superponer(arr_rgb, cam)
+        cam = gradcam.generar(x, class_idx=int(row["y_pred"] if ic["clase"] == "pred" else row["y_true"]))
+        vis = _superponer(arr_rgb, cam, float(ic["alpha"]), ic["colormap"])
 
         ax = axes[i]
         ax.imshow(vis)
@@ -109,45 +111,61 @@ def _render_panel(df_ej: pd.DataFrame, gradcam: GradCAM, eval_tf, tamano: int,
     fig.suptitle(titulo, fontsize=13, fontweight="bold", y=0.99)
     fig.subplots_adjust(top=0.89, hspace=0.28, wspace=0.08)
     salida_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(salida_png, dpi=180, bbox_inches="tight")
+    fig.savefig(salida_png, dpi=int(ic["dpi"]), bbox_inches="tight")
     plt.close(fig)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    cfg_datos, cfg_modelos, _ = C.cargar_configs(raiz)
-    mejor_path = raiz / "config" / "mejor_transfer.yaml"
-    cfg_tr = C.leer_yaml(mejor_path) if mejor_path.exists() else cfg_modelos["transfer_learning"]
+    cfg = C.cfg_desde_args(args)
+    raiz, demo = Path(args.raiz), args.demo
+    cfg_datos, ic = cfg["datos"], cfg["evaluacion"]["interpretabilidad"]
+    ev = cfg["evaluacion"]["evaluacion"]
+    C.elegir(ic["clase"], ("pred", "real"), "interpretabilidad.clase")
+    ic = {**ic, "clase": "pred" if ic["clase"] == "pred" else "real"}
+    if not cfg["_hay_imagenes"]:
+        print("(Sin imágenes crudas en esta máquina: Grad-CAM se omite; los paneles finales siguen en figuras/.)")
+        return
+    fam = ev["familia_ejemplos"]
+    cfg_m = cfg[fam]
 
-    device = C.obtener_dispositivo("auto")
-    model = M.crear_modelo("transfer", cfg_tr, n_clases=len(cfg_datos["clases"]), pretrained=False)
-    ckpt = raiz / "modelos" / "transfer_mejor.pt"
+    device = C.obtener_dispositivo(cfg["modelos"]["comun"].get("dispositivo", "auto"))
+    model = M.crear_modelo(fam, cfg_m, n_clases=len(cfg_datos["clases"]), pretrained=False)
+    ckpt = C.ruta_entrada(raiz, "modelos", f"{fam}_mejor.pt", demo)
     model.load_state_dict(torch.load(ckpt, map_location=device))
     model.to(device).eval()
 
-    gradcam = GradCAM(model, model.target_layer)
+    capa = ic["capa_objetivo"]
+    if capa == "auto":
+        capa_mod = model.target_layer
+    else:
+        try:
+            capa_mod = model.get_submodule(capa)
+        except AttributeError:
+            raise SystemExit(f"ERROR: capa_objetivo={capa!r} no existe. Ejemplos: "
+                             + ", ".join(n for n, _ in model.named_modules() if n.count(".") <= 2 and n)[:300])
+    print(f"Grad-CAM sobre {fam} | capa={capa} | checkpoint={ckpt.name} | clase explicada={ic['clase']}")
+    gradcam = GradCAM(model, capa_mod)
     img_cfg = cfg_datos["imagen"]
     _, eval_tf = D.construir_transformaciones(
         tamano=img_cfg["tamano"], mean=tuple(img_cfg["mean"]), std=tuple(img_cfg["std"])
     )
 
-    res_dir = raiz / "resultados"
-    fig_dir = raiz / "figuras"
-    aciertos = pd.read_csv(res_dir / "ejemplos_aciertos_10.csv")
-    errores = pd.read_csv(res_dir / "ejemplos_errores_10.csv")
+    fig_dir = C.dir_salida(raiz, "figuras", demo)
+    aciertos = pd.read_csv(C.ruta_entrada(raiz, "resultados", "ejemplos_aciertos_10.csv", demo))
+    errores = pd.read_csv(C.ruta_entrada(raiz, "resultados", "ejemplos_errores_10.csv", demo))
 
     _render_panel(
         aciertos, gradcam, eval_tf, img_cfg["tamano"],
-        "Grad-CAM sobre 10 aciertos del modelo Transfer Learning (prueba)",
-        fig_dir / "gradcam_aciertos.png",
+        f"Grad-CAM sobre {len(aciertos)} aciertos del modelo {fam} (prueba)",
+        fig_dir / "gradcam_aciertos.png", ic,
     )
     _render_panel(
         errores, gradcam, eval_tf, img_cfg["tamano"],
-        "Grad-CAM sobre 10 errores del modelo Transfer Learning (prueba)",
-        fig_dir / "gradcam_errores.png",
+        f"Grad-CAM sobre {len(errores)} errores del modelo {fam} (prueba)",
+        fig_dir / "gradcam_errores.png", ic,
     )
     gradcam.cerrar()
     print(f"Mapas Grad-CAM guardados en {fig_dir}")

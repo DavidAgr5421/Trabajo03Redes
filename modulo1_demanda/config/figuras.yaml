@@ -1,0 +1,21 @@
+# =====================================================================================================
+# figuras.yaml - opciones de las figuras (figuras_parteB.py, descriptivo.py, dimensionamiento.py)
+# =====================================================================================================
+# Cambiar sin editar código:
+#   python modulo1_demanda/src/figuras_parteB.py --set dpi=100 --set banda=sd --set origen=ultimo
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set dias_pasado=30
+#
+# PARÁMETRO          QUÉ HACE                                                         VALORES / RANGO         DEFECTO
+# dpi                resolución de los PNG                                            entero (72..300)        150
+# origen             origen del pronóstico que se dibuja                              primero | ultimo | AAAA-MM-DD   primero
+# banda              banda entre semillas en error por horizonte                      minmax | sd             minmax
+# dias_pasado        días de historia que se muestran antes del origen                entero >= 1             60
+# por_ruta           generar también una figura de pronóstico por cada ruta           true | false            true
+# top_rutas_flota    rutas que se muestran en la figura de flota                      entero >= 1             5
+# =====================================================================================================
+dpi: 150            # resolución
+origen: primero     # primero | ultimo | AAAA-MM-DD
+banda: minmax       # minmax | sd
+dias_pasado: 60     # días de historia mostrados
+por_ruta: true      # una figura de pronóstico por ruta
+top_rutas_flota: 5  # rutas de la figura de flota

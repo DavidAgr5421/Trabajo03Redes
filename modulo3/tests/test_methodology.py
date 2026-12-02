@@ -120,3 +120,23 @@ class MethodologyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConfigurationTests(unittest.TestCase):
+    def test_every_parameter_is_documented_and_overridable(self):
+        import json
+        from src.config import apply_overrides, leaf_keys, load_project_config
+
+        project = Path(__file__).resolve().parents[1]
+        raw = json.loads((project / "configs" / "final.json").read_text(encoding="utf-8"))
+        documented = {key for key in raw["_documentacion"] if not key.startswith("_")}
+        self.assertEqual(documented, set(leaf_keys(raw)))
+        config = load_project_config(project)
+        self.assertNotIn("_documentacion", config)
+        changed = apply_overrides(config, ["neural.embedding_dim=32", "k_values=[3,7]", "neural.activation=tanh"])
+        self.assertEqual(changed["neural"]["embedding_dim"], 32)
+        self.assertEqual(changed["k_values"], [3, 7])
+        self.assertEqual(changed["neural"]["activation"], "tanh")
+        self.assertEqual(config["neural"]["embedding_dim"], 8)
+        with self.assertRaises(ValueError):
+            apply_overrides(config, ["neural.no_existe=1"])

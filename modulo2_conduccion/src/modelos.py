@@ -7,29 +7,32 @@ from torchvision import models
 class CNNCero(nn.Module):
     """Red convolucional diseñada desde cero con bloques Conv-BN-ReLU-MaxPool."""
 
-    def __init__(self, n_clases=5, canales_base=32, n_bloques=4, dropout=0.3):
+    def __init__(self, n_clases=5, canales_base=32, n_bloques=4, dropout=0.3, kernel=3,
+                 canales_max=256, factor_canales=2, unidades_densas=None, unidades_min=64,
+                 dropout2_factor=0.5):
         super().__init__()
         capas = []
         in_ch = 3
         ch = canales_base
         for _ in range(n_bloques):
             capas.extend([
-                nn.Conv2d(in_ch, ch, kernel_size=3, padding=1, bias=False),
+                nn.Conv2d(in_ch, ch, kernel_size=kernel, padding=kernel // 2, bias=False),
                 nn.BatchNorm2d(ch),
                 nn.ReLU(inplace=True),
                 nn.MaxPool2d(kernel_size=2, stride=2),
             ])
             in_ch = ch
-            ch = min(ch * 2, 256)
+            ch = min(ch * factor_canales, canales_max)
         self.features = nn.Sequential(*capas)
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        oculta = int(unidades_densas) if unidades_densas else max(unidades_min, in_ch // 2)
         self.classifier = nn.Sequential(
             nn.Flatten(),
             nn.Dropout(dropout),
-            nn.Linear(in_ch, max(64, in_ch // 2)),
+            nn.Linear(in_ch, oculta),
             nn.ReLU(inplace=True),
-            nn.Dropout(dropout * 0.5),
-            nn.Linear(max(64, in_ch // 2), n_clases),
+            nn.Dropout(dropout * dropout2_factor),
+            nn.Linear(oculta, n_clases),
         )
 
     def forward(self, x):
@@ -38,10 +41,22 @@ class CNNCero(nn.Module):
         return self.classifier(x)
 
 
+def crear_cabeza(in_features, dropout, unidades=128, dropout2_factor=0.5, n_clases=5):
+    """Cabeza densa del Transfer Learning (también se entrena sola sobre características congeladas)."""
+    return nn.Sequential(
+        nn.Dropout(dropout),
+        nn.Linear(in_features, unidades),
+        nn.ReLU(inplace=True),
+        nn.Dropout(dropout * dropout2_factor),
+        nn.Linear(unidades, n_clases),
+    )
+
+
 class TransferModel(nn.Module):
     """Red preentrenada en ImageNet con ajuste fino (Transfer Learning) y cabeza personalizada."""
 
-    def __init__(self, backbone="resnet18", n_clases=5, unfreeze_blocks=2, dropout=0.3, pretrained=True):
+    def __init__(self, backbone="resnet18", n_clases=5, unfreeze_blocks=2, dropout=0.3, pretrained=True,
+                 unidades_cabeza=128, dropout2_factor=0.5):
         super().__init__()
         self.backbone_name = backbone
         if backbone == "resnet18":
@@ -91,13 +106,7 @@ class TransferModel(nn.Module):
                     for p in mod.parameters():
                         p.requires_grad = True
 
-        self.head = nn.Sequential(
-            nn.Dropout(dropout),
-            nn.Linear(in_features, 128),
-            nn.ReLU(inplace=True),
-            nn.Dropout(dropout * 0.5),
-            nn.Linear(128, n_clases),
-        )
+        self.head = crear_cabeza(in_features, dropout, unidades_cabeza, dropout2_factor, n_clases)
 
     def forward(self, x):
         feat = self.backbone(x)
@@ -127,6 +136,12 @@ def crear_modelo(familia: str, cfg: dict, n_clases: int = 5, pretrained: bool = 
             canales_base=cfg["canales_base"],
             n_bloques=cfg["n_bloques"],
             dropout=cfg["dropout"],
+            kernel=int(cfg.get("kernel", 3)),
+            canales_max=int(cfg.get("canales_max", 256)),
+            factor_canales=int(cfg.get("factor_canales", 2)),
+            unidades_densas=cfg.get("unidades_densas"),
+            unidades_min=int(cfg.get("unidades_min", 64)),
+            dropout2_factor=float(cfg.get("dropout2_factor", 0.5)),
         )
     if familia == "transfer":
         return TransferModel(
@@ -135,5 +150,7 @@ def crear_modelo(familia: str, cfg: dict, n_clases: int = 5, pretrained: bool = 
             unfreeze_blocks=cfg["unfreeze_blocks"],
             dropout=cfg["dropout"],
             pretrained=pretrained,
+            unidades_cabeza=int(cfg.get("unidades_cabeza", 128)),
+            dropout2_factor=float(cfg.get("dropout2_factor", 0.5)),
         )
     raise ValueError(f"Familia desconocida: {familia}")

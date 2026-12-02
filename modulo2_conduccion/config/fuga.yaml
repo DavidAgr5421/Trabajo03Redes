@@ -1,0 +1,34 @@
+# =============================================================================
+# config/fuga.yaml - Parte A: verificacion de fuga de informacion entre particiones
+#
+# PARAMETROS (nombre | que hace | valores posibles | defecto | ejemplo de cambio por CLI)
+#   tau                  | umbral de similitud coseno que marca un par como sospechoso | real en (0,1) | 0.90
+#        ej.: python modulo2_conduccion/ejecutar_parteA.py --demo --set tau=0.95
+#   tau_auto             | true = ignora tau y usa el percentil 'percentil_auto' de las copias conocidas | true/false | false
+#   percentil_auto       | percentil de similitud intra-cluster usado si tau_auto | 0..100 | 5
+#   umbrales_similitud   | umbrales adicionales contados en fuga_resumen.csv | lista | [0.90,0.95,0.98]
+#   umbrales_hamming     | umbrales de Hamming de dHash contados | lista de enteros | [2,4,6,8,10]
+#   centrar              | centrar los embeddings con la media de entrenamiento antes del coseno | true/false | true
+#   max_por_cluster      | max. imagenes por cluster en la referencia intra-cluster | entero | 40
+#   semilla              | semilla del submuestreo de referencia y de pares aleatorios | entero | 0
+#   adyacencia_max_dif   | |N-M| maximo entre img_N e img_M para considerarlas consecutivas | entero | 3
+#   n_pares_aleatorios   | pares aleatorios de linea base | entero | 20000
+#   n_pares_figura       | pares mostrados en fuga_pares_top.png (requiere imagenes) | entero | 6
+#   batch_similitud / batch_hamming | tamanos de bloque de calculo | enteros | 1024 / 256
+#   dpi_similitud / dpi_pares | resolucion de las figuras | enteros | 180 / 170
+# =============================================================================
+tau: 0.90
+tau_auto: false
+percentil_auto: 5
+umbrales_similitud: [0.90, 0.95, 0.98]
+umbrales_hamming: [2, 4, 6, 8, 10]
+centrar: true
+max_por_cluster: 40
+semilla: 0
+adyacencia_max_dif: 3
+n_pares_aleatorios: 20000
+n_pares_figura: 6
+batch_similitud: 1024
+batch_hamming: 256
+dpi_similitud: 180
+dpi_pares: 170

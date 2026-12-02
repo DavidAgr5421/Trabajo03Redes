@@ -18,7 +18,8 @@ Referencias para interpretar (calculadas con los mismos embeddings):
 Salidas en resultados/: fuga_resumen.csv, fuga_pares_sospechosos.csv, fuga_sensibilidad.csv
 y figuras/fuga_similitud.png (+ fuga_pares_top.png si las imágenes crudas están disponibles).
 
-Uso: python modulo2_conduccion/src/verificar_fuga.py [--tau 0.90 | --tau auto]
+Parametros en config/fuga.yaml (tau, umbrales_similitud, umbrales_hamming, ...); se cambian con --set.
+Uso: python modulo2_conduccion/src/verificar_fuga.py [--demo] [--tau 0.95 | --tau auto] [--set umbrales_hamming=[2,4]]
 """
 import argparse
 import sys
@@ -33,8 +34,6 @@ import caracteristicas as K  # noqa: E402
 import comun_m2 as C  # noqa: E402
 
 _LUT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
-UMBRALES_SIM = (0.90, 0.95, 0.98)
-UMBRALES_HAMMING = (2, 4, 6, 8, 10)
 
 
 def normalizar(X: np.ndarray) -> np.ndarray:
@@ -119,7 +118,7 @@ def metricas_subconjunto(y, probs, mantener):
     return float(np.mean(accs)), float(np.mean(f1s))
 
 
-def figura_similitud(ref_intra, ref_otro, sim_val, sim_test, tau, destino: Path):
+def figura_similitud(ref_intra, ref_otro, sim_val, sim_test, tau, destino: Path, dpi=180):
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(8.2, 4.6))
@@ -137,12 +136,12 @@ def figura_similitud(ref_intra, ref_otro, sim_val, sim_test, tau, destino: Path)
     ax.set_title("Vecino más cercano entre particiones")
     ax.legend(fontsize=8)
     plt.tight_layout()
-    destino.parent.mkdir(exist_ok=True)
-    fig.savefig(destino, dpi=180)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(destino, dpi=dpi)
     plt.close(fig)
 
 
-def figura_pares(pares: pd.DataFrame, destino: Path, n=6):
+def figura_pares(pares: pd.DataFrame, destino: Path, n=6, dpi=170):
     import matplotlib.pyplot as plt
     from PIL import Image, ImageOps
 
@@ -168,58 +167,63 @@ def figura_pares(pares: pd.DataFrame, destino: Path, n=6):
         plt.close(fig)
         return
     plt.tight_layout()
-    fig.savefig(destino, dpi=170)
+    fig.savefig(destino, dpi=dpi)
     plt.close(fig)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
-    ap.add_argument("--tau", default="0.90",
-                    help="Umbral de similitud coseno que marca sospecha (por defecto 0.90; 'auto' = percentil 5 "
-                         "de la similitud entre copias conocidas del mismo clúster dHash, que suele ser demasiado bajo)")
+    C.agregar_args_cfg(ap)
+    ap.add_argument("--tau", default=None,
+                    help="Umbral de similitud coseno que marca sospecha (equivale a --set tau=X; 'auto' = percentil 5 "
+                         "de la similitud entre copias conocidas del mismo cluster dHash, que suele ser demasiado bajo)")
     ap.add_argument("--recalcular", action="store_true")
     args = ap.parse_args()
-    args.tau = None if str(args.tau).lower() == "auto" else float(args.tau)
-    raiz = Path(args.raiz)
-    cfg_datos, _, _ = C.cargar_configs(raiz)
-    res_dir, fig_dir = raiz / "resultados", raiz / "figuras"
-    res_dir.mkdir(exist_ok=True)
+    if args.tau is not None:
+        args.set = list(args.set) + (["fuga.tau_auto=true"] if str(args.tau).lower() == "auto"
+                                     else [f"fuga.tau={args.tau}"])
+    cfg = C.cfg_desde_args(args)
+    raiz, demo = Path(args.raiz), args.demo
+    cfg_datos, fg = cfg["datos"], cfg["fuga"]
+    res_dir = C.dir_salida(raiz, "resultados", demo)
+    fig_dir = C.dir_salida(raiz, "figuras", demo)
+    umbrales_sim, umbrales_ham = [float(t) for t in fg["umbrales_similitud"]], [int(h) for h in fg["umbrales_hamming"]]
+    bs_sim, bs_ham, sem = int(fg["batch_similitud"]), int(fg["batch_hamming"]), int(fg["semilla"])
 
-    d = K.cargar(cfg_datos, raiz, recalcular=args.recalcular)
+    d = K.cargar(cfg_datos, raiz, recalcular=args.recalcular, demo=demo, ext=cfg["referencia"]["extraccion"])
     # Las características de la ResNet (tras ReLU) son todas positivas: sin centrar, CUALQUIER par
     # de imágenes tiene coseno alto y el umbral no discrimina. Se centra con la media de entrenamiento.
-    mu = d["X"]["train"].mean(axis=0, keepdims=True)
+    mu = d["X"]["train"].mean(axis=0, keepdims=True) if fg["centrar"] else 0.0
     X = {sp: normalizar(d["X"][sp] - mu) for sp in K.SPLITS}
     Xf = {sp: normalizar(d["Xf"][sp] - mu) for sp in ("val", "test")}
     dfs = d["df"]
     g_train = dfs["train"]["cluster_id"].to_numpy()
 
     # Referencias
-    ref_intra = similitud_intracluster(X["train"], g_train)
-    ref_otro, _ = vecino_mas_cercano(X["train"], X["train"], g_train, g_train)
-    tau = args.tau if args.tau is not None else float(np.percentile(ref_intra, 5))
+    ref_intra = similitud_intracluster(X["train"], g_train, int(fg["max_por_cluster"]), sem)
+    ref_otro, _ = vecino_mas_cercano(X["train"], X["train"], g_train, g_train, bs_sim)
+    tau = float(np.percentile(ref_intra, float(fg["percentil_auto"]))) if fg["tau_auto"] else float(fg["tau"])
     print(f"Umbral de sospecha tau = {tau:.4f} "
-          f"({'dado por el usuario' if args.tau is not None else 'percentil 5 de las copias conocidas'})")
+          f"({'percentil %g de las copias conocidas' % fg['percentil_auto'] if fg['tau_auto'] else 'config/fuga.yaml o --set'})")
 
     filas, pares, sospechosa_test = [], [], None
     h_train = hashes_u64(dfs["train"])
     for sp in ("val", "test"):
-        s_dir, a_dir = vecino_mas_cercano(X[sp], X["train"])
-        s_flip, a_flip = vecino_mas_cercano(Xf[sp], X["train"])
+        s_dir, a_dir = vecino_mas_cercano(X[sp], X["train"], bs=bs_sim)
+        s_flip, a_flip = vecino_mas_cercano(Xf[sp], X["train"], bs=bs_sim)
         usa_flip = s_flip > s_dir
         s_max = np.where(usa_flip, s_flip, s_dir)
         a_max = np.where(usa_flip, a_flip, a_dir)
-        ham = min_hamming(hashes_u64(dfs[sp]), h_train)
+        ham = min_hamming(hashes_u64(dfs[sp]), h_train, bs_ham)
 
         fila = {"particion": sp, "n_imagenes": len(s_max),
                 "sim_mediana": float(np.median(s_max)), "sim_p99": float(np.percentile(s_max, 99))}
-        for t in UMBRALES_SIM:
+        for t in umbrales_sim:
             fila[f"n_sim>={t:g}"] = int((s_max >= t).sum())
         fila["n_sim>=tau"] = int((s_max >= tau).sum())
         fila["frac_sim>=tau"] = float((s_max >= tau).mean())
         fila[f"n_sim>={tau:g}_solo_con_volteo"] = int(((s_max >= tau) & (s_dir < tau)).sum())
-        for h in UMBRALES_HAMMING:
+        for h in umbrales_ham:
             fila[f"n_hamming<={h}"] = int((ham <= h).sum())
         filas.append(fila)
 
@@ -243,11 +247,11 @@ def main():
     filas.append({"particion": "train→otro clúster (referencia)", "n_imagenes": len(ref_otro),
                   "n_sim>=tau": int((ref_otro >= tau).sum()), "frac_sim>=tau": float((ref_otro >= tau).mean()),
                   "sim_mediana": float(np.median(ref_otro)), "sim_p99": float(np.percentile(ref_otro, 99)),
-                  **{f"n_sim>={t:g}": int((ref_otro >= t).sum()) for t in UMBRALES_SIM}})
+                  **{f"n_sim>={t:g}": int((ref_otro >= t).sum()) for t in umbrales_sim}})
     filas.append({"particion": "mismo clúster dHash (copias conocidas)", "n_imagenes": len(ref_intra),
                   "sim_mediana": float(np.median(ref_intra)), "sim_p99": float(np.percentile(ref_intra, 99)),
                   "sim_p05": float(np.percentile(ref_intra, 5)),
-                  **{f"n_sim>={t:g}": int((ref_intra >= t).sum()) for t in UMBRALES_SIM}})
+                  **{f"n_sim>={t:g}": int((ref_intra >= t).sum()) for t in umbrales_sim}})
     frac_test = float((sim_test >= tau).mean())
     if frac_test > 0.5:
         print(f"\nAVISO: {100 * frac_test:.0f} % de prueba supera tau={tau:.3f}: el umbral no discrimina. "
@@ -268,7 +272,7 @@ def main():
 
 
     # Adyacencia por numeración de archivo (img_N.jpg)
-    ady = adyacencia_por_numeracion(X, dfs, tau)
+    ady = adyacencia_por_numeracion(X, dfs, tau, int(fg["adyacencia_max_dif"]))
     if len(ady):
         ady.to_csv(res_dir / "fuga_adyacencia.csv", index=False)
         cruz = ady[~ady["misma_particion"]]
@@ -276,9 +280,10 @@ def main():
         print(f"Pares: {len(ady)} | en particiones distintas: {len(cruz)} ({100 * len(cruz) / len(ady):.1f} %)")
         print(f"Similitud mediana: misma partición={ady.loc[ady.misma_particion, 'similitud'].median():.3f} | "
               f"particiones distintas={cruz['similitud'].median():.3f}")
-        rng_b = np.random.default_rng(0)
+        rng_b = np.random.default_rng(sem)
         todos = np.vstack([X[sp] for sp in K.SPLITS])
-        ia_r, ib_r = rng_b.integers(0, len(todos), 20000), rng_b.integers(0, len(todos), 20000)
+        n_al = int(fg["n_pares_aleatorios"])
+        ia_r, ib_r = rng_b.integers(0, len(todos), n_al), rng_b.integers(0, len(todos), n_al)
         print(f"Similitud mediana de pares ALEATORIOS (línea base): {np.median((todos[ia_r] * todos[ib_r]).sum(axis=1)):.3f}")
         print(f"Pares en particiones distintas con sim >= {tau:g}: {int((cruz['similitud'] >= tau).sum())}")
     else:
@@ -289,7 +294,7 @@ def main():
     mantener = ~sospechosa_test
     sens = []
     for fam in ("cnn", "transfer", "logreg"):
-        p = res_dir / f"pred_{fam}_test_semillas.npz"
+        p = C.ruta_entrada(raiz, "resultados", f"pred_{fam}_test_semillas.npz", demo)
         if not p.exists():
             continue
         z = np.load(p)
@@ -307,9 +312,10 @@ def main():
         print("\n=== Sensibilidad: prueba completa vs. sin imágenes sospechosas (media entre semillas) ===")
         print(df_sens.round(4).to_string(index=False))
 
-    figura_similitud(ref_intra, ref_otro, sim_val, sim_test, tau, fig_dir / "fuga_similitud.png")
+    figura_similitud(ref_intra, ref_otro, sim_val, sim_test, tau, fig_dir / "fuga_similitud.png", int(fg["dpi_similitud"]))
     if len(df_pares):
-        figura_pares(df_pares[df_pares["particion"] == "test"], fig_dir / "fuga_pares_top.png")
+        figura_pares(df_pares[df_pares["particion"] == "test"], fig_dir / "fuga_pares_top.png",
+                     int(fg["n_pares_figura"]), int(fg["dpi_pares"]))
     print(f"\nFiguras en {fig_dir}")
 
 

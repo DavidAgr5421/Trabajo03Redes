@@ -5,7 +5,8 @@ calcula SHA-256 y dHash (64 bits) de cada imagen, agrupa imágenes iguales o
 casi idénticas (distancia de Hamming <= max_hamming_dist) y realiza un
 particionado estratificado por clúster (train 70% / val 15% / test 15%).
 
-Uso: python modulo2_conduccion/src/preparar_datos.py
+Uso: python modulo2_conduccion/src/preparar_datos.py [--set max_hamming_dist=4] [--set particiones.semilla_split=7]
+(con --demo escribe en data/processed/demo/ para no pisar particiones.csv)
 """
 import argparse
 import hashlib
@@ -26,12 +27,12 @@ import comun_m2 as C  # noqa: E402
 EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
-def extraer_zip_si_falta(raw_dir: Path):
+def extraer_zip_si_falta(raw_dir: Path, exts=EXTS):
     zips = list(raw_dir.glob("*.zip"))
     if not zips:
         return
     # Verificar si ya hay imágenes extraídas
-    imgs = [p for p in raw_dir.rglob("*") if p.suffix.lower() in EXTS]
+    imgs = [p for p in raw_dir.rglob("*") if p.suffix.lower() in exts]
     if len(imgs) > 100:
         return
     zpath = zips[0]
@@ -128,23 +129,28 @@ def agrupar_casi_duplicados(hashes: np.ndarray, sha256s: list[str], max_dist: in
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    cfg, _, _ = C.cargar_configs(raiz)
+    cfg = C.cfg_desde_args(args)["datos"]
+    exts = {e.lower() for e in cfg["dataset"].get("extensiones", sorted(EXTS))}
+    pc = cfg["particiones"]
+    if abs(pc["train"] + pc["val"] + pc["test"] - 1.0) > 1e-6:
+        raise SystemExit(f"ERROR: particiones.train+val+test debe sumar 1 (suman {pc['train'] + pc['val'] + pc['test']:g})")
 
     raw_dir = C.RAIZ_REPO / cfg["dataset"]["raw_dir"]
     proc_dir = C.RAIZ_REPO / cfg["dataset"]["processed_dir"]
+    if args.demo:
+        proc_dir = proc_dir / "demo"
     proc_dir.mkdir(parents=True, exist_ok=True)
 
-    extraer_zip_si_falta(raw_dir)
+    extraer_zip_si_falta(raw_dir, exts)
 
     # Escanear imágenes
     registros = []
     clases_canonicas = cfg["clases"]
     clase_a_idx = {c: i for i, c in enumerate(clases_canonicas)}
 
-    imgs = sorted([p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in EXTS])
+    imgs = sorted([p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in exts])
     print(f"Imágenes encontradas en {raw_dir}: {len(imgs)}")
     if not imgs:
         raise FileNotFoundError(f"No se encontraron imágenes en {raw_dir}")

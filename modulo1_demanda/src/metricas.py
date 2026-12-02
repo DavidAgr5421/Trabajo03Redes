@@ -7,7 +7,8 @@ entrenamiento de cada ruta (ver `escala_naive`).
 import numpy as np
 import pandas as pd
 
-BLOQUES = [(1, 7), (8, 14), (15, 30)]
+BLOQUES = [(1, 7), (8, 14), (15, 30)]  # se reemplaza por evaluacion.bloques_horizonte (particiones.fijar_config)
+MASE_M = 7  # periodo estacional del naive de la escala MASE; se reemplaza por evaluacion.mase_m
 
 
 def _validos(y, yhat):
@@ -26,8 +27,9 @@ def rmse(y, yhat):
     return float(np.sqrt(np.mean((y - p) ** 2))) if len(y) else np.nan
 
 
-def escala_naive(Y_train, m=7):
+def escala_naive(Y_train, m=None):
     """MAE in-sample del naive estacional (y_t vs y_{t-m}) por ruta. Y_train: (rutas, tiempo) con NaN."""
+    m = MASE_M if m is None else int(m)
     Y = np.asarray(Y_train, float)
     d = np.abs(Y[:, m:] - Y[:, :-m])
     return np.nanmean(d, axis=1)
@@ -59,12 +61,14 @@ def _fila(g, escala, tau):
                 pinball=pinball(g["y"], g["q90"], tau), cobertura=cobertura(g["y"], g["q90"]))
 
 
-def resumen_por_horizonte(pred, escalas, bloques=BLOQUES, tau=0.9):
+def resumen_por_horizonte(pred, escalas, bloques=None, tau=0.9):
     """Métricas por modelo x bloque de horizonte x ruta, más agregado ('TODAS').
 
     escalas: Serie {ruta_id: escala MASE}. Agregado: MAE/RMSE/pinball/cobertura sobre todas las
     observaciones; MASE = media de los MASE por ruta.
     """
+    bloques = BLOQUES if bloques is None else bloques
+    etq_total = f"h1-{int(pred['h'].max())}" if len(pred) else "h1-30"
     filas = []
     for modelo, gm in pred.groupby("modelo"):
         for (a, b) in bloques:
@@ -82,9 +86,9 @@ def resumen_por_horizonte(pred, escalas, bloques=BLOQUES, tau=0.9):
         por_ruta = []
         for ruta, gr in gm.groupby("ruta_id"):
             fr = _fila(gr, escalas.get(ruta, np.nan), tau)
-            filas.append(dict(modelo=modelo, bloque="h1-30", ruta_id=ruta, **fr))
+            filas.append(dict(modelo=modelo, bloque=etq_total, ruta_id=ruta, **fr))
             por_ruta.append(fr["MASE"])
         f = _fila(gm, np.nan, tau)
         f["MASE"] = float(np.nanmean(por_ruta)) if por_ruta else np.nan
-        filas.append(dict(modelo=modelo, bloque="h1-30", ruta_id="TODAS", **f))
+        filas.append(dict(modelo=modelo, bloque=etq_total, ruta_id="TODAS", **f))
     return pd.DataFrame(filas)

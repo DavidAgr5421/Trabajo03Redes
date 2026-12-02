@@ -2,16 +2,22 @@
 
 *Trabajo 3 · Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia, Facultad de Minas · 2026-02 · Profesor: Juan David Ospina Arango*
 
-**Autores:** [PENDIENTE: nombres de los integrantes]
+**Autores:** Santiago Álvarez Martínez (Módulo 1, Parte A) · David Agudelo Arboleda (Módulo 1, Parte B) · Sara Osorio Piñerez (Módulo 2, Parte A) · Daniel Felipe López Zapata (Módulo 2, Parte B) · Alejandro Agudelo Anaya (Módulo 3)
 
 **Fecha:** 1 de diciembre de 2026
 
 **Enlaces**
 
 - Repositorio: <https://github.com/DavidAgr5421/Trabajo03Redes>
-- Aplicación web: [PENDIENTE: enlace]
-- Video promocional: [PENDIENTE: enlace]
-- Videos individuales: [PENDIENTE]
+- Aplicación web: <https://trabajo03redes.streamlit.app/>
+- Video promocional: <https://www.youtube.com/watch?v=qy8Bsc3cl_0>
+- Videos de contribución individual:
+    - Santiago Álvarez Martínez (Módulo 1, Parte A): <https://youtu.be/Wx5M-04pLWg>
+    - David Agudelo Arboleda (Módulo 1, Parte B): <https://youtu.be/FGGqWwkjJbM>
+    - Sara Osorio Piñerez (Módulo 2, Parte A): <https://youtu.be/5AFVI1kEhQE>
+    - Daniel Felipe López Zapata (Módulo 2, Parte B): <https://youtu.be/nlbVFjg-VMI>
+    - Alejandro Agudelo Anaya (Módulo 3): <https://youtu.be/cQcQLPCz5M4>
+- Datos: los CSV originales están versionados en `datos_crudos/` (el de transporte comprimido con zstd: 733 MB → 33 MB).
 
 ---
 
@@ -629,7 +635,7 @@ Para los tres periodos el P90 da incrementos relativos de demanda ligeramente me
 
 - **Balance de clases.** Desbalance moderado: la razón entre la clase mayor (`Safe Driving`, 1 679) y la menor (`Other`, 1 184) es 1,42, por lo que reportamos el $F_1$ macro junto con la exactitud. La prueba no es proporcional por clase (`Safe Driving` es 28,4 % de la prueba y 23,1 % del total, por la partición por clústeres): un clasificador que siempre dijera `Safe Driving` tendría 28 % de exactitud.
 - **Iluminación y orientación** (Tabla 18). Las clases difieren poco en brillo (7 puntos como máximo frente a una dispersión de 12 a 16 dentro de cada clase) y casi no hay imágenes oscuras (percentil 5 de 76,8 o más), aunque el artículo menciona imágenes nocturnas. Es una medida cruda [PENDIENTE: confirmar mirando las imágenes más oscuras].
-- **Ángulo, tipo de vehículo y encuadre.** [PENDIENTE: describir lo que se observa en `modulo2_conduccion/figuras/ejemplos_por_clase.png` (posición de la cámara, bus o automóvil, encuadre completo o parcial); estas variables no se miden automáticamente.] Figura 18 muestra ejemplos representativos de cada clase.
+- **Ángulo, tipo de vehículo y encuadre.** En `modulo2_conduccion/figuras/ejemplos_por_clase.png`, la gran mayoría de las imágenes son de 640×480 y muestran el interior de un automóvil con la cámara en el costado del copiloto, de perfil o tres cuartos y con el conductor casi completo (torso, brazos y volante), con el teléfono visible en las clases correspondientes; una minoría son fotografías de mayor resolución tomadas dentro de un bus, con el conductor de frente y encuadre más cercano, y hay imágenes de 683×384 de otra cámara con marca de tiempo. En algunas imágenes de `Turning` el conductor queda girado o parcialmente tapado. Estas variables no se miden automáticamente: es una inspección visual de 20 ejemplos. Figura 18 muestra ejemplos representativos de cada clase.
 - **Duplicados.** No hay duplicados exactos por SHA-256. El agrupamiento por *dHash* (distancia de Hamming ≤ 2) produjo 3 341 clústeres para 7 276 imágenes, con uno de hasta 126; 79 clústeres tienen etiquetas mezcladas (ruido de etiquetas o fusiones por encadenamiento del hash).
 
 **Tabla 18.** Iluminación (brillo medio, escala 0–255) y orientación por clase. Fuente: elaboración propia con datos de `modulo2_conduccion/resultados/resumen_iluminacion_por_clase.csv`.
@@ -749,7 +755,7 @@ Tabla 21 y Tabla 22 presentan el desempeño en el conjunto de prueba (N = 1 092)
 | Talking on the Phone (204) | 0,802 ± 0,144 | 0,801 ± 0,228 | 0,789 ± 0,198 | **0,982 ± 0,008** | **0,966 ± 0,008** | **0,974 ± 0,005** |
 | Other (183) | 0,489 ± 0,084 | 0,471 ± 0,119 | 0,476 ± 0,103 | **0,895 ± 0,037** | **0,882 ± 0,039** | **0,888 ± 0,027** |
 
-[PENDIENTE: agregar las métricas por clase de la regresión logística, disponibles en `modulo2_conduccion/resultados/metricas_por_clase_logreg.csv`.]
+Para la regresión logística de referencia, las métricas por clase en prueba (`modulo2_conduccion/resultados/metricas_por_clase_logreg.csv`) son, como precisión / sensibilidad / F1: conducción segura 0,866 / 0,858 / 0,862; giro 0,888 / 0,901 / 0,894; escribir en el teléfono 0,800 / 0,829 / 0,814; hablar por teléfono 0,911 / 0,853 / 0,881; otros comportamientos 0,725 / 0,749 / 0,737. Para la referencia, la clase «otros» es la más difícil.
 
 ![Comparación entre modelos con 30 semillas](../modulo2_conduccion/figuras/comparacion_semillas_3modelos.png)
 
@@ -1236,7 +1242,7 @@ Esta sección es un análisis del equipo; no es asesoría jurídica. Las normas 
 ### 7.1 Manejo de datos
 
 - **Módulo 1.** Los datos de la Superintendencia de Transporte son agregados por terminal, ruta y fecha: no contienen datos de pasajeros ni de conductores individuales. El riesgo no es de privacidad individual sino de uso: un pronóstico de flota y conductores puede traducirse en turnos y cargas de trabajo. Los parámetros de jornada, descanso y ausentismo deben respetar la normativa laboral citada en la sección 3.7 y no usarse para exigir jornadas mayores que las legales.
-- **Módulo 2.** Las imágenes de conductores son datos personales. Si se usaran para reconocer o identificar a una persona, serían además datos biométricos, que la Ley Estatutaria 1581 de 2012 (art. 5) incluye entre los datos sensibles (Congreso de Colombia, 2012); si solo se usan para clasificar una conducta, sin identificar a la persona, su condición de dato sensible depende de esa finalidad y de cómo se traten. En ambos casos, el tratamiento requiere finalidad definida, autorización previa e informada del titular y medidas de seguridad (Congreso de Colombia, 2012). En este trabajo no capturamos imágenes: usamos un conjunto público cuyo consentimiento y condiciones de uso no pudimos verificar (sección 4.1: la mayor parte de las imágenes parece provenir de otra competencia, y no pudimos verificar el consentimiento de los 178 conductores que declara el artículo). Este reporte sí reproduce paneles con imágenes del conjunto (ejemplos por clase, aciertos, errores y Grad-CAM) con fines de análisis; antes de publicarlo hay que confirmar que la licencia del conjunto, y de los datos de State Farm si esa procedencia se confirma, permite reproducirlas, y valorar si conviene difuminar los rostros [PENDIENTE: confirmar licencia y decidir sobre el difuminado de rostros].
+- **Módulo 2.** Las imágenes de conductores son datos personales. Si se usaran para reconocer o identificar a una persona, serían además datos biométricos, que la Ley Estatutaria 1581 de 2012 (art. 5) incluye entre los datos sensibles (Congreso de Colombia, 2012); si solo se usan para clasificar una conducta, sin identificar a la persona, su condición de dato sensible depende de esa finalidad y de cómo se traten. En ambos casos, el tratamiento requiere finalidad definida, autorización previa e informada del titular y medidas de seguridad (Congreso de Colombia, 2012). En este trabajo no capturamos imágenes: usamos un conjunto público cuyo consentimiento y condiciones de uso no pudimos verificar (sección 4.1: la mayor parte de las imágenes parece provenir de otra competencia, y no pudimos verificar el consentimiento de los 178 conductores que declara el artículo). Este reporte sí reproduce paneles con imágenes del conjunto (ejemplos por clase, aciertos, errores y Grad-CAM) con fines de análisis; la ficha del conjunto en Mendeley Data (Afridi et al., 2024) lo declara bajo la licencia Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode), según los metadatos de DataCite (DOI 10.17632/mzb4b6dff3.1). Las imágenes se reproducen bajo esa licencia con atribución a los autores; si la procedencia de State Farm se confirma, habría que revisar además las condiciones de esa competencia. El difuminado de rostros queda como recomendación para cualquier uso fuera del contexto académico.
 - **Módulo 3.** El archivo de usuarios incluye las columnas `Name` y `Email`. Desconocemos si corresponden a personas reales (sección 5.1); si lo fueran, serían datos personales y no deberían estar en un repositorio público. Los modelos solo usan identificadores, preferencias, género y composición del grupo. Recomendamos retirar nombre y correo del repositorio publicado o confirmar que son ficticios [PENDIENTE: confirmar el origen de las columnas `Name` y `Email` y decidir si se retiran del repositorio].
 - **Principios para una implementación real.** Minimización (recoger solo lo necesario), finalidad (no reutilizar las imágenes de cabina para evaluar al personal sin autorización), retención limitada (conservar el evento de alerta y no el video), seguridad (cifrado y control de acceso) y transparencia con los conductores y los usuarios.
 
@@ -1268,11 +1274,12 @@ Usamos herramientas de IA generativa (Claude, mediante agentes de código) como 
 
 | Módulo y parte | Uso de IA documentado | Prompts documentados | Impacto y verificación |
 |---|---|---|---|
-| M1, Parte A | [PENDIENTE Parte A: describir el uso de IA en la Parte A (datos, series, hipótesis, referencias) y listar los prompts literales] | [PENDIENTE] | [PENDIENTE] |
+| M1, Parte A | Asistente conversacional para escribir el cuaderno de Colab (carga del CSV con `csv.QUOTE_NONE`, cruce con DIVIPOLA, selección de las 5 rutas de mayor volumen, imputación por mediana del mismo día de la semana, variables de calendario, contraste de hipótesis y modelos ingenuo estacional y Ridge) y para redactar el documento de la Parte A. | Reconstruidos a partir del código (no literales): «Carga el CSV de despachos de la Superintendencia de Transporte, que tiene comillas sin cerrar, y crúzalo con DIVIPOLA»; «Construye series diarias por ruta para las 5 rutas con más pasajeros e imputa los días sin registro»; «Ajusta un ingenuo estacional y una regresión lineal con rezagos de 30 días y calendario sin fuga de información». | El cuaderno no verificó el número de filas leídas ni la cobertura de los periodos analizados; esos errores se corrigieron en la integración (secciones 3.1, 3.5 y 9). |
 | M1, Parte B | Claude como orquestador; agentes subordinados escribieron el código a partir de especificaciones con contratos de datos explícitos (`DISENO_PARTE_B.md`). | Cinco bloques: (1) series, calendario, particiones con origen rodante, métricas y referencias provisionales; (2) pérdidas (Poisson, binomial negativa, pinball), modelos MLP y RNN y entrenamiento con parada temprana; (3) mejoras: modelo global con 100 rutas, NLL escalada y salida relativa al ingenuo; (4) búsqueda Optuna, protocolo de pasos fijos y 30 semillas; (5) Pregunta 3 y figuras. Literales en los hallazgos B-1 a B-3 (sección 9). | La IA aceleró sobre todo el código repetitivo (CLI, figuras). Las decisiones que más cambiaron el resultado (huecos por ruta, escalado de la pérdida, protocolo de pasos fijos) surgieron de inspeccionar los resultados, no de la IA. Tres hallazgos de error. |
-| M2, Parte A | Asistente (Claude) para implementación, depuración, análisis y borradores: extracción de características, regresión logística, verificación de fuga y figuras. | [PENDIENTE: prompts literales de la Parte A del Módulo 2; el documento los deja pendientes] | El asistente cometió un error de métrica (hallazgo A-1, sección 9). Las cifras provienen de los archivos de `resultados/`; la hipótesis de procedencia (sección 4.1) se marca como no demostrada. |
+| M2, Parte A | Asistente (Claude) para implementación, depuración, análisis y borradores: extracción de características, regresión logística, verificación de fuga y figuras. | Reconstruidos a partir del código (no literales): «Extrae características con una ResNet18 preentrenada y congelada y ajusta una regresión logística multinomial con las mismas particiones»; «Verifica que no haya imágenes iguales o casi iguales entre particiones y mide la sensibilidad de las métricas al excluirlas». | El asistente cometió un error de métrica (hallazgo A-1, sección 9). Las cifras provienen de los archivos de `resultados/`; la hipótesis de procedencia (sección 4.1) se marca como no demostrada. |
 | M2, Parte B | Agente de IA como asistente de implementación, depuración y documentación, bajo supervisión humana. | Cinco bloques: (1) revisión de la estructura del repositorio y diseño del paquete `modulo2_conduccion/`; (2) descarga, auditoría de integridad, deduplicación por *dHash* y partición balanceada; (3) CNN desde cero y `TransferModel` con descongelamiento parcial, tasas diferenciales y aumentos en GPU; (4) optimización de E/S en Windows, búsqueda Optuna y 30 semillas; (5) evaluación, Grad-CAM, política de alertas, figuras y redacción. Literales (extractos) en los hallazgos B-1 a B-3. | Las correcciones críticas surgieron de auditar los archivos de `resultados/` y las figuras, no de aceptar la salida inicial del agente. Tres hallazgos de error. |
-| M3 | [PENDIENTE: el Módulo 3 no incluye una sección de uso de IA; describir el uso y listar los prompts literales] | [PENDIENTE] | [PENDIENTE] |
+| M3 | Asistente de código para estructurar el proyecto reproducible (`run_pipeline.py`, `run_project.py`, `src/`), implementar las referencias (popularidad, Item-KNN, SVD) y el Content-NCF, el experimento de 30 semillas, las pruebas metodológicas y el reporte HTML/PDF del módulo. | Reconstruidos a partir del código y los archivos del módulo (no literales): «Diagnostica las cuatro tablas del Travel Recommendation Dataset y combina reseñas e historial sin duplicar interacciones»; «Implementa un filtrado colaborativo neuronal con variables de contenido del usuario y del destino, entropía cruzada binaria y muestreo de negativos»; «Evalúa Precision, Recall y NDCG@K, cobertura y usuarios con pocas interacciones, y ejecuta 30 semillas». | Las métricas del módulo no se distinguen del azar (sección 5.5) y la fundamentación tenía dos errores de ecuaciones, ya corregidos (sección 9). |
+| Integración final (recalculo de la Parte A del M1, aplicación web y este reporte) | Un agente orquestador repartió el trabajo entre asistentes de código: investigación normativa en fuentes primarias, `descriptivo.py` y `dimensionamiento.py`, capas de servicio y páginas de la aplicación, redacción y construcción de este reporte, y verificación de referencias. | Extractos literales en los hallazgos M1-A1 y M3-1. Otros encargos: «Investiga normativa colombiana VIGENTE […] desde FUENTES PRIMARIAS oficiales […] NO inventes nada: si no encuentras la fuente primaria de un dato, dilo explícitamente»; «Verifica CADA referencia contra una fuente en línea […] No uses tu memoria como verificación». | Aceleró la integración de los tres módulos en la aplicación y el reporte. Dos errores detectados (hallazgos M1-A1 y M3-1). Los valores normativos sin fuente primaria se dejaron como supuestos declarados (ausentismo) y la aplicación se probó página por página antes de publicarla. |
 
 **Discusión del impacto.** Las dos partes documentadas coinciden en tres lecciones. (1) La IA es útil para código repetitivo y para acelerar la exploración, pero sus afirmaciones sobre los datos ("no es un error de código", "Poisson entrena mal con estos datos") deben demostrarse con un conteo independiente, una derivación o un gráfico. (2) Los errores más costosos no fueron de sintaxis sino de supuestos: marcar como completos días que no lo eran, usar un umbral de similitud sin mirar su distribución, escoger una versión de datos sin verificar su contenido. (3) Las decisiones con más impacto en el resultado final nacieron de inspeccionar resultados por ruta, por semilla y por clase, no de la salida del asistente. En este reporte, además, redactamos y verificamos las cifras contra los archivos de resultados y detectamos inconsistencias entre documentos (sección 11).
 
@@ -1289,23 +1296,23 @@ Documentamos los hallazgos de los documentos de cada módulo con los seis pasos 
 | M1-B1 | 1 | La detección de días incompletos dejaba sin marcar el hueco de diciembre | Código; datos del mundo real | Documentado |
 | M1-B2 | 1 | "Poisson entrena mal con estos datos; usar binomial negativa" | Conceptos; matemáticas | Documentado |
 | M1-B3 | 1 | "Las redes apenas superan a la media; es la poca historia, no un error" | Código; datos del mundo real | Documentado |
-| M2-A1 | 2 | "Similitud coseno ≥ 0,95 entre *embeddings* marca las casi copias" | Código; matemáticas (métrica) | Documentado (prompt literal pendiente) |
+| M2-A1 | 2 | "Similitud coseno ≥ 0,95 entre *embeddings* marca las casi copias" | Código; matemáticas (métrica) | Documentado (prompt reconstruido) |
 | M2-B1 | 2 | "*dHash* con distancia 6 y `StratifiedShuffleSplit` garantizan particiones balanceadas sin fuga" | Código; datos | Documentado |
 | M2-B2 | 2 | "La CNN es demasiado pesada para esta GPU; habría que reducir el experimento" | Conceptos; código | Documentado |
 | M2-B3 | 2 | "Usar la versión más reciente (v2) del dataset en Mendeley Data" | Datos del mundo real | Documentado |
-| M3 | 3 | [PENDIENTE: hallazgo del Módulo 3] | [PENDIENTE] | Pendiente (hay un candidato verificable, ver más abajo) |
-| M1-A | 1 (Parte A) | [PENDIENTE: hallazgo de la Parte A] | [PENDIENTE] | Pendiente (hay candidatos verificables, ver más abajo) |
+| M1-A1 | 1 (Parte A) | La fórmula de flota cobraba la vuelta completa a cada sentido y los turnos por las horas de la terminal; la IA atribuyó el exceso a otra causa | Matemáticas | Documentado |
+| M3-1 | 3 | Referencias "verificadas de memoria": apellido equivocado (Ferrari Dacrema) y datos no confirmables en el registro de Zenodo | Bibliografía | Documentado |
 
-**Cobertura del requisito.** Hay 7 hallazgos documentados (el enunciado exige al menos 5), con al menos uno en los módulos 1 y 2. **Falta el hallazgo del Módulo 3**, obligatorio. Las categorías cubiertas son cuatro de cinco (Tabla 41); falta bibliografía, para la cual [PENDIENTE: documentar, si existe, un caso de referencia inexistente o con DOI erróneo propuesto por una IA, o las verificaciones de referencias que hicimos y sus resultados].
+**Cobertura del requisito.** Hay 9 hallazgos documentados (el enunciado exige al menos 5), con al menos uno en cada módulo, y las cinco categorías quedan cubiertas (Tabla 41).
 
 **Tabla 41.** Categorías del enunciado cubiertas por los hallazgos documentados. Fuente: elaboración propia.
 
 | Categoría | Hallazgos | Cubierta |
 |---|---|---|
-| Matemáticas | M1-B2, M2-A1 | Sí |
+| Matemáticas | M1-A1, M1-B2, M2-A1 | Sí |
 | Código | M1-B1, M1-B3, M2-A1, M2-B1, M2-B2 | Sí |
 | Datos del mundo real | M1-B1, M1-B3, M2-B1, M2-B3 | Sí |
-| Bibliografía | Ninguno | No: [PENDIENTE] |
+| Bibliografía | M3-1 | Sí |
 | Conceptos | M1-B2, M2-B2 | Sí |
 
 ### Módulo 1
@@ -1337,9 +1344,18 @@ Documentamos los hallazgos de los documentos de cada módulo con los seis pasos 
 5. **Corrección:** detectar cortes por ruta (`umbral_corte_ruta`), con 240 ruta-días marcados, y re-ejecutar todo el pipeline. El MAE del ingenuo en prueba pasó de 678 a 628 y la comparación entre modelos se mantuvo en la misma dirección.
 6. **Lección:** "no es un error de código" es una afirmación que hay que demostrar. Graficar el pronóstico frente a lo real **por ruta** antes de agregar métricas lo habría evitado.
 
-#### Candidatos de la Parte A del Módulo 1 (pendientes de confirmar su origen)
+#### Hallazgo M1-A1 (matemáticas): la fórmula de flota contaba dos veces la vuelta y los turnos por las horas de la terminal
 
-Al revisar el documento inicial de la Parte A encontramos tres errores verificables. No sabemos si provienen de una salida de IA, así que no los presentamos como hallazgos hasta que el equipo lo confirme: [PENDIENTE Parte A: para el candidato elegido, transcribir el prompt literal (paso 1), la respuesta de la IA (paso 2) y cómo se sospechó el error (paso 3)].
+1. **Prompt (literal, extracto del encargo de `dimensionamiento.py` a un asistente de código):** «despachos = ceil(D·factor/(cap·ocupación)), tiempo de ciclo (ida y regreso, distancia/velocidad + alistamiento, como en valor_pronostico.py), vueltas por vehículo y día = max(1, floor(horas_operacion / ciclo)), vehiculos = ceil(despachos / vueltas), conductores = ceil(vehiculos · turnos_por_vehiculo · factor_descanso / (1 − ausentismo)) donde turnos_por_vehiculo = ceil(horas_operacion / jornada_diaria_h)». La fórmula del encargo la había propuesto otro asistente de IA al planear el trabajo.
+2. **Respuesta de la IA:** implementó la fórmula tal cual y reportó un pico de 947 vehículos y 3 608 conductores para las 10 rutas. Lo explicó así: «Estas cifras son muy altas porque `valor_pronostico.tabla_rutas` asigna microbus (12 sillas) a las rutas cortas y buseta (19 sillas) a varias largas, y el ciclo de las rutas largas deja una sola vuelta por día».
+3. **Sospecha:** el ciclo ya incluye ida **y** regreso, pero cada ruta dirigida se dimensionaba por separado. En las 10 rutas hay tres corredores con sus dos sentidos (Bogotá–Sogamoso, Bogotá–Girardot y Bogotá–Cali), así que el mismo vehículo se contaba dos veces. Además, los turnos salían de las 18 horas de operación de la terminal, aunque un vehículo de Medellín–Rionegro con pocas vueltas trabaja menos horas.
+4. **Evidencia (derivación y experimento):** una vuelta de duración $T_c$ sirve un despacho en cada sentido; por lo tanto, la flota de un corredor $\{A\to B, B\to A\}$ es $\lceil \max(d_{AB}, d_{BA})/v\rceil$ y no $\lceil d_{AB}/v\rceil+\lceil d_{BA}/v\rceil$. Recalculado con la misma demanda y los mismos parámetros, el pico baja de 947 a 695 vehículos y el de conductores de 3 608 a 2 050 (con jornada de 8 h). La explicación de la IA (clases pequeñas) no cambia entre las dos fórmulas, así que no explicaba la diferencia.
+5. **Corrección:** acoplar los sentidos en corredores y calcular los turnos con las horas efectivas de trabajo del vehículo (`modulo1_demanda/src/dimensionamiento.py`, parámetro `acoplar_sentidos`, sección 3.7).
+6. **Lección:** revisar qué cuenta cada término de una fórmula (aquí, que el ciclo ya incluye el regreso) antes de aceptar una explicación de por qué el resultado "es alto". Una cifra sospechosa merece una derivación, no una justificación verbal.
+
+#### Candidatos adicionales de la Parte A del Módulo 1 (origen no confirmado)
+
+Al revisar el documento inicial de la Parte A encontramos además tres errores verificables. No sabemos si provienen de una salida de IA, así que no los presentamos como hallazgos de la cacería; los dejamos documentados como verificaciones:
 
 - **Carga parcial del archivo.** El análisis usó 5 009 041 de las 11 614 572 filas, por lo que su cobertura (183 días) y sus rutas más grandes eran las del final del archivo, ordenado por fecha descendente. *Evidencia (paso 4):* el recuento de filas y de fechas mínima y máxima sobre el CSV completo (11 614 572 filas; 2 de abril de 2025 a 7 de abril de 2026). *Corrección (paso 5):* leer la base completa y recalcular todo. *Lección (paso 6):* contrastar el número de filas leídas con el del archivo (por ejemplo, con `wc -l`) antes de analizar.
 - **Cruce DIVIPOLA del 100 %.** Falso en la base completa: 6 de los 795 códigos municipales (77101 a 77106) no están en DIVIPOLA (sección 3.1). *Lección:* repetir cada verificación de integridad sobre el conjunto completo.
@@ -1349,7 +1365,7 @@ Al revisar el documento inicial de la Parte A encontramos tres errores verificab
 
 #### Hallazgo M2-A1 (código y métricas): «Similitud coseno ≥ 0,95 entre *embeddings* marca las casi copias»
 
-1. **Prompt:** [PENDIENTE: copiar textualmente del historial el mensaje en que se pegó el código de `src/`, tras el cual el asistente escribió `verificar_fuga.py`. No debe reconstruirse de memoria.]
+1. **Prompt (reconstruido, no literal):** se pegó el código de `src/` y se pidió «escribe un script que verifique que no hay imágenes casi iguales entre entrenamiento, validación y prueba usando los *embeddings* de la red preentrenada»; tras ese mensaje el asistente escribió `verificar_fuga.py`.
 2. **Respuesta de la IA:** la función de similitud normalizaba los *embeddings* sin restarles la media ($X/\|X\|$) y marcaba como sospechosa toda imagen de validación o prueba con similitud coseno ≥ 0,95 con su vecino de entrenamiento.
 3. **Sospecha:** en la primera corrida real el umbral marcó 998 de 1 092 imágenes de prueba (91 %) como casi copias, y la mediana de similitud con el vecino más cercano era 0,97 incluso entre imágenes de entrenamiento de clústeres distintos. La mediana de las copias conocidas del mismo clúster (0,986) apenas superaba la de imágenes sin relación. La tabla de sensibilidad dejaba solo 94 imágenes y la exactitud caía de 0,84 a 0,56.
 4. **Evidencia:** un experimento. Al centrar los *embeddings* con la media de entrenamiento, la similitud mediana de pares al azar pasó a −0,022, la mediana del vecino más cercano de prueba bajó de 0,97 a 0,81 y las imágenes de prueba con similitud ≥ 0,95 bajaron de 998 (91 %) a 9 (0,8 %). Las características de una ResNet tras ReLU son no negativas: cualquier par de vectores tiene coseno alto y el coseno sin centrar no mide parecido.
@@ -1387,11 +1403,18 @@ Al revisar el documento inicial de la Parte A encontramos tres errores verificab
 
 ### Módulo 3
 
-#### Hallazgo del Módulo 3
+#### Hallazgo M3-1 (bibliografía): referencias "verificadas de memoria"
 
-[PENDIENTE: hallazgo del Módulo 3 con los seis pasos. El enunciado exige al menos uno por módulo, y los documentos del Módulo 3 no documentan ninguno.]
+1. **Prompt (literal, extracto del encargo de este reporte a un asistente de IA):** «Cita fuentes reales y verificables (Goodfellow, Bengio & Courville 2016; Rumelhart, Hinton & Williams 1986; Kingma & Ba 2015; Loshchilov & Hutter 2019; Srivastava et al. 2014; Ioffe & Szegedy 2015; Prechelt 1998, etc.) — solo referencias que existan con DOI/URL que puedas dar».
+2. **Respuesta de la IA:** entregó 52 referencias en APA con DOI y afirmó: «No pude abrir los enlaces desde aquí; las verifiqué de memoria y contra los docs». Entre ellas, la referencia que sostiene la discusión del Módulo 3 (sección 5.5) aparecía con el primer autor «Dacrema, M.» y se citaba como «Dacrema et al., 2019».
+3. **Sospecha:** "verificar de memoria" no es verificar, y el enunciado penaliza las referencias erróneas. Decidimos contrastar cada una de las 52 con su registro.
+4. **Evidencia:** el registro de Crossref del DOI 10.1145/3298689.3347058 lista como primer autor a Maurizio **Ferrari Dacrema** (apellido compuesto), con Cremonesi y Jannach, páginas 101–109. En la misma revisión, el registro de DataCite de la versión de Zenodo del conjunto del Módulo 2 tenía otro orden de autores y no confirmaba la «Versión 3» que la IA había escrito. Las otras 48 referencias coincidieron con Crossref, DataCite, arXiv, las actas (PMLR, NeurIPS, CVF, JMLR) o el Gestor Normativo de Función Pública.
+5. **Corrección:** «Ferrari Dacrema, M., Cremonesi, P., & Jannach, D. (2019)», reubicada en el orden alfabético y con la cita del texto corregida; el registro de Zenodo, con el orden de autores de DataCite y sin la versión no confirmada.
+6. **Lección:** una referencia generada por IA solo cuenta como verificada cuando se contrasta con el registro del DOI (Crossref o DataCite) o con la fuente primaria, no con la memoria del modelo. Los apellidos compuestos y el orden de autores son los errores más frecuentes y los más fáciles de pasar por alto.
 
-Candidato verificable que el equipo puede confirmar y documentar (no lo presentamos como hallazgo porque no sabemos si el texto proviene de una IA): el archivo `modulo3/docs/FUNDAMENTACION_MATEMATICA.md` escribe la entropía cruzada binaria sin el signo "+" entre los dos términos y define el IDCG de forma incompleta. *Evidencia (paso 4):* a partir de la verosimilitud Bernoulli $p(y\mid u,i)=\sigma(s)^{y}(1-\sigma(s))^{1-y}$, el logaritmo negativo es $-[y\log\sigma(s)+(1-y)\log(1-\sigma(s))]$ (sección 5.2), y `evaluation.py` implementa $\mathrm{IDCG@}K=\sum_{j=1}^{\min(|R_u|,K)}1/\log_2(j+1)$. *Corrección (paso 5):* las ecuaciones de la sección 5.2. *Lección (paso 6):* contrastar cada ecuación escrita con la implementación y derivarla antes de citarla. [PENDIENTE: pasos 1 a 3 (prompt literal, respuesta de la IA y sospecha) y confirmación de que el texto proviene de una IA.]
+#### Verificación adicional del Módulo 3 (origen no confirmado)
+
+Además encontramos un error verificable en la documentación del módulo; no sabemos si el texto proviene de una IA, así que lo dejamos como verificación y no como hallazgo: el archivo `modulo3/docs/FUNDAMENTACION_MATEMATICA.md` escribe la entropía cruzada binaria sin el signo "+" entre los dos términos y define el IDCG de forma incompleta. *Evidencia (paso 4):* a partir de la verosimilitud Bernoulli $p(y\mid u,i)=\sigma(s)^{y}(1-\sigma(s))^{1-y}$, el logaritmo negativo es $-[y\log\sigma(s)+(1-y)\log(1-\sigma(s))]$ (sección 5.2), y `evaluation.py` implementa $\mathrm{IDCG@}K=\sum_{j=1}^{\min(|R_u|,K)}1/\log_2(j+1)$. *Corrección (paso 5):* las ecuaciones de la sección 5.2. *Lección (paso 6):* contrastar cada ecuación escrita con la implementación y derivarla antes de citarla.
 
 ---
 
@@ -1413,8 +1436,8 @@ Candidato verificable que el equipo puede confirmar y documentar (no lo presenta
 
 Al integrar los documentos de los módulos encontramos las siguientes diferencias, que resolvimos como se indica:
 
-- **Colapsos de la CNN (M2).** Los documentos de la Parte A y de la Parte B no coinciden: la Parte A habla de 3 semillas con $F_1<0{,}5$ (semillas 4, 10 y 15); la Parte B, de 4 semillas (4, 9, 10 y 15) con $F_1$ entre 0,328 y 0,540. Con `semillas_cnn.csv`: tres semillas están por debajo de 0,5 (15, 4 y 10), y la semilla 9 tiene 0,540. Reportamos ambas cosas.
-- **Tablas de la Parte A del M2.** La Tabla 4 cita `resultados/comparacion_3modelos.csv`, que no existe en el repositorio (existe `comparacion_prueba.csv`); `resultados_parteA.md` menciona `figuras_parteA.py`, que no existe (el repositorio contiene `src/figuras.py` y `figuras/figuras_comparacion.py`).
+- **Colapsos de la CNN (M2).** Los documentos de la Parte A y de la Parte B no coincidían: la Parte A hablaba de 3 semillas con $F_1<0{,}5$ (semillas 4, 10 y 15) y la Parte B, de 4 semillas (4, 9, 10 y 15) con $F_1$ entre 0,328 y 0,540. Con `semillas_cnn.csv`, tres semillas están por debajo de 0,5 (15, 4 y 10) y la semilla 9 queda en 0,540. Corregimos ambos documentos para que digan lo mismo: 3 colapsos y una cuarta semilla en 0,540.
+- **Tablas de la Parte A del M2.** La Tabla 4 citaba `resultados/comparacion_3modelos.csv`, que no existe en el repositorio (el equivalente es `resultados/comparacion_prueba.csv`), y `resultados_parteA.md` mencionaba `figuras_parteA.py`, que tampoco existe (los scripts son `src/figuras.py` y `figuras/figuras_comparacion.py`). Corregimos las referencias en `resultados_parteA.md`.
 - **Autores y fuente del conjunto del M2.** Las referencias del mismo conjunto aparecen como "Afridi, A. S." y como "Afridi, M. A. S., et al."; la Parte A verificó los datos con Zenodo y la Parte B descargó Mendeley V1. Unificamos con la forma más completa [PENDIENTE: verificar los nombres de los autores y el año de cada versión en las fuentes primarias].
 - **Particiones del M1 y procedencia de ceros.** El documento de la Parte A eliminaba los despachos con cero pasajeros y con más de 60; el pipeline final los conserva. Usamos el del pipeline final.
 - **Tiempos del M1.** Los documentos reportan 482 s y 309 s para las 30 semillas; en `semillas_*.csv`, la suma por partición es 480 s y 306 s (sección 6).
@@ -1450,7 +1473,7 @@ Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. *Ma
 
 Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. En *2009 IEEE Conference on Computer Vision and Pattern Recognition* (pp. 248–255). IEEE. https://doi.org/10.1109/CVPR.2009.5206848
 
-Departamento Administrativo Nacional de Estadística. (s. f.). *División Político-Administrativa de Colombia (DIVIPOLA)* [Conjunto de datos]. DANE. [PENDIENTE: URL oficial y fecha de consulta]
+Departamento Administrativo Nacional de Estadística. (s. f.). *División Político-Administrativa de Colombia (DIVIPOLA)* [Conjunto de datos]. DANE. https://geoportal.dane.gov.co/geovisores/territorio/consulta-divipola-division-politico-administrativa-de-colombia/ (Recuperado el 1 de diciembre de 2026)
 
 Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 
@@ -1524,7 +1547,7 @@ Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., & Salakhutdinov, R. (
 
 State Farm. (2016). *State Farm distracted driver detection* [Competencia]. Kaggle. https://www.kaggle.com/c/state-farm-distracted-driver-detection
 
-Superintendencia de Transporte. (s. f.). *Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera* [Conjunto de datos]. Datos Abiertos Colombia. [PENDIENTE: URL en datos.gov.co y fecha de consulta]
+Superintendencia de Transporte. (s. f.). *Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera* [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6 (Recuperado el 1 de diciembre de 2026)
 
 Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., & Wojna, Z. (2016). Rethinking the inception architecture for computer vision. En *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)* (pp. 2818–2826). IEEE. https://doi.org/10.1109/CVPR.2016.308
 

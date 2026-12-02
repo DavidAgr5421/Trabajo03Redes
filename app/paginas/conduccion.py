@@ -11,10 +11,10 @@ from PIL import Image, UnidentifiedImageError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import comun  # noqa: E402
 
-comun.encabezado("Conducción distractiva",
+comun.encabezado("1.2", "Conducción distractiva",
                  "Suba la foto de un conductor: el modelo dice qué está haciendo y si debería sonar una alerta.")
 
-AZUL, ROJO, GRIS, VERDE = "#1f5f8b", "#c0392b", "#7f8c8d", "#2e8b57"
+NEGRO, GRIS_OSC, GRIS, GRIS_MEDIO = "#0b0b0b", "#3a3a3a", "#6b6b6b", "#9a9a9a"
 MODELOS = {"ResNet18 con transferencia de aprendizaje (recomendado)": "transfer",
            "CNN propia (más sencilla)": "cnn"}
 MAX_LADO = 1600  # se reduce lo que sea más grande para no gastar memoria
@@ -129,30 +129,26 @@ else:
         r1, r2 = st.columns(2)
         r1.metric("Clase asignada", pred["clase"])
         r2.metric("Confianza en esa clase", f"{comun.fmt_dec(pred['confianza'] * 100, 1)} %")
-        if alerta:
-            st.error(f"**ALERTA activada.** Probabilidad de distracción: {pa} % (umbral {comun.fmt_dec(umbral)}).",
-                     icon=":material/notification_important:")
-        else:
-            st.success(f"**Sin alerta.** Probabilidad de distracción: {pa} % (umbral {comun.fmt_dec(umbral)}).",
-                       icon=":material/check_circle:")
+        comun.bloque_alerta(alerta, f"Probabilidad de distracción: {pa} % (umbral {comun.fmt_dec(umbral)}).")
         st.caption("Probabilidad de distracción = suma de las probabilidades de: "
                    + ", ".join(grupos["con_alerta"]) + ". No generan alerta: " + ", ".join(grupos["sin_alerta"]) + ".")
 
         dfp = pd.DataFrame({"Clase": list(pred["probabilidades"]), "Probabilidad": list(pred["probabilidades"].values())})
         dfp["Tipo"] = np.where(dfp["Clase"].isin(grupos["con_alerta"]), "Genera alerta", "No genera alerta")
         dfp["Es la clase asignada"] = dfp["Clase"] == pred["clase"]
+        dfp["Resaltado"] = np.where(dfp["Es la clase asignada"], "Clase asignada", "Otras clases")
         barras = alt.Chart(dfp).mark_bar().encode(
             y=alt.Y("Clase:N", sort=nombres, title=None),
             x=alt.X("Probabilidad:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%")),
-            color=alt.Color("Tipo:N", scale=alt.Scale(domain=["Genera alerta", "No genera alerta"],
-                                                     range=[ROJO, VERDE]), legend=alt.Legend(orient="bottom")),
-            opacity=alt.condition("datum['Es la clase asignada']", alt.value(1.0), alt.value(0.55)),
+            color=alt.Color("Resaltado:N", scale=alt.Scale(domain=["Clase asignada", "Otras clases"],
+                                                          range=[NEGRO, GRIS_MEDIO]),
+                            legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["Clase", alt.Tooltip("Probabilidad:Q", format=".1%"), "Tipo"])
         etiquetas = alt.Chart(dfp).mark_text(align="left", dx=4).encode(
             y=alt.Y("Clase:N", sort=nombres), x="Probabilidad:Q", text=alt.Text("Probabilidad:Q", format=".1%"))
-        st.altair_chart((barras + etiquetas).properties(height=230), width="stretch")
+        comun.grafico((barras + etiquetas).properties(height=230))
 
-    st.subheader("Mapa de atención (Grad-CAM)")
+    comun.subtitulo_icono("thermostat", "Mapa de atención (Grad-CAM)")
     cg1, cg2 = st.columns([2, 3])
     with cg2:
         clase_mapa = st.selectbox("Clase a explicar", nombres, index=nombres.index(pred["clase"]), key="m2_clase_mapa",
@@ -168,7 +164,7 @@ else:
             st.warning(f"No se pudo generar el mapa de atención: {e}")
 
 # ------------------------------------------------------------------ curva de umbral
-st.subheader("¿Qué tan bien funciona cada umbral?")
+comun.subtitulo_icono("tune", "¿Qué tan bien funciona cada umbral?")
 st.markdown("Por cada **1.000 imágenes** de prueba, cuántas veces el sistema da **alarma falsa** (avisa sin que haya "
             "distracción) y cuántas **no detecta** una distracción real. Subir el umbral baja las falsas alarmas "
             "pero deja pasar más distracciones. Promedio de 30 entrenamientos con semillas distintas.")
@@ -186,29 +182,27 @@ if not np.isclose(x, umbral).any():
     st.caption("El umbral elegido no está entre los evaluados; sus valores se interpolan entre los dos más cercanos.")
 
 largo = cur.melt(id_vars="Umbral", value_vars=["Falsas alarmas por 1.000", "No detectadas por 1.000"],
-                 var_name="Error", value_name="Por cada 1.000 imágenes")
-lineas = alt.Chart(largo).mark_line(point=True).encode(
-    x=alt.X("Umbral:Q", scale=alt.Scale(domain=[0.05, 0.95])), y=alt.Y("Por cada 1.000 imágenes:Q"),
-    color=alt.Color("Error:N", scale=alt.Scale(range=[AZUL, ROJO]), legend=alt.Legend(orient="bottom", title=None)),
-    tooltip=["Umbral", "Error", alt.Tooltip("Por cada 1.000 imágenes:Q", format=".1f")])
-regla = alt.Chart(pd.DataFrame({"Umbral": [umbral]})).mark_rule(color="#222", strokeWidth=2).encode(x="Umbral:Q")
-reco = alt.Chart(pd.DataFrame({"Umbral": [u_rec]})).mark_rule(color=GRIS, strokeDash=[4, 4]).encode(x="Umbral:Q")
-st.altair_chart((lineas + reco + regla).properties(height=300), width="stretch")
-st.caption("Línea negra: umbral elegido. Línea gris punteada: umbral recomendado.")
+                 var_name="Error", value_name="Cantidad")
+_errores = ["Falsas alarmas por 1.000", "No detectadas por 1.000"]
+_leyenda_err = alt.Legend(orient="bottom", title=None, symbolType="stroke", symbolStrokeWidth=3, symbolStrokeColor="#111111")
+lineas = alt.Chart(largo).mark_line(point=True, strokeWidth=2.4).encode(
+    x=alt.X("Umbral:Q", scale=alt.Scale(domain=[0.05, 0.95])), y=alt.Y("Cantidad:Q", title="Por cada 1.000 imágenes"),
+    color=alt.Color("Error:N", scale=alt.Scale(domain=_errores, range=[NEGRO, GRIS]), legend=_leyenda_err),
+    strokeDash=alt.StrokeDash("Error:N", scale=alt.Scale(domain=_errores, range=[[1, 0], [7, 4]]), legend=_leyenda_err),
+    tooltip=["Umbral", "Error", alt.Tooltip("Cantidad:Q", title="Por cada 1.000 imágenes", format=".1f")])
+regla = alt.Chart(pd.DataFrame({"Umbral": [umbral]})).mark_rule(color=NEGRO, strokeWidth=2.2, strokeDash=[2, 3]).encode(x="Umbral:Q")
+reco = alt.Chart(pd.DataFrame({"Umbral": [u_rec]})).mark_rule(color=GRIS_MEDIO, strokeWidth=1.6, strokeDash=[10, 4]).encode(x="Umbral:Q")
+comun.grafico((lineas + reco + regla).properties(height=300))
+st.caption("Línea vertical negra de puntos: umbral elegido. Línea vertical gris de trazos largos: umbral recomendado. "
+           "Línea negra continua: falsas alarmas. Línea gris de trazos: no detectadas.")
 
 tabla = pd.concat([cur, pd.DataFrame([fila_sel])], ignore_index=True).drop_duplicates("Umbral", keep="first")
 tabla = tabla.sort_values("Umbral").reset_index(drop=True)
 
 
-def _resaltar(fila):
-    return ["background-color: #ffe9a8; font-weight: 600" if np.isclose(fila["Umbral"], umbral) else ""] * len(fila)
-
-
-st.dataframe(
-    tabla.style.apply(_resaltar, axis=1).format({"Umbral": "{:.2f}", "Falsas alarmas por 1.000": "{:.1f}",
-                                                 "No detectadas por 1.000": "{:.1f}", "Sensibilidad": "{:.3f}",
-                                                 "Especificidad": "{:.3f}",
-                                                 "Costo por 1.000 (c_FN/c_FP=5)": "{:.1f}"}),
-    hide_index=True, width="stretch")
-st.caption("Fila resaltada: umbral elegido. Costo relativo: una distracción no detectada se pondera 5 veces más que "
+comun.tabla(tabla, formatos={"Umbral": "{:.2f}", "Falsas alarmas por 1.000": "{:.1f}",
+                             "No detectadas por 1.000": "{:.1f}", "Sensibilidad": "{:.3f}",
+                             "Especificidad": "{:.3f}", "Costo por 1.000 (c_FN/c_FP=5)": "{:.1f}"},
+            resaltar=lambda fila: bool(np.isclose(fila["Umbral"], umbral)))
+st.caption("Fila resaltada (gris azulado y negrita): umbral elegido. Costo relativo: una distracción no detectada se pondera 5 veces más que "
            "una falsa alarma; el mínimo está cerca de 0,30.")

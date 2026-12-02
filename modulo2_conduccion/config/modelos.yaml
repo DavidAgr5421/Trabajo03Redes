@@ -1,29 +1,112 @@
-# Configuración de modelos, búsqueda de hiperparámetros y comparación justa (Módulo 2 Parte B)
+# =============================================================================
+# config/modelos.yaml - Modelos, entrenamiento, busqueda de hiperparametros y comparacion justa
+#
+# COMO CAMBIAR UN PARAMETRO SIN EDITAR CODIGO
+#   --set clave=valor (repetible; valor en YAML). Nombre corto si es unico, o ruta completa.
+#   Los hiperparametros de cada red se editan con el prefijo cnn. / transfer. (son la fusion de
+#   los valores base de abajo con config/mejor_cnn.yaml / mejor_transfer.yaml). Ejemplos:
+#     python modulo2_conduccion/ejecutar_parteB.py --demo --set transfer.lr_head=0.003
+#     python modulo2_conduccion/ejecutar_parteB.py --demo --set cnn.dropout=0.5 --set max_epocas_final=4
+#
+# --- comun (entrenamiento) -------------------------------------------------------------
+#   n_trials             | trials de Optuna TPE por familia (mismo presupuesto) | entero >= 1 | 8
+#   n_semillas           | semillas de la configuracion final de cada familia | entero >= 1 | 30
+#   semilla_inicial      | primera semilla (se usan semilla_inicial .. +n_semillas-1) | entero | 0
+#   semilla_busqueda     | semilla del sampler de Optuna y del entrenamiento de cada trial | entero | 0
+#   max_epocas_busqueda  | epocas maximas por trial | entero | 8
+#   max_epocas_final     | epocas maximas del entrenamiento final (con parada temprana) | entero | 15
+#        ej.: --set max_epocas_final=3
+#   paciencia            | epocas sin mejora de F1 macro de validacion antes de parar | entero | 4
+#   min_delta            | mejora minima de F1 macro para reiniciar la paciencia | real >= 0 | 1.0e-4
+#   scheduler            | planificador de la tasa de aprendizaje | cosine | none | step | cosine
+#   step_size / step_gamma | periodo (epocas) y factor del scheduler 'step' | entero / real | 5 / 0.5
+#   momentum_sgd         | momento si optimizador = sgd | 0..1 | 0.9
+#   grad_clip            | recorte de norma del gradiente (null = sin recorte) | real o null | null
+#   preentrenado         | usar pesos ImageNet en el transfer | true/false | true
+#   amp                  | precision mixta en GPU | true/false | true
+#   dispositivo          | dispositivo de calculo | auto | cpu | cuda | auto
+#   num_workers          | procesos del DataLoader (0 = proceso principal) | entero | 0
+#   modo_entrenamiento   | imagenes = entrenar redes con las imagenes; cabeza = entrenar solo la cabeza densa del transfer sobre
+#                          las caracteristicas ResNet18 ya extraidas (no necesita imagenes); auto = imagenes si existen, si no cabeza | auto | imagenes | cabeza | auto
+#
+# --- cnn / transfer (hiperparametros base; prevalece mejor_<familia>.yaml) --------------
+#   cnn.canales_base     | canales de la primera convolucion | entero | 32 (mejor: 24)
+#   cnn.n_bloques        | bloques Conv-BN-ReLU-MaxPool | entero 1..6 | 4
+#   cnn.kernel           | tamano del nucleo convolucional (impar) | 3 | 5 | 7 | 3
+#   cnn.canales_max      | tope de canales al duplicar por bloque | entero | 256
+#   cnn.factor_canales   | factor de crecimiento de canales por bloque | entero >= 1 | 2
+#   cnn.unidades_densas  | neuronas de la capa densa (null = max(unidades_min, canales_finales//2)) | entero o null | null
+#   cnn.unidades_min     | minimo de neuronas si unidades_densas es null | entero | 64
+#   cnn.dropout          | dropout antes de la capa densa | 0..0.9 | 0.3 (mejor: 0.2789)
+#   cnn.dropout2_factor  | dropout de la segunda capa = dropout * factor | 0..1 | 0.5
+#   cnn.lr / transfer.lr_head / transfer.lr_backbone | tasa de aprendizaje (CNN; cabeza; backbone) | real > 0
+#        ej.: --set cnn.lr=0.003      --set transfer.lr_backbone=1e-5
+#   cnn|transfer.weight_decay | regularizacion L2 (AdamW/Adam/SGD) | real >= 0
+#   cnn|transfer.batch_size   | tamano de lote | entero | 32 (mejor: 64)
+#   cnn|transfer.optimizador  | adamw | adam | sgd | adamw
+#   cnn|transfer.aug_strength | nivel de aumento definido en datos.yaml (light | medium | strong | ...)
+#   cnn|transfer.label_smoothing | suavizado de etiquetas | 0..0.5 | 0 / 0.05 (mejor transfer: 0.1)
+#        ej.: --set transfer.label_smoothing=0.0
+#   transfer.backbone    | resnet18 | mobilenet_v3_small | efficientnet_b0 | resnet18
+#   transfer.unfreeze_blocks | bloques finales descongelados: 0 = solo cabeza, 1, 2, ..., -1 = todo | entero | 2
+#        ej.: --set unfreeze_blocks=1
+#   transfer.dropout     | dropout de la cabeza | 0..0.9 | 0.3 (mejor: 0.218)
+#   transfer.unidades_cabeza | neuronas de la capa oculta de la cabeza | entero | 128
+#   transfer.dropout2_factor | dropout de la salida = dropout * factor | 0..1 | 0.5
+#   (la cabeza con 'unfreeze_blocks' solo aplica al modo imagenes; en modo cabeza el backbone ya esta congelado)
+#
+# --- busqueda (espacios de Optuna; mismo orden de muestreo que antes) --------------------
+#   busqueda.sampler              | tpe | random | tpe
+#   busqueda.<familia>.<param>    | escalar = valor fijo; lista = categorica; {bajo, alto, log: true|false} = real
+#                                   continuo; {bajo, alto, entero: true} = entero
+#        ej.: --set busqueda.cnn.dropout='{bajo: 0.2, alto: 0.4}'    --set busqueda.transfer.backbone=resnet18
+#             --set busqueda.cnn.canales_base='[16, 32]'
+# =============================================================================
 comun:
   semilla_busqueda: 0
-  n_trials: 8              # mismo presupuesto de búsqueda Optuna TPE para CNN y Transfer Learning
-  n_semillas: 30           # 30 semillas (0..29) para la configuración final de cada familia
-  max_epocas_busqueda: 8   # épocas máximas por trial en Optuna
-  max_epocas_final: 15     # épocas máximas en entrenamiento final con parada temprana
+  n_trials: 8              # mismo presupuesto de busqueda Optuna TPE para CNN y Transfer Learning
+  n_semillas: 30           # 30 semillas (0..29) para la configuracion final de cada familia
+  semilla_inicial: 0       # primera semilla de la comparacion
+  max_epocas_busqueda: 8   # epocas maximas por trial en Optuna
+  max_epocas_final: 15     # epocas maximas en entrenamiento final con parada temprana
   paciencia: 4
+  min_delta: 1.0e-4        # mejora minima de F1 macro para reiniciar la paciencia
+  scheduler: "cosine"      # cosine | none | step
+  step_size: 5
+  step_gamma: 0.5
+  momentum_sgd: 0.9
+  grad_clip: null
+  preentrenado: true       # pesos ImageNet en el transfer
   num_workers: 0
   amp: true                # mixed precision en GPU
+  dispositivo: "auto"      # auto | cpu | cuda
+  modo_entrenamiento: "auto"   # auto | imagenes | cabeza
 
 cnn_desde_cero:
-  # Parámetros base (sobrescritos por mejor_cnn.yaml tras búsqueda)
+  # Parametros base (sobrescritos por mejor_cnn.yaml tras busqueda)
   canales_base: 32
   n_bloques: 4
+  kernel: 3
+  canales_max: 256
+  factor_canales: 2
+  unidades_densas: null
+  unidades_min: 64
   dropout: 0.3
+  dropout2_factor: 0.5
   lr: 0.001
   weight_decay: 0.0001
   batch_size: 32
   optimizador: "adamw"
+  aug_strength: "medium"
+  label_smoothing: 0.0
 
 transfer_learning:
-  # Backbones candidatos en búsqueda: mobilenet_v3_small, efficientnet_b0, resnet18
+  # Backbones candidatos en busqueda: mobilenet_v3_small, efficientnet_b0, resnet18
   backbone: "resnet18"
-  unfreeze_blocks: 2       # 0=solo cabeza, 1=último bloque+cabeza, 2=últimos 2 bloques+cabeza, -1=todo
+  unfreeze_blocks: 2       # 0=solo cabeza, 1=ultimo bloque+cabeza, 2=ultimos 2 bloques+cabeza, -1=todo
   dropout: 0.3
+  unidades_cabeza: 128
+  dropout2_factor: 0.5
   lr_head: 0.001
   lr_backbone: 0.0001
   weight_decay: 0.0001
@@ -31,3 +114,27 @@ transfer_learning:
   label_smoothing: 0.05
   optimizador: "adamw"
   aug_strength: "medium"   # light | medium | strong
+
+busqueda:                  # espacios de busqueda de Optuna (el orden importa: es el orden de muestreo)
+  sampler: "tpe"           # tpe | random
+  cnn:
+    canales_base: {valores: [16, 24, 32]}
+    n_bloques: {valores: [3, 4]}
+    dropout: {bajo: 0.1, alto: 0.5, log: false}
+    lr: {bajo: 2.0e-4, alto: 3.0e-3, log: true}
+    weight_decay: {bajo: 1.0e-5, alto: 1.0e-2, log: true}
+    batch_size: {valores: [32, 64]}
+    optimizador: "adamw"
+    aug_strength: {valores: ["light", "medium", "strong"]}
+    label_smoothing: {valores: [0.0, 0.05]}
+  transfer:
+    backbone: {valores: ["resnet18", "mobilenet_v3_small", "efficientnet_b0"]}
+    unfreeze_blocks: {valores: [1, 2, -1]}
+    dropout: {bajo: 0.1, alto: 0.5, log: false}
+    lr_head: {bajo: 2.0e-4, alto: 3.0e-3, log: true}
+    lr_backbone: {bajo: 2.0e-5, alto: 3.0e-4, log: true}
+    weight_decay: {bajo: 1.0e-5, alto: 1.0e-2, log: true}
+    batch_size: {valores: [32, 64]}
+    optimizador: "adamw"
+    aug_strength: {valores: ["light", "medium", "strong"]}
+    label_smoothing: {valores: [0.0, 0.05, 0.1]}

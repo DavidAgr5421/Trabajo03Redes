@@ -67,7 +67,7 @@ class Panel:
 
 
 def construir_panel(series, fecha_corte, calendario_fn=None, H=H_DEF, rutas_evaluar=None,
-                    rutas_entrenamiento="todas"):
+                    rutas_entrenamiento="todas", lags_imputacion=N_LAGS_IMPUTACION, escala_minima=1.0):
     """`series`: DataFrame del contrato 1 o ruta al parquet. `fecha_corte`: último día usado
     para calcular la escala de cada ruta (media de entrenamiento sin NaN).
     `rutas_evaluar`: ids con evaluar=True (None = todas). `rutas_entrenamiento`: 'todas' usa todas las
@@ -91,11 +91,11 @@ def construir_panel(series, fecha_corte, calendario_fn=None, H=H_DEF, rutas_eval
     with np.errstate(all="ignore"):
         escala = np.nanmean(ent, axis=1)
     escala = np.where(np.isfinite(escala), escala, 1.0)
-    escala = np.maximum(escala, 1.0)
+    escala = np.maximum(escala, escala_minima)
 
     # imputación causal: mismo día de la semana anterior disponible; si no, media de la ruta
     Yi = Y.copy()
-    for k in range(1, N_LAGS_IMPUTACION + 1):
+    for k in range(1, int(lags_imputacion) + 1):
         lag = np.full_like(Y, np.nan)
         lag[:, 7 * k:] = Y[:, :-7 * k]
         m = np.isnan(Yi) & ~np.isnan(lag)

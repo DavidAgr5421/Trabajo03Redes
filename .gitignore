@@ -4,8 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 # Datos crudos (demasiado grandes); los procesados sí se versionan
 *.csv.gz.part
-Base_de_Datos_de_Transporte_doce_meses.csv
-DIVIPOLA.csv
+/Base_de_Datos_de_Transporte_doce_meses.csv
+/DIVIPOLA.csv
 modulo2_conduccion/data/raw/
 modulo2_conduccion/data/processed/images_256/
 .codegraph/
@@ -15,3 +15,16 @@ modulo1_demanda/resultados/*_demo*
 modulo1_demanda/resultados/*_mod*
 modulo1_demanda/modelos/*_demo*
 modulo1_demanda/modelos/*_mod*
+
+# Modulo 2: salidas de demo / modificacion en vivo (no son resultados finales)
+modulo2_conduccion/resultados/demo/
+modulo2_conduccion/modelos/demo/
+modulo2_conduccion/figuras/demo/
+
+# Demo del Módulo 3 (modificación en vivo; no son resultados finales)
+modulo3/results/demo_run/
+
+# Imagenes de ejemplo de la app de conduccion: solo para pruebas locales (rostros de personas; procedencia/licencia
+# del conjunto pendiente de confirmar). Para publicarlas, quitar estas dos lineas y hacer git add -f.
+app/ejemplos/*.jpg
+app/ejemplos/*.png

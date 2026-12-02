@@ -1,0 +1,36 @@
+# =============================================================================
+# config/referencia.yaml - Parte A: modelo de referencia (regresion logistica sobre
+# caracteristicas de una ResNet18 congelada)
+#
+# PARAMETROS (nombre | que hace | valores posibles | defecto | ejemplo de cambio por CLI)
+#   logreg.C               | inversa de la regularizacion L2: valor o lista a probar; se elige el de mayor F1 macro en VALIDACION | real > 0 o lista | 7 valores 1e-4..1e2
+#        ej.: python modulo2_conduccion/ejecutar_parteA.py --demo --set C=0.5      (o --set C='[0.01,0.1,1]')
+#   logreg.max_iter        | iteraciones maximas del solver | entero | 3000
+#   logreg.solver          | solver de scikit-learn | lbfgs | newton-cg | saga | lbfgs
+#   logreg.random_state    | semilla del ajuste | entero | 0
+#   logreg.class_weight    | pesos de clase | null | balanced | null
+#   logreg.estandarizar    | estandarizar caracteristicas con media/sd de entrenamiento | true/false | true
+#   logreg.bootstrap.n     | remuestreos para el IC del F1 macro de prueba | entero | 1000
+#        ej.: --set bootstrap.n=200
+#   logreg.bootstrap.nivel | nivel del intervalo (%) | 50..99.9 | 95
+#   logreg.bootstrap.semilla | semilla del bootstrap | entero | 0
+#   extraccion.batch       | tamano de lote al extraer caracteristicas | entero | 128
+#   extraccion.batch_cargador | tamano de lote del cargador de imagenes | entero | 64
+#   extraccion.semilla     | semilla de la extraccion | entero | 0
+# =============================================================================
+logreg:
+  C: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 10.0, 100.0]   # rejilla de regularizacion (7 valores)
+  max_iter: 3000
+  solver: "lbfgs"
+  random_state: 0
+  class_weight: null
+  estandarizar: true
+  bootstrap:
+    n: 1000
+    nivel: 95
+    semilla: 0
+
+extraccion:
+  batch: 128
+  batch_cargador: 64
+  semilla: 0

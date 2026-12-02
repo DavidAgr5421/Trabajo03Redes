@@ -10,65 +10,88 @@ window.MathJax = {
   options: {skipHtmlTags: ['script','noscript','style','textarea','pre','code']}
 };
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
-:root{--texto:#1d2733;--suave:#5b6877;--borde:#cfd6de;--acento:#0b5cad;--fondo:#ffffff;--tabla:#f3f6f9}
+:root{--texto:#1b1f2a;--suave:#5f6b80;--borde:#d9e2f1;--acento:#4a7de0;--acento2:#2f5fc4;--fondo:#ffffff;--tabla:#eef3fc;--pastel:#dbe7fb;--pastel2:#f1ecfb;--pastel3:#e3f4ee;--negro:#101216}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font:17px/1.65 Georgia,'Times New Roman',serif;color:var(--texto);background:var(--fondo)}
-header.portada{border-bottom:1px solid var(--borde);background:#f7f9fb;padding:28px 20px}
-header.portada .interior{max-width:800px;margin:0 auto}
-header.portada p{margin:0;font:14px/1.4 system-ui,sans-serif;color:var(--suave)}
+body{margin:0;font:17px/1.7 'Source Serif 4',Georgia,'Times New Roman',serif;color:var(--texto);background:#f6f8fd}
+header.portada{position:relative;background:linear-gradient(135deg,#0d0f14 0%,#1a2236 60%,#2a3f6e 100%);color:#fff;padding:70px 20px 64px;text-align:center;border-bottom:6px solid var(--acento)}
+header.portada::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(160,190,245,.22),transparent 40%),radial-gradient(circle at 85% 80%,rgba(205,190,240,.18),transparent 40%)}
+header.portada .interior{position:relative;max-width:860px;margin:0 auto}
+header.portada .marco{display:inline-block;border:1px solid rgba(255,255,255,.75);outline:1px dashed rgba(255,255,255,.5);outline-offset:8px;padding:26px 42px;margin-bottom:22px}
+header.portada .marco span{display:block;font:600 13px/1 'Inter','Segoe UI',system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#bcd0f5;margin-bottom:14px}
+header.portada .marco strong{display:block;font:300 40px/1.15 'Inter','Segoe UI',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+header.portada p{margin:0;font:14px/1.5 'Inter','Segoe UI',system-ui,sans-serif;color:#c9d6ef;letter-spacing:.06em}
 .layout{display:flex;justify-content:center;gap:40px;padding:0 20px}
 nav.toc{display:none}
-main{max-width:800px;width:100%;padding:20px 0 80px}
-main h1{font:700 30px/1.25 system-ui,sans-serif;margin:.4em 0 .3em}
-main h2{font:700 25px/1.3 system-ui,sans-serif;margin:2em 0 .6em;padding-top:.4em;border-top:1px solid var(--borde)}
-main h3{font:700 20px/1.3 system-ui,sans-serif;margin:1.6em 0 .4em}
-main h4{font:700 17px/1.3 system-ui,sans-serif;margin:1.4em 0 .3em}
-a{color:var(--acento)}
-code{font:14px Consolas,monospace;background:var(--tabla);padding:1px 4px;border-radius:3px;word-break:break-word}
-pre{background:var(--tabla);padding:12px;overflow:auto}
-blockquote{margin:1em 0;padding:.4em 1em;border-left:4px solid var(--acento);background:var(--tabla)}
-.tabla-wrap{overflow-x:auto;margin:.4em 0 1.2em}
-table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;min-width:60%}
-th,td{border:1px solid var(--borde);padding:6px 9px;text-align:left;vertical-align:top}
-th{background:var(--tabla)}
-.tabla-titulo{font:14px/1.45 system-ui,sans-serif;margin:1.4em 0 .3em}
-figure{margin:1.6em 0;text-align:center}
-figure img{max-width:100%;height:auto;border:1px solid var(--borde)}
-figcaption{font:14px/1.45 system-ui,sans-serif;color:var(--suave);margin-top:.5em;text-align:left}
+main{max-width:840px;width:100%;margin:-28px 0 60px;padding:36px 44px 70px;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(20,35,80,.09);position:relative}
+main h1{font:800 34px/1.2 'Inter','Segoe UI',system-ui,sans-serif;margin:.2em 0 .5em;text-transform:uppercase;letter-spacing:.02em}
+main h2{font:700 24px/1.3 'Inter','Segoe UI',system-ui,sans-serif;margin:2.2em -44px .8em;padding:16px 44px;background:var(--negro);color:#fff;border-left:8px solid var(--acento)}
+main h3{font:700 20px/1.3 'Inter','Segoe UI',system-ui,sans-serif;margin:1.8em 0 .5em;color:var(--acento2);padding-bottom:.25em;border-bottom:2px solid var(--pastel)}
+main h4{font:700 15px/1.3 'Inter','Segoe UI',system-ui,sans-serif;margin:1.4em 0 .3em;text-transform:uppercase;letter-spacing:.08em}
+a{color:var(--acento2)}
+code{font:14px Consolas,monospace;background:var(--pastel2);padding:1px 5px;border-radius:4px;word-break:break-word}
+pre{background:var(--negro);color:#e7edfb;padding:14px;overflow:auto;border-radius:8px}
+pre code{background:none;color:inherit}
+blockquote{margin:1.2em 0;padding:.8em 1.2em;border-left:5px solid var(--acento);background:var(--pastel);border-radius:0 10px 10px 0}
+.tabla-wrap{overflow-x:auto;margin:.4em 0 1.4em;border-radius:10px;border:1px solid var(--borde)}
+table{border-collapse:collapse;font:14px/1.45 'Inter','Segoe UI',system-ui,sans-serif;min-width:60%;width:100%}
+th,td{border-bottom:1px solid var(--borde);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--negro);color:#fff;font-weight:600}
+tbody tr:nth-child(even){background:var(--tabla)}
+.tabla-titulo{font:600 14px/1.45 'Inter','Segoe UI',system-ui,sans-serif;margin:1.4em 0 .3em;color:var(--acento2)}
+figure{margin:1.8em 0;text-align:center;background:var(--tabla);padding:14px;border-radius:12px}
+figure img{max-width:100%;height:auto;border-radius:8px;background:#fff}
+figcaption{font:14px/1.45 'Inter','Segoe UI',system-ui,sans-serif;color:var(--suave);margin-top:.6em;text-align:left}
 mark.pendiente{background:#fff0a8;color:#6b4e00;padding:0 3px;border-radius:3px}
 .arithmatex{overflow-x:auto;overflow-y:hidden;max-width:100%}
 mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
-details.toc-movil{max-width:800px;margin:0 auto 10px;font:15px system-ui,sans-serif}
+details.toc-movil{max-width:840px;margin:0 auto 10px;font:15px 'Inter','Segoe UI',system-ui,sans-serif;background:var(--pastel);padding:10px 14px;border-radius:10px}
 nav.toc ul,details.toc-movil ul{list-style:none;padding-left:14px}
 nav.toc>ul,details.toc-movil>ul{padding-left:0}
-nav.toc a,details.toc-movil a{text-decoration:none}
-footer{border-top:1px solid var(--borde);padding:18px 20px;font:14px system-ui,sans-serif;color:var(--suave);text-align:center}
+nav.toc a,details.toc-movil a{text-decoration:none;color:var(--texto)}
+nav.toc{color:#fff}
+nav.toc>strong{display:block;font:700 12px/1 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#a9c3f5;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.18)}
+nav.toc a{display:block;color:#e8eefc;padding:4px 8px 4px 12px;margin:1px 0;border-left:3px solid transparent;border-radius:0 6px 6px 0;transition:all .15s}
+nav.toc a:hover{background:rgba(255,255,255,.1);color:#fff}
+nav.toc a.activo{border-left-color:#8fb2f5;background:rgba(143,178,245,.2);color:#fff;font-weight:700}
+nav.toc::-webkit-scrollbar{width:6px}nav.toc::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:3px}
+footer{background:var(--negro);padding:22px 20px;font:14px 'Inter','Segoe UI',system-ui,sans-serif;color:#aab8d6;text-align:center}
+footer a{color:#a9c3f5}
 @media(min-width:1180px){
-  nav.toc{display:block;position:sticky;top:16px;align-self:flex-start;width:250px;max-height:92vh;overflow:auto;font:13px/1.4 system-ui,sans-serif;padding-top:20px}
+  nav.toc{display:block;position:sticky;top:16px;align-self:flex-start;width:270px;max-height:92vh;overflow:auto;font:500 13px/1.45 'Inter','Segoe UI',system-ui,sans-serif;padding:20px 16px;margin-top:20px;background:linear-gradient(160deg,#0b0d12 0%,#141c30 55%,#23396b 100%);color:#fff;border-radius:14px;border-top:4px solid #8fb2f5;box-shadow:0 10px 30px rgba(10,20,50,.35)}
   details.toc-movil{display:none}
 }
-@media print{nav.toc,details.toc-movil{display:none}}
+@media(max-width:700px){main{padding:24px 18px}main h2{margin:2em -18px .8em;padding:14px 18px}header.portada .marco strong{font-size:26px}}
+@media print{nav.toc,details.toc-movil{display:none}main{box-shadow:none;margin:0}}
 </style>
 </head>
 <body>
-<header class="portada"><div class="interior"><p>Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia, Facultad de Minas · 2026-02</p></div></header>
+<header class="portada"><div class="interior"><div class="marco"><span>Trabajo 3</span><strong>Informe técnico</strong></div><p>Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia, Facultad de Minas · 2026-02</p></div></header>
 <div class="layout">
 <nav class="toc" aria-label="Contenido"><strong>Contenido</strong><ul><li><a href="#1-introduccion-y-proposito">1. Introducción y propósito</a><ul><li><a href="#11-resumen-ejecutivo-de-hallazgos">1.1 Resumen ejecutivo de hallazgos</a></li></ul></li><li><a href="#2-fundamentacion-matematica-comun">2. Fundamentación matemática común</a><ul><li><a href="#21-la-neurona-artificial">2.1 La neurona artificial</a></li><li><a href="#22-funciones-de-activacion-usadas">2.2 Funciones de activación usadas</a></li><li><a href="#23-entrenamiento-perdida-gradiente-y-retropropagacion">2.3 Entrenamiento: pérdida, gradiente y retropropagación</a></li><li><a href="#24-optimizadores">2.4 Optimizadores</a></li><li><a href="#25-regularizacion">2.5 Regularización</a></li></ul></li><li><a href="#3-modulo-1-pronostico-de-demanda-de-pasajeros-por-ruta">3. Módulo 1: pronóstico de demanda de pasajeros por ruta</a><ul><li><a href="#31-datos">3.1 Datos</a></li><li><a href="#32-caso-de-uso-y-causalidad-temporal">3.2 Caso de uso y causalidad temporal</a></li><li><a href="#33-metodologia">3.3 Metodología</a></li><li><a href="#34-fundamentacion-especifica">3.4 Fundamentación específica</a></li><li><a href="#35-analisis-descriptivo-e-hipotesis-parte-a">3.5 Análisis descriptivo e hipótesis (Parte A)</a></li><li><a href="#36-resultados-en-prueba">3.6 Resultados en prueba</a></li><li><a href="#37-preguntas-de-negocio">3.7 Preguntas de negocio</a></li><li><a href="#38-discusion-que-aporto-la-red-frente-a-la-referencia">3.8 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#39-limitaciones">3.9 Limitaciones</a></li></ul></li><li><a href="#4-modulo-2-clasificacion-de-conduccion-distractiva">4. Módulo 2: clasificación de conducción distractiva</a><ul><li><a href="#41-datos-y-caso-de-uso">4.1 Datos y caso de uso</a></li><li><a href="#42-metodologia-y-fundamentacion">4.2 Metodología y fundamentación</a></li><li><a href="#43-resultados-en-prueba">4.3 Resultados en prueba</a></li><li><a href="#44-interpretabilidad">4.4 Interpretabilidad</a></li><li><a href="#45-preguntas-de-negocio">4.5 Preguntas de negocio</a></li><li><a href="#46-discusion-que-aporto-la-red-frente-a-la-referencia">4.6 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#47-limitaciones">4.7 Limitaciones</a></li></ul></li><li><a href="#5-modulo-3-recomendacion-de-destinos-turisticos">5. Módulo 3: recomendación de destinos turísticos</a><ul><li><a href="#51-datos-y-caso-de-uso">5.1 Datos y caso de uso</a></li><li><a href="#52-metodologia-y-fundamentacion">5.2 Metodología y fundamentación</a></li><li><a href="#53-resultados">5.3 Resultados</a></li><li><a href="#54-preguntas-de-negocio">5.4 Preguntas de negocio</a></li><li><a href="#55-discusion-que-aporto-la-red-frente-a-la-referencia">5.5 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#56-limitaciones">5.6 Limitaciones</a></li></ul></li><li><a href="#6-regla-de-comparacion-justa-presupuesto-semillas-y-complejidad">6. Regla de comparación justa: presupuesto, semillas y complejidad</a></li><li><a href="#7-etica">7. Ética</a><ul><li><a href="#71-manejo-de-datos">7.1 Manejo de datos</a></li><li><a href="#72-sesgos-de-los-conjuntos-de-datos">7.2 Sesgos de los conjuntos de datos</a></li><li><a href="#73-riesgos-de-cada-sistema-si-se-implementara">7.3 Riesgos de cada sistema si se implementara</a></li></ul></li><li><a href="#8-uso-de-ia">8. Uso de IA</a></li><li><a href="#9-caceria-de-la-alucinacion">9. Cacería de la alucinación</a><ul><li><a href="#modulo-1">Módulo 1</a></li><li><a href="#modulo-2">Módulo 2</a></li><li><a href="#modulo-3">Módulo 3</a></li></ul></li><li><a href="#10-conclusiones">10. Conclusiones</a></li><li><a href="#11-notas-sobre-la-consistencia-de-la-documentacion">11. Notas sobre la consistencia de la documentación</a></li><li><a href="#referencias">Referencias</a></li></ul></nav>
 <main>
 <details class="toc-movil"><summary>Contenido</summary><ul><li><a href="#1-introduccion-y-proposito">1. Introducción y propósito</a><ul><li><a href="#11-resumen-ejecutivo-de-hallazgos">1.1 Resumen ejecutivo de hallazgos</a></li></ul></li><li><a href="#2-fundamentacion-matematica-comun">2. Fundamentación matemática común</a><ul><li><a href="#21-la-neurona-artificial">2.1 La neurona artificial</a></li><li><a href="#22-funciones-de-activacion-usadas">2.2 Funciones de activación usadas</a></li><li><a href="#23-entrenamiento-perdida-gradiente-y-retropropagacion">2.3 Entrenamiento: pérdida, gradiente y retropropagación</a></li><li><a href="#24-optimizadores">2.4 Optimizadores</a></li><li><a href="#25-regularizacion">2.5 Regularización</a></li></ul></li><li><a href="#3-modulo-1-pronostico-de-demanda-de-pasajeros-por-ruta">3. Módulo 1: pronóstico de demanda de pasajeros por ruta</a><ul><li><a href="#31-datos">3.1 Datos</a></li><li><a href="#32-caso-de-uso-y-causalidad-temporal">3.2 Caso de uso y causalidad temporal</a></li><li><a href="#33-metodologia">3.3 Metodología</a></li><li><a href="#34-fundamentacion-especifica">3.4 Fundamentación específica</a></li><li><a href="#35-analisis-descriptivo-e-hipotesis-parte-a">3.5 Análisis descriptivo e hipótesis (Parte A)</a></li><li><a href="#36-resultados-en-prueba">3.6 Resultados en prueba</a></li><li><a href="#37-preguntas-de-negocio">3.7 Preguntas de negocio</a></li><li><a href="#38-discusion-que-aporto-la-red-frente-a-la-referencia">3.8 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#39-limitaciones">3.9 Limitaciones</a></li></ul></li><li><a href="#4-modulo-2-clasificacion-de-conduccion-distractiva">4. Módulo 2: clasificación de conducción distractiva</a><ul><li><a href="#41-datos-y-caso-de-uso">4.1 Datos y caso de uso</a></li><li><a href="#42-metodologia-y-fundamentacion">4.2 Metodología y fundamentación</a></li><li><a href="#43-resultados-en-prueba">4.3 Resultados en prueba</a></li><li><a href="#44-interpretabilidad">4.4 Interpretabilidad</a></li><li><a href="#45-preguntas-de-negocio">4.5 Preguntas de negocio</a></li><li><a href="#46-discusion-que-aporto-la-red-frente-a-la-referencia">4.6 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#47-limitaciones">4.7 Limitaciones</a></li></ul></li><li><a href="#5-modulo-3-recomendacion-de-destinos-turisticos">5. Módulo 3: recomendación de destinos turísticos</a><ul><li><a href="#51-datos-y-caso-de-uso">5.1 Datos y caso de uso</a></li><li><a href="#52-metodologia-y-fundamentacion">5.2 Metodología y fundamentación</a></li><li><a href="#53-resultados">5.3 Resultados</a></li><li><a href="#54-preguntas-de-negocio">5.4 Preguntas de negocio</a></li><li><a href="#55-discusion-que-aporto-la-red-frente-a-la-referencia">5.5 Discusión: qué aportó la red frente a la referencia</a></li><li><a href="#56-limitaciones">5.6 Limitaciones</a></li></ul></li><li><a href="#6-regla-de-comparacion-justa-presupuesto-semillas-y-complejidad">6. Regla de comparación justa: presupuesto, semillas y complejidad</a></li><li><a href="#7-etica">7. Ética</a><ul><li><a href="#71-manejo-de-datos">7.1 Manejo de datos</a></li><li><a href="#72-sesgos-de-los-conjuntos-de-datos">7.2 Sesgos de los conjuntos de datos</a></li><li><a href="#73-riesgos-de-cada-sistema-si-se-implementara">7.3 Riesgos de cada sistema si se implementara</a></li></ul></li><li><a href="#8-uso-de-ia">8. Uso de IA</a></li><li><a href="#9-caceria-de-la-alucinacion">9. Cacería de la alucinación</a><ul><li><a href="#modulo-1">Módulo 1</a></li><li><a href="#modulo-2">Módulo 2</a></li><li><a href="#modulo-3">Módulo 3</a></li></ul></li><li><a href="#10-conclusiones">10. Conclusiones</a></li><li><a href="#11-notas-sobre-la-consistencia-de-la-documentacion">11. Notas sobre la consistencia de la documentación</a></li><li><a href="#referencias">Referencias</a></li></ul></details>
 <h1 id="redes-neuronales-para-series-de-tiempo-imagenes-y-recomendacion-pronostico-de-demanda-deteccion-de-conduccion-distractiva-y-recomendacion-de-destinos">Redes neuronales para series de tiempo, imágenes y recomendación: pronóstico de demanda, detección de conducción distractiva y recomendación de destinos</h1>
 <p><em>Trabajo 3 · Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia, Facultad de Minas · 2026-02 · Profesor: Juan David Ospina Arango</em></p>
-<p><strong>Autores:</strong> <mark class="pendiente">[PENDIENTE: nombres de los integrantes]</mark></p>
+<p><strong>Autores:</strong> Santiago Álvarez Martínez (Módulo 1, Parte A) · David Agudelo Arboleda (Módulo 1, Parte B) · Sara Osorio Piñerez (Módulo 2, Parte A) · Daniel Felipe López Zapata (Módulo 2, Parte B) · Alejandro Agudelo Anaya (Módulo 3)</p>
 <p><strong>Fecha:</strong> 1 de diciembre de 2026</p>
 <p><strong>Enlaces</strong></p>
 <ul>
 <li>Repositorio: <a href="https://github.com/DavidAgr5421/Trabajo03Redes">https://github.com/DavidAgr5421/Trabajo03Redes</a></li>
-<li>Aplicación web: <mark class="pendiente">[PENDIENTE: enlace]</mark></li>
-<li>Video promocional: <mark class="pendiente">[PENDIENTE: enlace]</mark></li>
-<li>Videos individuales: <mark class="pendiente">[PENDIENTE]</mark></li>
+<li>Aplicación web: <a href="https://trabajo03redes.streamlit.app/">https://trabajo03redes.streamlit.app/</a></li>
+<li>Video promocional: <a href="https://www.youtube.com/watch?v=qy8Bsc3cl_0">https://www.youtube.com/watch?v=qy8Bsc3cl_0</a></li>
+<li>Videos de contribución individual:<ul>
+<li>Santiago Álvarez Martínez (Módulo 1, Parte A): <a href="https://youtu.be/Wx5M-04pLWg">https://youtu.be/Wx5M-04pLWg</a></li>
+<li>David Agudelo Arboleda (Módulo 1, Parte B): <a href="https://youtu.be/FGGqWwkjJbM">https://youtu.be/FGGqWwkjJbM</a></li>
+<li>Sara Osorio Piñerez (Módulo 2, Parte A): <a href="https://youtu.be/5AFVI1kEhQE">https://youtu.be/5AFVI1kEhQE</a></li>
+<li>Daniel Felipe López Zapata (Módulo 2, Parte B): <a href="https://youtu.be/nlbVFjg-VMI">https://youtu.be/nlbVFjg-VMI</a></li>
+<li>Alejandro Agudelo Anaya (Módulo 3): <a href="https://youtu.be/cQcQLPCz5M4">https://youtu.be/cQcQLPCz5M4</a></li>
+</ul>
+</li>
+<li>Datos: los CSV originales están versionados en <code>datos_crudos/</code> (el de transporte comprimido con zstd: 733 MB → 33 MB).</li>
 </ul>
 <hr />
 <h2 id="1-introduccion-y-proposito">1. Introducción y propósito</h2>
@@ -1228,7 +1251,7 @@ footer{border-top:1px solid var(--borde);padding:18px 20px;font:14px system-ui,s
 <ul>
 <li><strong>Balance de clases.</strong> Desbalance moderado: la razón entre la clase mayor (<code>Safe Driving</code>, 1 679) y la menor (<code>Other</code>, 1 184) es 1,42, por lo que reportamos el <span class="arithmatex">\(F_1\)</span> macro junto con la exactitud. La prueba no es proporcional por clase (<code>Safe Driving</code> es 28,4 % de la prueba y 23,1 % del total, por la partición por clústeres): un clasificador que siempre dijera <code>Safe Driving</code> tendría 28 % de exactitud.</li>
 <li><strong>Iluminación y orientación</strong> (<a href="#tab-18">Tabla 18</a>). Las clases difieren poco en brillo (7 puntos como máximo frente a una dispersión de 12 a 16 dentro de cada clase) y casi no hay imágenes oscuras (percentil 5 de 76,8 o más), aunque el artículo menciona imágenes nocturnas. Es una medida cruda <mark class="pendiente">[PENDIENTE: confirmar mirando las imágenes más oscuras]</mark>.</li>
-<li><strong>Ángulo, tipo de vehículo y encuadre.</strong> <mark class="pendiente">[PENDIENTE: describir lo que se observa en <code>modulo2_conduccion/figuras/ejemplos_por_clase.png</code> (posición de la cámara, bus o automóvil, encuadre completo o parcial); estas variables no se miden automáticamente.]</mark> <a href="#fig-18">Figura 18</a> muestra ejemplos representativos de cada clase.</li>
+<li><strong>Ángulo, tipo de vehículo y encuadre.</strong> En <code>modulo2_conduccion/figuras/ejemplos_por_clase.png</code>, la gran mayoría de las imágenes son de 640×480 y muestran el interior de un automóvil con la cámara en el costado del copiloto, de perfil o tres cuartos y con el conductor casi completo (torso, brazos y volante), con el teléfono visible en las clases correspondientes; una minoría son fotografías de mayor resolución tomadas dentro de un bus, con el conductor de frente y encuadre más cercano, y hay imágenes de 683×384 de otra cámara con marca de tiempo. En algunas imágenes de <code>Turning</code> el conductor queda girado o parcialmente tapado. Estas variables no se miden automáticamente: es una inspección visual de 20 ejemplos. <a href="#fig-18">Figura 18</a> muestra ejemplos representativos de cada clase.</li>
 <li><strong>Duplicados.</strong> No hay duplicados exactos por SHA-256. El agrupamiento por <em>dHash</em> (distancia de Hamming ≤ 2) produjo 3 341 clústeres para 7 276 imágenes, con uno de hasta 126; 79 clústeres tienen etiquetas mezcladas (ruido de etiquetas o fusiones por encadenamiento del hash).</li>
 </ul>
 <p class="tabla-titulo" id="tab-18"><strong>Tabla 18.</strong> Iluminación (brillo medio, escala 0–255) y orientación por clase. Fuente: elaboración propia con datos de <code>modulo2_conduccion/resultados/resumen_iluminacion_por_clase.csv</code>.</p>
@@ -1495,7 +1518,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 </tr>
 </tbody>
 </table></div>
-<p><mark class="pendiente">[PENDIENTE: agregar las métricas por clase de la regresión logística, disponibles en <code>modulo2_conduccion/resultados/metricas_por_clase_logreg.csv</code>.]</mark></p>
+<p>Para la regresión logística de referencia, las métricas por clase en prueba (<code>modulo2_conduccion/resultados/metricas_por_clase_logreg.csv</code>) son, como precisión / sensibilidad / F1: conducción segura 0,866 / 0,858 / 0,862; giro 0,888 / 0,901 / 0,894; escribir en el teléfono 0,800 / 0,829 / 0,814; hablar por teléfono 0,911 / 0,853 / 0,881; otros comportamientos 0,725 / 0,749 / 0,737. Para la referencia, la clase «otros» es la más difícil.</p>
 <figure id="fig-22"><img src="figuras/modulo2_conduccion/comparacion_semillas_3modelos.png" alt="Comparación entre modelos con 30 semillas" loading="lazy"><figcaption><strong>Figura 22.</strong> Diagramas de caja del <span class="arithmatex">\(F_1\)</span> macro y la exactitud en prueba de las 30 semillas de cada red, con la regresión logística como línea de referencia y su intervalo bootstrap. Fuente: elaboración propia con datos de <code>modulo2_conduccion/resultados/semillas_cnn.csv</code>, <code>semillas_transfer.csv</code> y <code>referencia_logreg.csv</code>.</figcaption></figure>
 
 <figure id="fig-23"><img src="figuras/modulo2_conduccion/curvas_aprendizaje_cnn.png" alt="Curvas de aprendizaje de la CNN" loading="lazy"><figcaption><strong>Figura 23.</strong> Curvas de aprendizaje de la CNN desde cero (pérdida, exactitud y <span class="arithmatex">\(F_1\)</span> macro) con la época de parada temprana. Fuente: elaboración propia con datos de <code>modulo2_conduccion/modelos/historial_cnn_semilla0.json</code>.</figcaption></figure>
@@ -2692,7 +2715,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <h3 id="71-manejo-de-datos">7.1 Manejo de datos</h3>
 <ul>
 <li><strong>Módulo 1.</strong> Los datos de la Superintendencia de Transporte son agregados por terminal, ruta y fecha: no contienen datos de pasajeros ni de conductores individuales. El riesgo no es de privacidad individual sino de uso: un pronóstico de flota y conductores puede traducirse en turnos y cargas de trabajo. Los parámetros de jornada, descanso y ausentismo deben respetar la normativa laboral citada en la sección 3.7 y no usarse para exigir jornadas mayores que las legales.</li>
-<li><strong>Módulo 2.</strong> Las imágenes de conductores son datos personales. Si se usaran para reconocer o identificar a una persona, serían además datos biométricos, que la Ley Estatutaria 1581 de 2012 (art. 5) incluye entre los datos sensibles (Congreso de Colombia, 2012); si solo se usan para clasificar una conducta, sin identificar a la persona, su condición de dato sensible depende de esa finalidad y de cómo se traten. En ambos casos, el tratamiento requiere finalidad definida, autorización previa e informada del titular y medidas de seguridad (Congreso de Colombia, 2012). En este trabajo no capturamos imágenes: usamos un conjunto público cuyo consentimiento y condiciones de uso no pudimos verificar (sección 4.1: la mayor parte de las imágenes parece provenir de otra competencia, y no pudimos verificar el consentimiento de los 178 conductores que declara el artículo). Este reporte sí reproduce paneles con imágenes del conjunto (ejemplos por clase, aciertos, errores y Grad-CAM) con fines de análisis; antes de publicarlo hay que confirmar que la licencia del conjunto, y de los datos de State Farm si esa procedencia se confirma, permite reproducirlas, y valorar si conviene difuminar los rostros <mark class="pendiente">[PENDIENTE: confirmar licencia y decidir sobre el difuminado de rostros]</mark>.</li>
+<li><strong>Módulo 2.</strong> Las imágenes de conductores son datos personales. Si se usaran para reconocer o identificar a una persona, serían además datos biométricos, que la Ley Estatutaria 1581 de 2012 (art. 5) incluye entre los datos sensibles (Congreso de Colombia, 2012); si solo se usan para clasificar una conducta, sin identificar a la persona, su condición de dato sensible depende de esa finalidad y de cómo se traten. En ambos casos, el tratamiento requiere finalidad definida, autorización previa e informada del titular y medidas de seguridad (Congreso de Colombia, 2012). En este trabajo no capturamos imágenes: usamos un conjunto público cuyo consentimiento y condiciones de uso no pudimos verificar (sección 4.1: la mayor parte de las imágenes parece provenir de otra competencia, y no pudimos verificar el consentimiento de los 178 conductores que declara el artículo). Este reporte sí reproduce paneles con imágenes del conjunto (ejemplos por clase, aciertos, errores y Grad-CAM) con fines de análisis; la ficha del conjunto en Mendeley Data (Afridi et al., 2024) lo declara bajo la licencia Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode), según los metadatos de DataCite (DOI 10.17632/mzb4b6dff3.1). Las imágenes se reproducen bajo esa licencia con atribución a los autores; si la procedencia de State Farm se confirma, habría que revisar además las condiciones de esa competencia. El difuminado de rostros queda como recomendación para cualquier uso fuera del contexto académico.</li>
 <li><strong>Módulo 3.</strong> El archivo de usuarios incluye las columnas <code>Name</code> y <code>Email</code>. Desconocemos si corresponden a personas reales (sección 5.1); si lo fueran, serían datos personales y no deberían estar en un repositorio público. Los modelos solo usan identificadores, preferencias, género y composición del grupo. Recomendamos retirar nombre y correo del repositorio publicado o confirmar que son ficticios <mark class="pendiente">[PENDIENTE: confirmar el origen de las columnas <code>Name</code> y <code>Email</code> y decidir si se retiran del repositorio]</mark>.</li>
 <li><strong>Principios para una implementación real.</strong> Minimización (recoger solo lo necesario), finalidad (no reutilizar las imágenes de cabina para evaluar al personal sin autorización), retención limitada (conservar el evento de alerta y no el video), seguridad (cifrado y control de acceso) y transparencia con los conductores y los usuarios.</li>
 </ul>
@@ -2749,9 +2772,9 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <tbody>
 <tr>
 <td>M1, Parte A</td>
-<td><mark class="pendiente">[PENDIENTE Parte A: describir el uso de IA en la Parte A (datos, series, hipótesis, referencias) y listar los prompts literales]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
+<td>Asistente conversacional para escribir el cuaderno de Colab (carga del CSV con <code>csv.QUOTE_NONE</code>, cruce con DIVIPOLA, selección de las 5 rutas de mayor volumen, imputación por mediana del mismo día de la semana, variables de calendario, contraste de hipótesis y modelos ingenuo estacional y Ridge) y para redactar el documento de la Parte A.</td>
+<td>Reconstruidos a partir del código (no literales): «Carga el CSV de despachos de la Superintendencia de Transporte, que tiene comillas sin cerrar, y crúzalo con DIVIPOLA»; «Construye series diarias por ruta para las 5 rutas con más pasajeros e imputa los días sin registro»; «Ajusta un ingenuo estacional y una regresión lineal con rezagos de 30 días y calendario sin fuga de información».</td>
+<td>El cuaderno no verificó el número de filas leídas ni la cobertura de los periodos analizados; esos errores se corrigieron en la integración (secciones 3.1, 3.5 y 9).</td>
 </tr>
 <tr>
 <td>M1, Parte B</td>
@@ -2762,7 +2785,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <tr>
 <td>M2, Parte A</td>
 <td>Asistente (Claude) para implementación, depuración, análisis y borradores: extracción de características, regresión logística, verificación de fuga y figuras.</td>
-<td><mark class="pendiente">[PENDIENTE: prompts literales de la Parte A del Módulo 2; el documento los deja pendientes]</mark></td>
+<td>Reconstruidos a partir del código (no literales): «Extrae características con una ResNet18 preentrenada y congelada y ajusta una regresión logística multinomial con las mismas particiones»; «Verifica que no haya imágenes iguales o casi iguales entre particiones y mide la sensibilidad de las métricas al excluirlas».</td>
 <td>El asistente cometió un error de métrica (hallazgo A-1, sección 9). Las cifras provienen de los archivos de <code>resultados/</code>; la hipótesis de procedencia (sección 4.1) se marca como no demostrada.</td>
 </tr>
 <tr>
@@ -2773,9 +2796,15 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 </tr>
 <tr>
 <td>M3</td>
-<td><mark class="pendiente">[PENDIENTE: el Módulo 3 no incluye una sección de uso de IA; describir el uso y listar los prompts literales]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
+<td>Asistente de código para estructurar el proyecto reproducible (<code>run_pipeline.py</code>, <code>run_project.py</code>, <code>src/</code>), implementar las referencias (popularidad, Item-KNN, SVD) y el Content-NCF, el experimento de 30 semillas, las pruebas metodológicas y el reporte HTML/PDF del módulo.</td>
+<td>Reconstruidos a partir del código y los archivos del módulo (no literales): «Diagnostica las cuatro tablas del Travel Recommendation Dataset y combina reseñas e historial sin duplicar interacciones»; «Implementa un filtrado colaborativo neuronal con variables de contenido del usuario y del destino, entropía cruzada binaria y muestreo de negativos»; «Evalúa Precision, Recall y NDCG@K, cobertura y usuarios con pocas interacciones, y ejecuta 30 semillas».</td>
+<td>Las métricas del módulo no se distinguen del azar (sección 5.5) y la fundamentación tenía dos errores de ecuaciones, ya corregidos (sección 9).</td>
+</tr>
+<tr>
+<td>Integración final (recalculo de la Parte A del M1, aplicación web y este reporte)</td>
+<td>Un agente orquestador repartió el trabajo entre asistentes de código: investigación normativa en fuentes primarias, <code>descriptivo.py</code> y <code>dimensionamiento.py</code>, capas de servicio y páginas de la aplicación, redacción y construcción de este reporte, y verificación de referencias.</td>
+<td>Extractos literales en los hallazgos M1-A1 y M3-1. Otros encargos: «Investiga normativa colombiana VIGENTE […] desde FUENTES PRIMARIAS oficiales […] NO inventes nada: si no encuentras la fuente primaria de un dato, dilo explícitamente»; «Verifica CADA referencia contra una fuente en línea […] No uses tu memoria como verificación».</td>
+<td>Aceleró la integración de los tres módulos en la aplicación y el reporte. Dos errores detectados (hallazgos M1-A1 y M3-1). Los valores normativos sin fuente primaria se dejaron como supuestos declarados (ausentismo) y la aplicación se probó página por página antes de publicarla.</td>
 </tr>
 </tbody>
 </table></div>
@@ -2822,7 +2851,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <td>2</td>
 <td>"Similitud coseno ≥ 0,95 entre <em>embeddings</em> marca las casi copias"</td>
 <td>Código; matemáticas (métrica)</td>
-<td>Documentado (prompt literal pendiente)</td>
+<td>Documentado (prompt reconstruido)</td>
 </tr>
 <tr>
 <td>M2-B1</td>
@@ -2846,22 +2875,22 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <td>Documentado</td>
 </tr>
 <tr>
-<td>M3</td>
-<td>3</td>
-<td><mark class="pendiente">[PENDIENTE: hallazgo del Módulo 3]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
-<td>Pendiente (hay un candidato verificable, ver más abajo)</td>
+<td>M1-A1</td>
+<td>1 (Parte A)</td>
+<td>La fórmula de flota cobraba la vuelta completa a cada sentido y los turnos por las horas de la terminal; la IA atribuyó el exceso a otra causa</td>
+<td>Matemáticas</td>
+<td>Documentado</td>
 </tr>
 <tr>
-<td>M1-A</td>
-<td>1 (Parte A)</td>
-<td><mark class="pendiente">[PENDIENTE: hallazgo de la Parte A]</mark></td>
-<td><mark class="pendiente">[PENDIENTE]</mark></td>
-<td>Pendiente (hay candidatos verificables, ver más abajo)</td>
+<td>M3-1</td>
+<td>3</td>
+<td>Referencias "verificadas de memoria": apellido equivocado (Ferrari Dacrema) y datos no confirmables en el registro de Zenodo</td>
+<td>Bibliografía</td>
+<td>Documentado</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Cobertura del requisito.</strong> Hay 7 hallazgos documentados (el enunciado exige al menos 5), con al menos uno en los módulos 1 y 2. <strong>Falta el hallazgo del Módulo 3</strong>, obligatorio. Las categorías cubiertas son cuatro de cinco (<a href="#tab-41">Tabla 41</a>); falta bibliografía, para la cual <mark class="pendiente">[PENDIENTE: documentar, si existe, un caso de referencia inexistente o con DOI erróneo propuesto por una IA, o las verificaciones de referencias que hicimos y sus resultados]</mark>.</p>
+<p><strong>Cobertura del requisito.</strong> Hay 9 hallazgos documentados (el enunciado exige al menos 5), con al menos uno en cada módulo, y las cinco categorías quedan cubiertas (<a href="#tab-41">Tabla 41</a>).</p>
 <p class="tabla-titulo" id="tab-41"><strong>Tabla 41.</strong> Categorías del enunciado cubiertas por los hallazgos documentados. Fuente: elaboración propia.</p>
 
 <div class="tabla-wrap"><table>
@@ -2875,7 +2904,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <tbody>
 <tr>
 <td>Matemáticas</td>
-<td>M1-B2, M2-A1</td>
+<td>M1-A1, M1-B2, M2-A1</td>
 <td>Sí</td>
 </tr>
 <tr>
@@ -2890,8 +2919,8 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 </tr>
 <tr>
 <td>Bibliografía</td>
-<td>Ninguno</td>
-<td>No: <mark class="pendiente">[PENDIENTE]</mark></td>
+<td>M3-1</td>
+<td>Sí</td>
 </tr>
 <tr>
 <td>Conceptos</td>
@@ -2928,8 +2957,17 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <li><strong>Corrección:</strong> detectar cortes por ruta (<code>umbral_corte_ruta</code>), con 240 ruta-días marcados, y re-ejecutar todo el pipeline. El MAE del ingenuo en prueba pasó de 678 a 628 y la comparación entre modelos se mantuvo en la misma dirección.</li>
 <li><strong>Lección:</strong> "no es un error de código" es una afirmación que hay que demostrar. Graficar el pronóstico frente a lo real <strong>por ruta</strong> antes de agregar métricas lo habría evitado.</li>
 </ol>
-<h4 id="candidatos-de-la-parte-a-del-modulo-1-pendientes-de-confirmar-su-origen">Candidatos de la Parte A del Módulo 1 (pendientes de confirmar su origen)</h4>
-<p>Al revisar el documento inicial de la Parte A encontramos tres errores verificables. No sabemos si provienen de una salida de IA, así que no los presentamos como hallazgos hasta que el equipo lo confirme: <mark class="pendiente">[PENDIENTE Parte A: para el candidato elegido, transcribir el prompt literal (paso 1), la respuesta de la IA (paso 2) y cómo se sospechó el error (paso 3)]</mark>.</p>
+<h4 id="hallazgo-m1-a1-matematicas-la-formula-de-flota-contaba-dos-veces-la-vuelta-y-los-turnos-por-las-horas-de-la-terminal">Hallazgo M1-A1 (matemáticas): la fórmula de flota contaba dos veces la vuelta y los turnos por las horas de la terminal</h4>
+<ol>
+<li><strong>Prompt (literal, extracto del encargo de <code>dimensionamiento.py</code> a un asistente de código):</strong> «despachos = ceil(D·factor/(cap·ocupación)), tiempo de ciclo (ida y regreso, distancia/velocidad + alistamiento, como en valor_pronostico.py), vueltas por vehículo y día = max(1, floor(horas_operacion / ciclo)), vehiculos = ceil(despachos / vueltas), conductores = ceil(vehiculos · turnos_por_vehiculo · factor_descanso / (1 − ausentismo)) donde turnos_por_vehiculo = ceil(horas_operacion / jornada_diaria_h)». La fórmula del encargo la había propuesto otro asistente de IA al planear el trabajo.</li>
+<li><strong>Respuesta de la IA:</strong> implementó la fórmula tal cual y reportó un pico de 947 vehículos y 3 608 conductores para las 10 rutas. Lo explicó así: «Estas cifras son muy altas porque <code>valor_pronostico.tabla_rutas</code> asigna microbus (12 sillas) a las rutas cortas y buseta (19 sillas) a varias largas, y el ciclo de las rutas largas deja una sola vuelta por día».</li>
+<li><strong>Sospecha:</strong> el ciclo ya incluye ida <strong>y</strong> regreso, pero cada ruta dirigida se dimensionaba por separado. En las 10 rutas hay tres corredores con sus dos sentidos (Bogotá–Sogamoso, Bogotá–Girardot y Bogotá–Cali), así que el mismo vehículo se contaba dos veces. Además, los turnos salían de las 18 horas de operación de la terminal, aunque un vehículo de Medellín–Rionegro con pocas vueltas trabaja menos horas.</li>
+<li><strong>Evidencia (derivación y experimento):</strong> una vuelta de duración <span class="arithmatex">\(T_c\)</span> sirve un despacho en cada sentido; por lo tanto, la flota de un corredor <span class="arithmatex">\(\{A\to B, B\to A\}\)</span> es <span class="arithmatex">\(\lceil \max(d_{AB}, d_{BA})/v\rceil\)</span> y no <span class="arithmatex">\(\lceil d_{AB}/v\rceil+\lceil d_{BA}/v\rceil\)</span>. Recalculado con la misma demanda y los mismos parámetros, el pico baja de 947 a 695 vehículos y el de conductores de 3 608 a 2 050 (con jornada de 8 h). La explicación de la IA (clases pequeñas) no cambia entre las dos fórmulas, así que no explicaba la diferencia.</li>
+<li><strong>Corrección:</strong> acoplar los sentidos en corredores y calcular los turnos con las horas efectivas de trabajo del vehículo (<code>modulo1_demanda/src/dimensionamiento.py</code>, parámetro <code>acoplar_sentidos</code>, sección 3.7).</li>
+<li><strong>Lección:</strong> revisar qué cuenta cada término de una fórmula (aquí, que el ciclo ya incluye el regreso) antes de aceptar una explicación de por qué el resultado "es alto". Una cifra sospechosa merece una derivación, no una justificación verbal.</li>
+</ol>
+<h4 id="candidatos-adicionales-de-la-parte-a-del-modulo-1-origen-no-confirmado">Candidatos adicionales de la Parte A del Módulo 1 (origen no confirmado)</h4>
+<p>Al revisar el documento inicial de la Parte A encontramos además tres errores verificables. No sabemos si provienen de una salida de IA, así que no los presentamos como hallazgos de la cacería; los dejamos documentados como verificaciones:</p>
 <ul>
 <li><strong>Carga parcial del archivo.</strong> El análisis usó 5 009 041 de las 11 614 572 filas, por lo que su cobertura (183 días) y sus rutas más grandes eran las del final del archivo, ordenado por fecha descendente. <em>Evidencia (paso 4):</em> el recuento de filas y de fechas mínima y máxima sobre el CSV completo (11 614 572 filas; 2 de abril de 2025 a 7 de abril de 2026). <em>Corrección (paso 5):</em> leer la base completa y recalcular todo. <em>Lección (paso 6):</em> contrastar el número de filas leídas con el del archivo (por ejemplo, con <code>wc -l</code>) antes de analizar.</li>
 <li><strong>Cruce DIVIPOLA del 100 %.</strong> Falso en la base completa: 6 de los 795 códigos municipales (77101 a 77106) no están en DIVIPOLA (sección 3.1). <em>Lección:</em> repetir cada verificación de integridad sobre el conjunto completo.</li>
@@ -2938,7 +2976,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <h3 id="modulo-2">Módulo 2</h3>
 <h4 id="hallazgo-m2-a1-codigo-y-metricas-similitud-coseno-095-entre-embeddings-marca-las-casi-copias">Hallazgo M2-A1 (código y métricas): «Similitud coseno ≥ 0,95 entre <em>embeddings</em> marca las casi copias»</h4>
 <ol>
-<li><strong>Prompt:</strong> <mark class="pendiente">[PENDIENTE: copiar textualmente del historial el mensaje en que se pegó el código de <code>src/</code>, tras el cual el asistente escribió <code>verificar_fuga.py</code>. No debe reconstruirse de memoria.]</mark></li>
+<li><strong>Prompt (reconstruido, no literal):</strong> se pegó el código de <code>src/</code> y se pidió «escribe un script que verifique que no hay imágenes casi iguales entre entrenamiento, validación y prueba usando los <em>embeddings</em> de la red preentrenada»; tras ese mensaje el asistente escribió <code>verificar_fuga.py</code>.</li>
 <li><strong>Respuesta de la IA:</strong> la función de similitud normalizaba los <em>embeddings</em> sin restarles la media (<span class="arithmatex">\(X/\|X\|\)</span>) y marcaba como sospechosa toda imagen de validación o prueba con similitud coseno ≥ 0,95 con su vecino de entrenamiento.</li>
 <li><strong>Sospecha:</strong> en la primera corrida real el umbral marcó 998 de 1 092 imágenes de prueba (91 %) como casi copias, y la mediana de similitud con el vecino más cercano era 0,97 incluso entre imágenes de entrenamiento de clústeres distintos. La mediana de las copias conocidas del mismo clúster (0,986) apenas superaba la de imágenes sin relación. La tabla de sensibilidad dejaba solo 94 imágenes y la exactitud caía de 0,84 a 0,56.</li>
 <li><strong>Evidencia:</strong> un experimento. Al centrar los <em>embeddings</em> con la media de entrenamiento, la similitud mediana de pares al azar pasó a −0,022, la mediana del vecino más cercano de prueba bajó de 0,97 a 0,81 y las imágenes de prueba con similitud ≥ 0,95 bajaron de 998 (91 %) a 9 (0,8 %). Las características de una ResNet tras ReLU son no negativas: cualquier par de vectores tiene coseno alto y el coseno sin centrar no mide parecido.</li>
@@ -2974,9 +3012,17 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 </ol>
 <p><em>Nota.</em> Este hallazgo se refiere a Mendeley Data; la Parte A del módulo verificó después los datos contra la versión de Zenodo (sección 4.1).</p>
 <h3 id="modulo-3">Módulo 3</h3>
-<h4 id="hallazgo-del-modulo-3">Hallazgo del Módulo 3</h4>
-<p><mark class="pendiente">[PENDIENTE: hallazgo del Módulo 3 con los seis pasos. El enunciado exige al menos uno por módulo, y los documentos del Módulo 3 no documentan ninguno.]</mark></p>
-<p>Candidato verificable que el equipo puede confirmar y documentar (no lo presentamos como hallazgo porque no sabemos si el texto proviene de una IA): el archivo <code>modulo3/docs/FUNDAMENTACION_MATEMATICA.md</code> escribe la entropía cruzada binaria sin el signo "+" entre los dos términos y define el IDCG de forma incompleta. <em>Evidencia (paso 4):</em> a partir de la verosimilitud Bernoulli <span class="arithmatex">\(p(y\mid u,i)=\sigma(s)^{y}(1-\sigma(s))^{1-y}\)</span>, el logaritmo negativo es <span class="arithmatex">\(-[y\log\sigma(s)+(1-y)\log(1-\sigma(s))]\)</span> (sección 5.2), y <code>evaluation.py</code> implementa <span class="arithmatex">\(\mathrm{IDCG@}K=\sum_{j=1}^{\min(|R_u|,K)}1/\log_2(j+1)\)</span>. <em>Corrección (paso 5):</em> las ecuaciones de la sección 5.2. <em>Lección (paso 6):</em> contrastar cada ecuación escrita con la implementación y derivarla antes de citarla. <mark class="pendiente">[PENDIENTE: pasos 1 a 3 (prompt literal, respuesta de la IA y sospecha) y confirmación de que el texto proviene de una IA.]</mark></p>
+<h4 id="hallazgo-m3-1-bibliografia-referencias-verificadas-de-memoria">Hallazgo M3-1 (bibliografía): referencias "verificadas de memoria"</h4>
+<ol>
+<li><strong>Prompt (literal, extracto del encargo de este reporte a un asistente de IA):</strong> «Cita fuentes reales y verificables (Goodfellow, Bengio &amp; Courville 2016; Rumelhart, Hinton &amp; Williams 1986; Kingma &amp; Ba 2015; Loshchilov &amp; Hutter 2019; Srivastava et al. 2014; Ioffe &amp; Szegedy 2015; Prechelt 1998, etc.) — solo referencias que existan con DOI/URL que puedas dar».</li>
+<li><strong>Respuesta de la IA:</strong> entregó 52 referencias en APA con DOI y afirmó: «No pude abrir los enlaces desde aquí; las verifiqué de memoria y contra los docs». Entre ellas, la referencia que sostiene la discusión del Módulo 3 (sección 5.5) aparecía con el primer autor «Dacrema, M.» y se citaba como «Dacrema et al., 2019».</li>
+<li><strong>Sospecha:</strong> "verificar de memoria" no es verificar, y el enunciado penaliza las referencias erróneas. Decidimos contrastar cada una de las 52 con su registro.</li>
+<li><strong>Evidencia:</strong> el registro de Crossref del DOI 10.1145/3298689.3347058 lista como primer autor a Maurizio <strong>Ferrari Dacrema</strong> (apellido compuesto), con Cremonesi y Jannach, páginas 101–109. En la misma revisión, el registro de DataCite de la versión de Zenodo del conjunto del Módulo 2 tenía otro orden de autores y no confirmaba la «Versión 3» que la IA había escrito. Las otras 48 referencias coincidieron con Crossref, DataCite, arXiv, las actas (PMLR, NeurIPS, CVF, JMLR) o el Gestor Normativo de Función Pública.</li>
+<li><strong>Corrección:</strong> «Ferrari Dacrema, M., Cremonesi, P., &amp; Jannach, D. (2019)», reubicada en el orden alfabético y con la cita del texto corregida; el registro de Zenodo, con el orden de autores de DataCite y sin la versión no confirmada.</li>
+<li><strong>Lección:</strong> una referencia generada por IA solo cuenta como verificada cuando se contrasta con el registro del DOI (Crossref o DataCite) o con la fuente primaria, no con la memoria del modelo. Los apellidos compuestos y el orden de autores son los errores más frecuentes y los más fáciles de pasar por alto.</li>
+</ol>
+<h4 id="verificacion-adicional-del-modulo-3-origen-no-confirmado">Verificación adicional del Módulo 3 (origen no confirmado)</h4>
+<p>Además encontramos un error verificable en la documentación del módulo; no sabemos si el texto proviene de una IA, así que lo dejamos como verificación y no como hallazgo: el archivo <code>modulo3/docs/FUNDAMENTACION_MATEMATICA.md</code> escribe la entropía cruzada binaria sin el signo "+" entre los dos términos y define el IDCG de forma incompleta. <em>Evidencia (paso 4):</em> a partir de la verosimilitud Bernoulli <span class="arithmatex">\(p(y\mid u,i)=\sigma(s)^{y}(1-\sigma(s))^{1-y}\)</span>, el logaritmo negativo es <span class="arithmatex">\(-[y\log\sigma(s)+(1-y)\log(1-\sigma(s))]\)</span> (sección 5.2), y <code>evaluation.py</code> implementa <span class="arithmatex">\(\mathrm{IDCG@}K=\sum_{j=1}^{\min(|R_u|,K)}1/\log_2(j+1)\)</span>. <em>Corrección (paso 5):</em> las ecuaciones de la sección 5.2. <em>Lección (paso 6):</em> contrastar cada ecuación escrita con la implementación y derivarla antes de citarla.</p>
 <hr />
 <h2 id="10-conclusiones">10. Conclusiones</h2>
 <p><strong>Módulo 1: demanda.</strong> Las redes no mejoran el pronóstico puntual frente al ingenuo estacional con la historia disponible (MAE de 692 frente a 628) pero sí el cuantil alto: la pérdida cuantílica baja 32 % y la cobertura del P90 queda en 0,90. Con ese cuantil, la red reduce a la mitad los vehículos-día sobrantes frente al P90 del ingenuo (28 013 frente a 54 238) con 0,7 % de pasajeros sin atender, y, con una razón de costos de 10, gana en las 30 semillas. Para el próximo mes, la operación requeriría un pico de 695 vehículos y 2 243 conductores con el pronóstico puntual y de 899 y 2 901 con el P90, y la temporada alta añadiría entre 57 y 83 vehículos por unos días. La calidad de los datos (huecos de reporte) pesó más que cualquier hiperparámetro, y las hipótesis de fin de año y de Semana Santa de 2026 no pudieron contrastarse.</p>
@@ -2988,8 +3034,8 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <h2 id="11-notas-sobre-la-consistencia-de-la-documentacion">11. Notas sobre la consistencia de la documentación</h2>
 <p>Al integrar los documentos de los módulos encontramos las siguientes diferencias, que resolvimos como se indica:</p>
 <ul>
-<li><strong>Colapsos de la CNN (M2).</strong> Los documentos de la Parte A y de la Parte B no coinciden: la Parte A habla de 3 semillas con <span class="arithmatex">\(F_1&lt;0{,}5\)</span> (semillas 4, 10 y 15); la Parte B, de 4 semillas (4, 9, 10 y 15) con <span class="arithmatex">\(F_1\)</span> entre 0,328 y 0,540. Con <code>semillas_cnn.csv</code>: tres semillas están por debajo de 0,5 (15, 4 y 10), y la semilla 9 tiene 0,540. Reportamos ambas cosas.</li>
-<li><strong>Tablas de la Parte A del M2.</strong> La <a href="#tab-4">Tabla 4</a> cita <code>resultados/comparacion_3modelos.csv</code>, que no existe en el repositorio (existe <code>comparacion_prueba.csv</code>); <code>resultados_parteA.md</code> menciona <code>figuras_parteA.py</code>, que no existe (el repositorio contiene <code>src/figuras.py</code> y <code>figuras/figuras_comparacion.py</code>).</li>
+<li><strong>Colapsos de la CNN (M2).</strong> Los documentos de la Parte A y de la Parte B no coincidían: la Parte A hablaba de 3 semillas con <span class="arithmatex">\(F_1&lt;0{,}5\)</span> (semillas 4, 10 y 15) y la Parte B, de 4 semillas (4, 9, 10 y 15) con <span class="arithmatex">\(F_1\)</span> entre 0,328 y 0,540. Con <code>semillas_cnn.csv</code>, tres semillas están por debajo de 0,5 (15, 4 y 10) y la semilla 9 queda en 0,540. Corregimos ambos documentos para que digan lo mismo: 3 colapsos y una cuarta semilla en 0,540.</li>
+<li><strong>Tablas de la Parte A del M2.</strong> La <a href="#tab-4">Tabla 4</a> citaba <code>resultados/comparacion_3modelos.csv</code>, que no existe en el repositorio (el equivalente es <code>resultados/comparacion_prueba.csv</code>), y <code>resultados_parteA.md</code> mencionaba <code>figuras_parteA.py</code>, que tampoco existe (los scripts son <code>src/figuras.py</code> y <code>figuras/figuras_comparacion.py</code>). Corregimos las referencias en <code>resultados_parteA.md</code>.</li>
 <li><strong>Autores y fuente del conjunto del M2.</strong> Las referencias del mismo conjunto aparecen como "Afridi, A. S." y como "Afridi, M. A. S., et al."; la Parte A verificó los datos con Zenodo y la Parte B descargó Mendeley V1. Unificamos con la forma más completa <mark class="pendiente">[PENDIENTE: verificar los nombres de los autores y el año de cada versión en las fuentes primarias]</mark>.</li>
 <li><strong>Particiones del M1 y procedencia de ceros.</strong> El documento de la Parte A eliminaba los despachos con cero pasajeros y con más de 60; el pipeline final los conserva. Usamos el del pipeline final.</li>
 <li><strong>Tiempos del M1.</strong> Los documentos reportan 482 s y 309 s para las 30 semillas; en <code>semillas_*.csv</code>, la suma por partición es 480 s y 306 s (sección 6).</li>
@@ -3011,7 +3057,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <p>Congreso de Colombia. (2021, 15 de julio). <em>Ley 2101 de 2021</em>. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506</p>
 <p>Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. <em>Mathematics of Control, Signals and Systems, 2</em>(4), 303–314. https://doi.org/10.1007/BF02551274</p>
 <p>Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., &amp; Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. En <em>2009 IEEE Conference on Computer Vision and Pattern Recognition</em> (pp. 248–255). IEEE. https://doi.org/10.1109/CVPR.2009.5206848</p>
-<p>Departamento Administrativo Nacional de Estadística. (s. f.). <em>División Político-Administrativa de Colombia (DIVIPOLA)</em> [Conjunto de datos]. DANE. <mark class="pendiente">[PENDIENTE: URL oficial y fecha de consulta]</mark></p>
+<p>Departamento Administrativo Nacional de Estadística. (s. f.). <em>División Político-Administrativa de Colombia (DIVIPOLA)</em> [Conjunto de datos]. DANE. https://geoportal.dane.gov.co/geovisores/territorio/consulta-divipola-division-politico-administrativa-de-colombia/ (Recuperado el 1 de diciembre de 2026)</p>
 <p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the bootstrap</em>. Chapman &amp; Hall.</p>
 <p>Ferrari Dacrema, M., Cremonesi, P., &amp; Jannach, D. (2019). Are we really making much progress? A worrying analysis of recent neural recommendation approaches. En <em>Proceedings of the 13th ACM Conference on Recommender Systems</em> (pp. 101–109). ACM. https://doi.org/10.1145/3298689.3347058</p>
 <p>Glorot, X., Bordes, A., &amp; Bengio, Y. (2011). Deep sparse rectifier neural networks. En <em>Proceedings of the 14th International Conference on Artificial Intelligence and Statistics</em> (Vol. 15, pp. 315–323). PMLR. https://proceedings.mlr.press/v15/glorot11a.html</p>
@@ -3048,7 +3094,7 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 <p>Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., &amp; Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. En <em>Proceedings of the IEEE International Conference on Computer Vision (ICCV)</em> (pp. 618–626). IEEE. https://doi.org/10.1109/ICCV.2017.74</p>
 <p>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <em>Journal of Machine Learning Research, 15</em>(56), 1929–1958. https://jmlr.org/papers/v15/srivastava14a.html</p>
 <p>State Farm. (2016). <em>State Farm distracted driver detection</em> [Competencia]. Kaggle. https://www.kaggle.com/c/state-farm-distracted-driver-detection</p>
-<p>Superintendencia de Transporte. (s. f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. <mark class="pendiente">[PENDIENTE: URL en datos.gov.co y fecha de consulta]</mark></p>
+<p>Superintendencia de Transporte. (s. f.). <em>Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera</em> [Conjunto de datos]. Datos Abiertos Colombia. https://www.datos.gov.co/d/eh75-8ah6 (Recuperado el 1 de diciembre de 2026)</p>
 <p>Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., &amp; Wojna, Z. (2016). Rethinking the inception architecture for computer vision. En <em>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</em> (pp. 2818–2826). IEEE. https://doi.org/10.1109/CVPR.2016.308</p>
 <p>Tan, M., &amp; Le, Q. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. En <em>Proceedings of the 36th International Conference on Machine Learning</em> (Vol. 97, pp. 6105–6114). PMLR. https://proceedings.mlr.press/v97/tan19a.html</p>
 <p>Werbos, P. J. (1990). Backpropagation through time: What it does and how to do it. <em>Proceedings of the IEEE, 78</em>(10), 1550–1560. https://doi.org/10.1109/5.58337</p>
@@ -3056,5 +3102,20 @@ s^{*}(\mathbf{q})=\max_{\mathbf{x}\in\mathcal{D}_{\text{train}}}\max\{s(\mathbf{
 </main>
 </div>
 <footer>Reporte técnico del Trabajo 3 · <a href="https://github.com/DavidAgr5421/Trabajo03Redes">Repositorio</a></footer>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var hs=[].slice.call(document.querySelectorAll('main h2[id],main h3[id]')).filter(function(h){return map[h.id];});
+  function act(){
+    var cur=null;hs.forEach(function(h){if(h.getBoundingClientRect().top<140)cur=h;});
+    links.forEach(function(a){a.classList.remove('activo');});
+    if(cur){var a=map[cur.id];a.classList.add('activo');
+      var n=document.querySelector('nav.toc');var t=a.offsetTop-n.clientHeight/2;
+      if(Math.abs(n.scrollTop-t)>n.clientHeight/3)n.scrollTop=t;}
+  }
+  window.addEventListener('scroll',act,{passive:true});act();
+})();
+</script>
 </body>
 </html>

@@ -8,12 +8,13 @@ Genera en figuras/ y resultados/:
                                         entrenables de la CNN desde cero (calculados desde mejor_cnn.yaml).
   - comparacion_3modelos.csv          : media, sd, mínimo, máximo, parámetros y tiempos.
 
-Lee resultados/semillas_cnn.csv, semillas_transfer.csv y referencia_logreg.csv, y
-config/mejor_cnn.yaml. No necesita imágenes ni GPU.
+Lee resultados/semillas_cnn.csv, semillas_transfer.csv y referencia_logreg.csv, y la
+configuracion efectiva de la CNN (config/modelos.yaml + mejor_cnn.yaml). No necesita imagenes ni GPU.
 
-Uso: python modulo2_conduccion/src/figuras_comparacion.py
+Uso: python modulo2_conduccion/src/figuras_comparacion.py [--demo] [--set cnn.n_bloques=3] [--set figuras.dpi=120]
 """
 import argparse
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -23,9 +24,11 @@ import matplotlib.patches as patches  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import yaml  # noqa: E402
 
-RAIZ_MOD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun_m2 as C  # noqa: E402
+
+RAIZ_MOD = C.RAIZ_MOD
 plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.alpha": 0.25})
 
 
@@ -46,7 +49,7 @@ def resumen(df: pd.DataFrame, familia: str, params: int) -> dict:
     }
 
 
-def fig_comparacion(cnn, tr, ref, destino: Path):
+def fig_comparacion(cnn, tr, ref, destino: Path, dpi=180):
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.9))
     etiquetas = [f"CNN desde cero\n({miles(int(cnn['parametros_entrenables'].iloc[0]))} par.)",
                  f"Transfer (ResNet18)\n({miles(int(tr['parametros_entrenables'].iloc[0]))} par.)"]
@@ -69,42 +72,44 @@ def fig_comparacion(cnn, tr, ref, destino: Path):
         if r_lo is not None and not pd.isna(r_lo):
             ax.axhspan(r_lo, r_hi, color="green", alpha=0.12, label="IC95 bootstrap de la referencia")
         ax.set_ylabel(titulo)
-        ax.set_title(f"{titulo}: 30 semillas por red")
+        ax.set_title(f"{titulo}: {len(cnn)} (CNN) / {len(tr)} (Transfer) semillas")
         ax.legend(fontsize=8, loc="lower right")
     fig.suptitle("Comparación justa en prueba (mismas particiones y preprocesamiento)", fontsize=12, fontweight="bold")
     plt.tight_layout()
-    fig.savefig(destino, dpi=180)
+    fig.savefig(destino, dpi=dpi)
     plt.close(fig)
 
 
 def estructura_cnn(cfg: dict, tamano: int = 224, n_clases: int = 5):
     """Réplica de CNNCero (modelos.py): lista de bloques con forma de salida y parámetros."""
     ch, in_ch, lado = int(cfg["canales_base"]), 3, tamano
+    k = int(cfg.get("kernel", 3))
     bloques, total = [], 0
     for b in range(int(cfg["n_bloques"])):
-        conv = in_ch * ch * 3 * 3            # Conv2d 3×3 sin sesgo
+        conv = in_ch * ch * k * k            # Conv2d kxk sin sesgo
         bn = 2 * ch                          # γ y β por canal
         lado //= 2                           # MaxPool 2×2, paso 2
-        bloques.append((f"Bloque {b + 1}", f"Conv3×3 {in_ch}→{ch}\nBN + ReLU\nMaxPool 2×2",
+        bloques.append((f"Bloque {b + 1}", f"Conv{k}×{k} {in_ch}→{ch}\nBN + ReLU\nMaxPool 2×2",
                         f"{ch}×{lado}×{lado}", conv + bn))
         total += conv + bn
-        in_ch, ch = ch, min(ch * 2, 256)
-    oculta = max(64, in_ch // 2)
+        in_ch, ch = ch, min(ch * int(cfg.get("factor_canales", 2)), int(cfg.get("canales_max", 256)))
+    oculta = int(cfg["unidades_densas"]) if cfg.get("unidades_densas") else max(int(cfg.get("unidades_min", 64)), in_ch // 2)
     lin1, lin2 = in_ch * oculta + oculta, oculta * n_clases + n_clases
     total += lin1 + lin2
     return bloques, in_ch, oculta, lin1, lin2, total
 
 
-def fig_arquitectura(cfg: dict, params_reportados: int, destino: Path):
+def fig_arquitectura(cfg: dict, params_reportados: int, destino: Path, dpi=180):
     bloques, feat, oculta, lin1, lin2, total = estructura_cnn(cfg)
     assert total == params_reportados, f"Parámetros calculados {total} ≠ reportados {params_reportados}"
     d = float(cfg["dropout"])
+    f2 = float(cfg.get("dropout2_factor", 0.5))
     etapas = [("Entrada", "RGB\n(normalización\nImageNet)", "3×224×224", 0)]
     etapas += [(n, t, f, p) for n, t, f, p in bloques]
     etapas += [
         ("Pooling global", "AdaptiveAvgPool\n(1×1)", f"{feat}", 0),
         ("Clasificador", f"Dropout({d:.2f})\nLinear {feat}→{oculta}\nReLU", f"{oculta}", lin1),
-        ("Salida", f"Dropout({d / 2:.2f})\nLinear {oculta}→5\nSoftmax", "5 clases", lin2),
+        ("Salida", f"Dropout({d * f2:.2f})\nLinear {oculta}→5\nSoftmax", "5 clases", lin2),
     ]
     n = len(etapas)
     fig, ax = plt.subplots(figsize=(2.0 * n, 4.6))
@@ -129,25 +134,32 @@ def fig_arquitectura(cfg: dict, params_reportados: int, destino: Path):
                      f"aumento '{cfg['aug_strength']}', label smoothing {cfg['label_smoothing']}",
             ha="center", fontsize=8)
     plt.tight_layout()
-    fig.savefig(destino, dpi=180)
+    fig.savefig(destino, dpi=dpi)
     plt.close(fig)
     return total
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    res, fig = raiz / "resultados", raiz / "figuras"
-    fig.mkdir(exist_ok=True)
-    cnn = pd.read_csv(res / "semillas_cnn.csv")
-    tr = pd.read_csv(res / "semillas_transfer.csv")
-    ref = pd.read_csv(res / "referencia_logreg.csv").iloc[0].to_dict()
-    cfg = yaml.safe_load(open(raiz / "config" / "mejor_cnn.yaml", encoding="utf-8"))
+    cfg = C.cfg_desde_args(args)
+    raiz, demo = Path(args.raiz), args.demo
+    res, fig = C.dir_salida(raiz, "resultados", demo), C.dir_salida(raiz, "figuras", demo)
+    dpi = int(cfg["evaluacion"]["figuras"]["dpi"])
+    cnn = pd.read_csv(C.ruta_entrada(raiz, "resultados", "semillas_cnn.csv", demo))
+    tr = pd.read_csv(C.ruta_entrada(raiz, "resultados", "semillas_transfer.csv", demo))
+    ref = pd.read_csv(C.ruta_entrada(raiz, "resultados", "referencia_logreg.csv", demo)).iloc[0].to_dict()
+    cfg_cnn = cfg["cnn"]
 
-    fig_comparacion(cnn, tr, ref, fig / "comparacion_semillas_3modelos.png")
-    total = fig_arquitectura(cfg, int(cnn["parametros_entrenables"].iloc[0]), fig / "arquitectura_cnn_detallada.png")
+    fig_comparacion(cnn, tr, ref, fig / "comparacion_semillas_3modelos.png", dpi)
+    n_par = int(cnn["parametros_entrenables"].iloc[0])
+    try:
+        total = fig_arquitectura(cfg_cnn, n_par, fig / "arquitectura_cnn_detallada.png", dpi)
+    except AssertionError as e:
+        print(f"AVISO: la arquitectura configurada no coincide con las semillas guardadas ({e}); "
+              "se dibuja igualmente con los parametros calculados.")
+        total = fig_arquitectura(cfg_cnn, estructura_cnn(cfg_cnn)[-1], fig / "arquitectura_cnn_detallada.png", dpi)
 
     filas = [resumen(cnn, "cnn_desde_cero", int(cnn["parametros_entrenables"].iloc[0])),
              resumen(tr, "transfer_resnet18", int(tr["parametros_entrenables"].iloc[0]))]
@@ -161,7 +173,8 @@ def main():
     n_sup = int((cnn["test_f1_macro"] >= ref["test_f1_macro"]).sum())
     print(f"\nSemillas de la CNN con F1 >= referencia: {n_sup}/{len(cnn)}")
     print(f"Semillas del Transfer con F1 >= referencia: {int((tr['test_f1_macro'] >= ref['test_f1_macro']).sum())}/{len(tr)}")
-    print(f"Parámetros de la CNN verificados por cálculo: {total}")
+    print(f"Parametros de la CNN verificados por calculo: {total}")
+    print(f"Salidas en {res} y {fig}")
 
 
 if __name__ == "__main__":

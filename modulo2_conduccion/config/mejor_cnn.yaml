@@ -1,3 +1,12 @@
+# =============================================================================
+# config/mejor_cnn.yaml - Mejor configuracion de CNN desde cero encontrada por Optuna TPE
+# (la reescribe src/busqueda.py; en --demo escribe en resultados/demo/ y NO toca este archivo).
+# Sobrescribe los valores base de modelos.yaml (cnn_desde_cero). Parametros:
+#   cada clave = hiperparametro final de la red (ver modelos.yaml para significado, rango y defecto).
+# Cambio sin editar codigo (no modifica este archivo, solo la corrida):
+#   python modulo2_conduccion/src/semillas.py --familia cnn --demo --set cnn.dropout=0.4
+#   python modulo2_conduccion/ejecutar_parteB.py --demo --set cnn.lr=0.003
+# =============================================================================
 canales_base: 24
 n_bloques: 4
 dropout: 0.27885015144705094

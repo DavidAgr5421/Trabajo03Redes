@@ -1,9 +1,12 @@
-"""Entrenamiento de 30 semillas distintas para CNN desde cero y Transfer Learning.
+"""Entrenamiento de N semillas distintas para CNN desde cero y Transfer Learning.
 
 Cumple la regla de comparación justa: mismas particiones, misma configuración final
-de Optuna, semillas 0..N-1 y registro completo de tiempos y métricas.
+de Optuna, semillas consecutivas y registro completo de tiempos y métricas.
 
-Uso: python modulo2_conduccion/src/semillas.py --familia transfer|cnn|ambas [--n-semillas 30]
+Uso:
+  python modulo2_conduccion/src/semillas.py --familia transfer|cnn|ambas [--n-semillas 30] [--demo]
+         [--set clave=valor ...]      p. ej. --set transfer.dropout=0.4 --set max_epocas_final=3
+Sin imágenes (modo cabeza) entrena solo la cabeza del Transfer sobre las características guardadas.
 """
 import argparse
 import sys
@@ -12,32 +15,37 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import busqueda as B  # noqa: E402
+import caracteristicas as K  # noqa: E402
 import comun_m2 as C  # noqa: E402
 import datos_imagen as D  # noqa: E402
 import entrenar as E  # noqa: E402
 
 
-def correr_semillas(familia: str, cfg_datos: dict, cfg_modelos: dict, n_semillas: int, raiz: Path):
+def correr_semillas(familia: str, cfg: dict, n_semillas: int, raiz: Path, demo: bool = False, modo: str = "imagenes"):
+    cfg_datos, cfg_modelos = cfg["datos"], cfg["modelos"]
     cfg_comun = cfg_modelos["comun"]
-    mejor_path = raiz / "config" / f"mejor_{familia}.yaml"
-    if mejor_path.exists():
-        cfg_mod = C.leer_yaml(mejor_path)
+    cfg_mod = dict(cfg[familia])
+    s0 = int(cfg_comun.get("semilla_inicial", 0))
+    sufijo = "transfer_cabeza" if modo == "cabeza" else familia   # nombre de los pesos guardados
+
+    if modo == "cabeza":
+        feats = K.cargar(cfg_datos, raiz, demo=demo)
+        loaders = None
     else:
-        cfg_mod = cfg_modelos["cnn_desde_cero" if familia == "cnn" else "transfer_learning"]
+        feats = None
+        loaders = D.crear_dataloaders(
+            cfg_datos,
+            batch_size=int(cfg_mod["batch_size"]),
+            aug_strength=cfg_mod.get("aug_strength", "medium"),
+            num_workers=int(cfg_comun.get("num_workers", 0)),
+        )
 
-    loaders = D.crear_dataloaders(
-        cfg_datos,
-        batch_size=int(cfg_mod["batch_size"]),
-        aug_strength=cfg_mod.get("aug_strength", "medium"),
-        num_workers=int(cfg_comun.get("num_workers", 4)),
-    )
-
-    modelos_dir = raiz / "modelos"
-    res_dir = raiz / "resultados"
-    res_dir.mkdir(exist_ok=True)
-    modelos_dir.mkdir(exist_ok=True)
+    modelos_dir = C.dir_salida(raiz, "modelos", demo)
+    res_dir = C.dir_salida(raiz, "resultados", demo)
 
     filas = []
     probs_semillas = []
@@ -46,28 +54,27 @@ def correr_semillas(familia: str, cfg_datos: dict, cfg_modelos: dict, n_semillas
     mejor_semilla = 0
 
     t0_all = time.time()
-    for s in range(n_semillas):
-        # Guardar pesos solo para semilla 0 y para la mejor semilla (para ahorrar disco)
-        res, model = E.entrenar_una_corrida(
-            familia=familia,
-            cfg_modelo=cfg_mod,
-            cfg_datos=cfg_datos,
-            cfg_comun=cfg_comun,
-            semilla=s,
-            max_epocas=int(cfg_comun["max_epocas_final"]),
-            guardar_dir=modelos_dir if s == 0 else None,
-            evaluar_test=True,
-            loaders=loaders,
-        )
-        if s == 0:
-            # Guardar historial de semilla 0 también en resultados para curvas de aprendizaje
+    for i in range(n_semillas):
+        s = s0 + i
+        # Guardar pesos solo para la primera semilla y para la mejor semilla (para ahorrar disco)
+        guardar = modelos_dir if i == 0 else None
+        if modo == "cabeza":
+            res, model = E.entrenar_cabeza(cfg_mod, cfg_datos, cfg_comun, feats, semilla=s,
+                                           max_epocas=int(cfg_comun["max_epocas_final"]),
+                                           guardar_dir=guardar, evaluar_test=True)
+        else:
+            res, model = E.entrenar_una_corrida(
+                familia=familia, cfg_modelo=cfg_mod, cfg_datos=cfg_datos, cfg_comun=cfg_comun,
+                semilla=s, max_epocas=int(cfg_comun["max_epocas_final"]),
+                guardar_dir=guardar, evaluar_test=True, loaders=loaders)
+        if i == 0:
+            # Historial de la primera semilla también en resultados para curvas de aprendizaje
             C.guardar_json(res["historial"], res_dir / f"curva_{familia}_semilla0.json")
 
         if res["test_f1_macro"] > mejor_test_f1:
             mejor_test_f1 = res["test_f1_macro"]
-            mejor_semilla = s
-            import torch
-            torch.save(model.state_dict(), modelos_dir / f"{familia}_mejor.pt")
+            mejor_semilla = i
+            torch.save(model.state_dict(), modelos_dir / f"{sufijo}_mejor.pt")
             C.guardar_json(res["historial"], res_dir / f"curva_{familia}_mejor.json")
 
         if y_true_ref is None:
@@ -87,8 +94,9 @@ def correr_semillas(familia: str, cfg_datos: dict, cfg_modelos: dict, n_semillas
             "test_f1_macro": res["test_f1_macro"],
             "tiempo_s": res["tiempo_s"],
         })
-        print(f"  [{familia}] semilla {s:02d}/{n_semillas}: val_f1={res['val_f1_macro']:.4f} "
-              f"test_acc={res['test_acc']:.4f} test_f1={res['test_f1_macro']:.4f} ({res['tiempo_s']:.1f}s)")
+        print(f"  [{familia}/{modo}] semilla {s:02d} ({i + 1}/{n_semillas}): val_f1={res['val_f1_macro']:.4f} "
+              f"test_acc={res['test_acc']:.4f} test_f1={res['test_f1_macro']:.4f} "
+              f"épocas={res['epocas_corridas']} ({res['tiempo_s']:.1f}s)", flush=True)
 
     tiempo_total = round(time.time() - t0_all, 2)
     df = pd.DataFrame(filas)
@@ -101,24 +109,30 @@ def correr_semillas(familia: str, cfg_datos: dict, cfg_modelos: dict, n_semillas
         probs=np.stack(probs_semillas, axis=0),  # (n_semillas, N_test, n_clases)
         mejor_semilla=mejor_semilla,
     )
+    sd = df["test_f1_macro"].std(ddof=1) if len(df) > 1 else 0.0
     print(f"[{familia}] {n_semillas} semillas listas en {tiempo_total:.1f}s. "
-          f"Test F1={df['test_f1_macro'].mean():.4f} ± {df['test_f1_macro'].std(ddof=1):.4f} "
-          f"(mejor semilla={mejor_semilla})")
+          f"Test F1={df['test_f1_macro'].mean():.4f} ± {sd:.4f} (mejor semilla={mejor_semilla})")
     return df
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--familia", choices=["cnn", "transfer", "ambas"], default="ambas")
-    ap.add_argument("--n-semillas", type=int, default=None)
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    ap.add_argument("--n-semillas", type=int, default=None, help="Equivale a --set n_semillas=N")
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    cfg_datos, cfg_modelos, _ = C.cargar_configs(raiz)
-    n_sem = args.n_semillas or int(cfg_modelos["comun"]["n_semillas"])
     fams = ["cnn", "transfer"] if args.familia == "ambas" else [args.familia]
+    if args.n_semillas:
+        args.set = list(args.set) + [f"modelos.comun.n_semillas={args.n_semillas}"]
+    cfg = C.cfg_desde_args(args, familias=fams)
+    modo = B.modo_entrenamiento(cfg)
+    n_sem = int(cfg["modelos"]["comun"]["n_semillas"])
+    print(f"Modo de entrenamiento: {modo} | semillas={n_sem} | demo={args.demo}")
     for fam in fams:
-        correr_semillas(fam, cfg_datos, cfg_modelos, n_sem, raiz)
+        if modo == "cabeza" and fam == "cnn":
+            print("[cnn] Se omite: sin imágenes no se puede entrenar la CNN (se usan los resultados finales guardados).")
+            continue
+        correr_semillas(fam, cfg, n_sem, Path(args.raiz), demo=args.demo, modo=modo)
 
 
 if __name__ == "__main__":

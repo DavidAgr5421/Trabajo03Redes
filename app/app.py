@@ -16,6 +16,7 @@ pg = st.navigation([
     st.Page(PAGINAS / "conduccion.py", title="Conducción distractiva", icon=":material/visibility:"),
     st.Page(PAGINAS / "recomendacion.py", title="Recomendación de destinos", icon=":material/explore:"),
 ])
-with st.sidebar:
-    st.caption("Trabajo 3 · Redes neuronales")
+import comun  # noqa: E402
+
+comun.marca_lateral("Trabajo 3 · Redes neuronales")
 pg.run()

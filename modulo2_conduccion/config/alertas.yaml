@@ -1,9 +1,30 @@
-# Configuración de política de alertas y análisis de costos (Pregunta de negocio 1)
+# =============================================================================
+# config/alertas.yaml - Politica de alertas y analisis de costos (Pregunta de negocio 1)
 # Costos relativos por error en cabina de bus intermunicipal:
-#   c_fn: costo de una distracción NO detectada (riesgo de siniestro vial)
-#   c_fp: costo de una falsa alarma (fatiga de alerta / distracción auditiva al conductor)
+#   c_fn: costo de una distraccion NO detectada (riesgo de siniestro vial)
+#   c_fp: costo de una falsa alarma (fatiga de alerta / distraccion auditiva al conductor)
+# La agrupacion de clases (sin_alerta / con_alerta) esta en datos.yaml (seccion alerta).
+#
+# PARAMETROS (nombre | que hace | valores posibles | defecto | ejemplo de cambio por CLI)
+#   umbrales             | rejilla de umbrales theta sobre P(alerta|x) | lista de reales en (0,1) | [0.10 ... 0.90]
+#        ej.: python modulo2_conduccion/ejecutar_parteB.py --demo --set umbrales='[0.2,0.3,0.4,0.5]'
+#   razones_costo_fn_fp  | razones c_FN/c_FP del analisis de sensibilidad | lista de reales > 0 | [1,2,3,5,8,10]
+#        ej.: --set razones_costo_fn_fp='[1,5,20]'
+#   razon_recomendada    | razon c_FN/c_FP con la que se elige el umbral recomendado (debe estar en la lista anterior) | real | 5.0
+#        ej.: --set razon_recomendada=10
+#   umbral               | umbral de operacion theta a evaluar y marcar en la figura (null = el optimo de razon_recomendada) | real o null | null
+#        ej.: python modulo2_conduccion/ejecutar_parteB.py --demo --set umbral=0.5
+#   modelo               | familia cuyas predicciones se usan | cnn | transfer | logreg | transfer
+#        ej.: --set alertas.modelo=cnn
+#   razones_grafico      | razones dibujadas en la figura de costo | lista (subconjunto de razones_costo_fn_fp) | [1,3,5,10]
+#   por_mil              | base de los conteos (eventos por cada N imagenes) | entero | 1000
+# =============================================================================
 alertas:
   umbrales: [0.10, 0.20, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 0.80, 0.90]
-  # Razones de costo c_fn / c_fp a evaluar en el análisis de sensibilidad
+  # Razones de costo c_fn / c_fp a evaluar en el analisis de sensibilidad
   razones_costo_fn_fp: [1.0, 2.0, 3.0, 5.0, 8.0, 10.0]
   razon_recomendada: 5.0
+  umbral: null              # umbral de operacion (null = optimo de la razon recomendada)
+  modelo: "transfer"        # predicciones a usar: cnn | transfer | logreg
+  razones_grafico: [1.0, 3.0, 5.0, 10.0]
+  por_mil: 1000             # eventos por cada N imagenes (1000 = "por cada 1.000")

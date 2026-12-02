@@ -48,21 +48,33 @@ import modelos as mod  # noqa: E402
 import perdidas as pe  # noqa: E402
 import metricas as M  # noqa: E402
 import particiones as P  # noqa: E402
+import comun_parteB as C  # noqa: E402
 
 BASE = Path(__file__).resolve().parents[1]
 
 
 # ----------------------------------------------------------------------------- configuracion
 def cargar_cfg(modelo, sets=(), ruta_yaml=None):
-    """Mezcla comun + seccion del modelo ('mlp'|'rnn') y aplica los overrides 'clave=valor'."""
-    with open(ruta_yaml or BASE / "config" / "redes.yaml", encoding="utf-8") as f:
-        y = yaml.safe_load(f)
-    cfg = dict(y["comun"])
-    cfg.update(y[modelo])
-    cfg["tipo"] = modelo
-    for s in sets:
-        k, v = s.split("=", 1)
-        cfg[k.strip()] = yaml.safe_load(v)
+    """Mezcla comun + seccion del modelo ('mlp'|'rnn') y aplica los overrides 'clave=valor' (validados)."""
+    cfg = C.cargar_cfg_red(modelo, BASE)
+    if ruta_yaml:
+        y = C.leer_yaml(ruta_yaml)
+        cfg = dict(y["comun"])
+        cfg.update(y[modelo])
+        cfg["tipo"] = modelo
+    C.aplicar_sets_multi({"redes": cfg}, sets)
+    return sincronizar_H(cfg, sets)
+
+
+def sincronizar_H(cfg, sets=()):
+    """H de la red = evaluacion.horizonte salvo que se fije H explícitamente (entonces deben coincidir)."""
+    hz = int(P.cargar_config()["horizonte"])
+    explicito = any(s.split("=", 1)[0].strip() == "H" for s in sets)
+    if int(cfg["H"]) != hz:
+        if explicito:
+            sys.exit(f"ERROR: H={cfg['H']} no coincide con evaluacion.horizonte={hz}; cambie ambos "
+                     f"(--set H={cfg['H']} --set horizonte={cfg['H']}).")
+        cfg["H"] = hz
     return cfg
 
 
@@ -94,6 +106,8 @@ def perdida_total(salida, y, esc, cfg, reduccion="media"):
         nll = pe.nll_negbin(y, mu, alpha, mask, "ninguna")
     else:
         nll = pe.nll_poisson(y, mu, mask, "ninguna")
+    pond = cfg.get("ponderar_escala", True)
+    esc = esc if pond else torch.ones_like(esc)
     nll = nll / esc  # verosimilitud ponderada por 1/escala de ruta
     nll = nll.sum() if reduccion == "suma" else nll.sum() / mask.sum().clamp_min(1.0)
     pin = pe.pinball(y / esc, q / esc, cfg["tau"], mask, reduccion)
@@ -101,7 +115,8 @@ def perdida_total(salida, y, esc, cfg, reduccion="media"):
 
 
 @torch.no_grad()
-def _perdida_conjunto(modelo, datos, cfg, dev, bs=4096):
+def _perdida_conjunto(modelo, datos, cfg, dev, bs=None):
+    bs = bs or int(cfg.get("batch_eval", 4096))
     modelo.eval()
     n = len(datos)
     tot = nv = 0.0
@@ -137,8 +152,12 @@ def entrenar(cfg, datos_train, datos_val=None, verbose=True, pasos_fijos=None):
     dev = elegir_dispositivo(cfg["dispositivo"])
     panel = datos_train.panel
     modelo = mod.crear_modelo(cfg, panel.n_rutas, panel.dims).to(dev)
-    Opt = {"adam": torch.optim.Adam, "adamw": torch.optim.AdamW}[cfg["optimizador"]]
-    opt = Opt(modelo.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
+    if cfg["optimizador"] == "sgd":
+        opt = torch.optim.SGD(modelo.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"],
+                              momentum=cfg.get("momentum", 0.9))
+    else:
+        Opt = {"adam": torch.optim.Adam, "adamw": torch.optim.AdamW}[cfg["optimizador"]]
+        opt = Opt(modelo.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     n, bs = len(datos_train), cfg["batch_size"]
     ppe = -(-n // bs)  # pasos por epoca
     hist, mejor, mejor_ep, mejor_estado, sin_mejora = [], float("inf"), -1, None, 0
@@ -155,7 +174,7 @@ def entrenar(cfg, datos_train, datos_val=None, verbose=True, pasos_fijos=None):
             tot, _, _ = perdida_total(modelo(xp, xf, r, esc), y, esc, cfg)
             opt.zero_grad(set_to_none=True)
             tot.backward()
-            torch.nn.utils.clip_grad_norm_(modelo.parameters(), 5.0)
+            torch.nn.utils.clip_grad_norm_(modelo.parameters(), cfg.get("clip_grad", 5.0))
             opt.step()
             pasos += 1
             k = float((~torch.isnan(y)).sum())
@@ -166,7 +185,7 @@ def entrenar(cfg, datos_train, datos_val=None, verbose=True, pasos_fijos=None):
         if pasos_fijos is None:
             va_loss = _perdida_conjunto(modelo, datos_val, cfg, dev)
             fila["val_loss"] = va_loss
-            if np.isfinite(va_loss) and va_loss < mejor - 1e-6:
+            if np.isfinite(va_loss) and va_loss < mejor - cfg.get("min_delta", 1e-6):
                 mejor, mejor_ep, sin_mejora = va_loss, ep, 0
                 mejor_estado = copy.deepcopy(modelo.state_dict())
             else:
@@ -192,7 +211,9 @@ def entrenar(cfg, datos_train, datos_val=None, verbose=True, pasos_fijos=None):
 
 def construir(cfg, series, rev, corte):
     return dr.construir_panel(series, corte, H=cfg["H"], rutas_evaluar=rev,
-                              rutas_entrenamiento=cfg["rutas_entrenamiento"])
+                              rutas_entrenamiento=cfg["rutas_entrenamiento"],
+                              lags_imputacion=cfg.get("lags_imputacion", dr.N_LAGS_IMPUTACION),
+                              escala_minima=cfg.get("escala_minima", 1.0))
 
 
 def entrenar_validacion(cfg, series, rev, origenes_val, verbose=False):
@@ -222,15 +243,15 @@ def escalas_mase(series, corte):
 
 def metricas_pred(pred, escalas, tau=0.9):
     """Filas TODAS por bloque de horizonte: DataFrame [bloque, MAE, RMSE, MASE, pinball, cobertura]."""
-    m = M.resumen_por_horizonte(pred, escalas, [(1, 7), (8, 14), (15, 30)], tau)
+    m = M.resumen_por_horizonte(pred, escalas, None, tau)
     m = m[m["ruta_id"] == "TODAS"]
     return m[["bloque", "n", "MAE", "RMSE", "MASE", "pinball", "cobertura"]].reset_index(drop=True)
 
 
-def cargar_mejor(familia):
-    """Configuracion guardada por busqueda.py (config/mejor_<familia>.yaml)."""
-    with open(BASE / "config" / f"mejor_{familia}.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+def cargar_mejor(familia, ruta=None):
+    """Configuracion guardada por busqueda.py (config/mejor_<familia>.yaml o `ruta`), completada con los
+    valores de config/redes.yaml para las claves que el archivo no trae."""
+    return C.cargar_cfg_red(familia, BASE, mejor=True, ruta=ruta)
 
 
 # ----------------------------------------------------------------------------- prediccion
@@ -281,7 +302,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--modelo", choices=["mlp", "rnn"], required=True)
     ap.add_argument("--bloque", choices=["validacion", "prueba"], required=True)
-    ap.add_argument("--set", action="append", default=[], metavar="clave=valor")
+    C.anadir_args_comunes(ap)
     ap.add_argument("--mejor", action="store_true", help="partir de config/mejor_<familia>.yaml")
     ap.add_argument("--salida", default=None, help="nombre/ruta de salida, p.ej. modelos/mlp_demo")
     ap.add_argument("--corte", default=None, help="modo legado: corte explicito con parada temprana interna")
@@ -290,12 +311,10 @@ def main(argv=None):
     ap.add_argument("--raiz", default=str(BASE), help="raiz donde escribir modelos/ y resultados/")
     a = ap.parse_args(argv)
 
-    cfg = cargar_mejor(a.modelo) if a.mejor else cargar_cfg(a.modelo)
-    for s_ in a.set:
-        k, v = s_.split("=", 1)
-        cfg[k.strip()] = yaml.safe_load(v)
+    cfgs = C.cargar_configs("semillas" if a.mejor else "entrenar", a.set, a.modelo, BASE, a.config)
+    cfg = sincronizar_H(cfgs["mejor" if a.mejor else "redes"], a.set)
     etq = etiqueta_modelo(cfg)
-    nombre = Path(a.salida).name if a.salida else f"{etq}_{a.bloque}"
+    nombre = (Path(a.salida).name if a.salida else f"{etq}_{a.bloque}") + (a.sufijo or "")
     raiz = Path(a.raiz)
     series = pd.read_parquet(a.datos)
     rev = rutas_evaluacion(a.datos)

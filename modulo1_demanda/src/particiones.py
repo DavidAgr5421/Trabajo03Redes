@@ -13,8 +13,27 @@ CFG_EVAL = RAIZ_MOD / "config" / "evaluacion.yaml"
 SERIES = RAIZ_MOD / "data" / "processed" / "series_diarias.parquet"
 
 
-def cargar_config(path=CFG_EVAL):
+_CFG_ACTIVA = None
+
+
+def fijar_config(cfg):
+    """Fija la config de evaluación activa (con --set aplicados); la usan origenes(), metricas, etc."""
+    global _CFG_ACTIVA
+    import metricas as M
+    _CFG_ACTIVA = cfg
+    M.BLOQUES = [tuple(b) for b in cfg["bloques_horizonte"]]
+    M.MASE_M = int(cfg.get("mase_m", 7))
+
+
+def cargar_config(path=CFG_EVAL, activa=True):
+    """config/evaluacion.yaml; si hay una config activa (fijar_config) y se pide la de por defecto, esa."""
+    if activa and _CFG_ACTIVA is not None and Path(path).resolve() == CFG_EVAL.resolve():
+        return _CFG_ACTIVA
     return yaml.safe_load(open(path, encoding="utf-8"))
+
+
+def bloques():
+    return [tuple(b) for b in cargar_config()["bloques_horizonte"]]
 
 
 def cargar_series(path=SERIES):
@@ -68,7 +87,7 @@ def origenes(serie_fechas, tipo, cfg=None, verbose=True) -> pd.DatetimeIndex:
         while True:
             cand = pd.date_range(primero, ultimo - pd.Timedelta(days=H), freq="D")
             cand = cand[cand.day_of_week == dow]
-            if len(cand) or primero < pd.Timestamp("2025-06-01"):
+            if len(cand) or primero < pd.Timestamp(cfg["prueba"].get("limite_retroceso", "2025-06-01")):
                 break
             primero -= pd.Timedelta(days=7)
         if verbose and primero != original:

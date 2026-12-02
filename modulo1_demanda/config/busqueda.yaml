@@ -1,0 +1,62 @@
+# =====================================================================================================
+# busqueda.yaml - búsqueda de hiperparámetros con Optuna (busqueda.py)
+# =====================================================================================================
+# Define el número de pruebas, el sampler y el ESPACIO de búsqueda de cada hiperparámetro. Cambiar sin editar código:
+#   python modulo1_demanda/src/busqueda.py --familia mlp --demo --set n_trials=3
+#   python modulo1_demanda/src/busqueda.py --familia rnn --set espacio.entrenamiento.lr.alto=0.01 --set sampler=random
+#   python modulo1_demanda/src/busqueda.py --familia mlp --set espacio.mlp.unidades.valores=[16,32,64]
+#
+# PARÁMETRO                 QUÉ HACE                                                  VALORES / RANGO       DEFECTO
+# n_trials                  nº de entrenamientos de la búsqueda (--n_trials)          entero >= 1           40
+# semilla_sampler           semilla del sampler TPE/aleatorio                         entero                0
+# sampler                   algoritmo de muestreo                                     tpe | random          tpe
+# fijos.<clave>             hiperparámetros que NO se buscan y se fijan               ver abajo             rutas_entrenamiento: todas
+# espacio.<grupo>.<param>   rango de cada hiperparámetro. Grupos (en este orden de muestreo, que conserva la
+#                           reproducibilidad del TPE): ventana (L), mlp / rnn (según --familia), entrenamiento.
+#                           tipo: categorical -> valores: [...]      (elige uno)
+#                                 int         -> bajo, alto           (enteros, ambos inclusive)
+#                                 float       -> bajo, alto, log: true|false   (continuo; log = escala logarítmica)
+#   ventana.L                    ventana de pasado (días)                      categorical    [14, 21, 28, 42]
+#   mlp.capas / mlp.unidades     capas densas / neuronas                       int / categ.   1..3 / [32,64,128,256]
+#   rnn.cell                     celda recurrente                              categorical    [lstm, gru]
+#   rnn.capas / rnn.unidades     capas recurrentes / estado oculto             int / categ.   1..3 / [32,64,128]
+#   rnn.capas_densas / unidades_densas                                         int / categ.   1..2 / [32,64,128,256]
+#   entrenamiento.dropout        dropout                                       float          0.0 .. 0.5
+#   entrenamiento.weight_decay   decaimiento de pesos                          float (log)    1e-6 .. 1e-2
+#   entrenamiento.lr             tasa de aprendizaje                           float (log)    1e-4 .. 3e-3
+#   entrenamiento.batch_size     tamaño de lote                                categorical    [64, 128, 256]
+#   entrenamiento.perdida        poisson | negbin                              categorical    [poisson, negbin]
+#   entrenamiento.salida         relativa | absoluta                           categorical    [relativa, absoluta]
+#   entrenamiento.base           semana | media4                               categorical    [semana, media4]
+#   entrenamiento.lambda_cuantil peso del pinball                              float          0.3 .. 3.0
+#   entrenamiento.dim_embedding_ruta  dimensión del embedding                  categorical    [4, 8, 16]
+# Para dejar fijo un hiperparámetro de la búsqueda, déjelo con un solo valor: p. ej.
+#   --set espacio.entrenamiento.perdida.valores=[negbin]
+# =====================================================================================================
+n_trials: 40              # nº de pruebas
+semilla_sampler: 0        # semilla del sampler
+sampler: tpe              # tpe | random
+fijos:
+  rutas_entrenamiento: todas   # rutas con las que se entrena durante la búsqueda
+espacio:
+  ventana:
+    L: {tipo: categorical, valores: [14, 21, 28, 42]}
+  mlp:
+    capas: {tipo: int, bajo: 1, alto: 3}
+    unidades: {tipo: categorical, valores: [32, 64, 128, 256]}
+  rnn:
+    cell: {tipo: categorical, valores: [lstm, gru]}
+    capas: {tipo: int, bajo: 1, alto: 3}
+    unidades: {tipo: categorical, valores: [32, 64, 128]}
+    capas_densas: {tipo: int, bajo: 1, alto: 2}
+    unidades_densas: {tipo: categorical, valores: [32, 64, 128, 256]}
+  entrenamiento:
+    dropout: {tipo: float, bajo: 0.0, alto: 0.5, log: false}
+    weight_decay: {tipo: float, bajo: 1.0e-6, alto: 1.0e-2, log: true}
+    lr: {tipo: float, bajo: 1.0e-4, alto: 3.0e-3, log: true}
+    batch_size: {tipo: categorical, valores: [64, 128, 256]}
+    perdida: {tipo: categorical, valores: [poisson, negbin]}
+    salida: {tipo: categorical, valores: [relativa, absoluta]}
+    base: {tipo: categorical, valores: [semana, media4]}
+    lambda_cuantil: {tipo: float, bajo: 0.3, alto: 3.0, log: false}
+    dim_embedding_ruta: {tipo: categorical, valores: [4, 8, 16]}

@@ -24,7 +24,8 @@ Fórmulas (por ruta r y fecha t; las clases, ciclos y vueltas reutilizan valor_p
 Los parámetros salen de config/operacion.yaml (clave `personal:`). acoplar_sentidos=False reproduce el cálculo por
 ruta dirigida aislada (el que usa valor_pronostico.py para la Pregunta 3).
 
-CLI: python src/dimensionamiento.py [--raiz DIR] [--red rnn|mlp] [--ocupacion 0.85] [--config ...]
+CLI: python src/dimensionamiento.py [--raiz DIR] [--red rnn|mlp] [--ocupacion 0.85] [--config ...] [--set clave=valor ...]
+  [--sufijo _x] [--pred-sufijo _demo] [--figuras-dir DIR]   (parámetros en config/operacion.yaml y figuras.yaml)
   Usa el pronóstico de la mejor red (media entre semillas de mu y q90) del último origen de prueba (30 días) y genera
   figuras/flota_conductores_30d.png, figuras/sensibilidad_flota.png, resultados/flota_30d.csv,
   resultados/sensibilidad_flota.csv y resultados/temporada_alta.csv (Pregunta 4).
@@ -52,7 +53,7 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes
                      "grid.alpha": 0.25, "font.size": 10, "axes.titleweight": "bold",
                      "figure.dpi": 100, "savefig.dpi": 150})
 AZUL, ROJO, GRIS = "#1f77b4", "#d62728", "#6b6b6b"
-FACTORES = [0.8, 0.9, 1.0, 1.1, 1.2]
+FACTORES = [0.8, 0.9, 1.0, 1.1, 1.2]       # valores por defecto; main usa operacion.yaml -> sensibilidad
 VARIACIONES = [-0.2, -0.1, 0.1, 0.2]
 PARAMETROS = ["factor_demanda", "ocupacion", "capacidad", "horas_operacion", "velocidad_kmh"]
 
@@ -183,13 +184,13 @@ def sensibilidad(pron, rutas, cfg, ocupacion=None, columna="mu", factores=FACTOR
 
 
 # ----------------------------------------------------------------------------- insumos de la CLI
-def pronostico_red(raiz, familia=None):
+def pronostico_red(raiz, familia=None, sufijo=""):
     """Pronóstico (media entre semillas de mu y q90) del último origen de prueba, solo rutas de evaluación.
     No filtra por y (los días recientes pueden no tener dato real pero sí pronóstico)."""
-    redes = C.cargar_redes(raiz)
+    redes = C.cargar_redes(raiz, sufijo=sufijo)
     mejor, maes = C.mejor_red(redes)
     fam = familia or mejor
-    df = pd.read_parquet(C.exigir(Path(raiz) / "resultados" / f"pred_{fam}_semillas_prueba.parquet"))
+    df = pd.read_parquet(C.exigir(Path(raiz) / "resultados" / f"pred_{fam}_semillas_prueba{sufijo}.parquet"))
     df["origen"], df["fecha"] = pd.to_datetime(df["origen"]), pd.to_datetime(df["fecha"])
     rutas = C.cargar_rutas(raiz)
     df = df[df["ruta_id"].isin(rutas.loc[rutas["evaluar"].astype(bool), "ruta_id"])]
@@ -204,7 +205,7 @@ def _fest(fechas):
     return c
 
 
-def figura_flota(det, fam, origen, raiz):
+def figura_flota(det, fam, origen, raiz, dir_fig=None, suf='', top_n=5):
     fechas = sorted(det["fecha"].unique())
     cal = _fest(fechas)
     fig, axs = plt.subplots(2, 2, figsize=(15, 9))
@@ -227,12 +228,12 @@ def figura_flota(det, fam, origen, raiz):
                    color="#8a6100")
     # por ruta (puntual): top 5 rutas por vehículos medios
     p = det[det["demanda_tipo"] == "puntual"]
-    top = p.groupby("ruta_id")["vehiculos"].mean().sort_values(ascending=False).index[:5]
+    top = p.groupby("ruta_id")["vehiculos"].mean().sort_values(ascending=False).index[:top_n]
     ax = axs[1, 0]
     for i, r in enumerate(top):
         x = p[p["ruta_id"] == r]
         ax.plot(x["fecha"], x["vehiculos"], lw=1.4, label=r)
-    ax.set_title("Vehículos por día en las 5 rutas con más flota (puntual)")
+    ax.set_title(f"Vehículos por día en las {top_n} rutas con más flota (puntual)")
     ax.legend(fontsize=8, ncol=2, frameon=False, loc="upper left")
     ax.set_ylim(bottom=0, top=ax.get_ylim()[1] * 1.25)
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d-%m"))
@@ -254,14 +255,14 @@ def figura_flota(det, fam, origen, raiz):
     fig.suptitle(f"Flota y conductores a 30 días — mejor red ({fam.upper()}, media entre semillas), origen "
                  f"{origen:%Y-%m-%d}, horizonte {s0:%d-%m-%Y} a {s1:%d-%m-%Y}", fontsize=12.5, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
-    d = Path(raiz) / "figuras"
-    d.mkdir(exist_ok=True)
-    fig.savefig(d / "flota_conductores_30d.png", dpi=150, bbox_inches="tight", facecolor="white")
+    d = Path(dir_fig or Path(raiz) / "figuras")
+    d.mkdir(parents=True, exist_ok=True)
+    fig.savefig(d / f"flota_conductores_30d{suf}.png", dpi=plt.rcParams["savefig.dpi"], bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    print(f"  figura: {d / 'flota_conductores_30d.png'}")
+    print(f"  figura: {d / f'flota_conductores_30d{suf}.png'}")
 
 
-def figura_sensibilidad(sens, raiz):
+def figura_sensibilidad(sens, raiz, dir_fig=None, suf=''):
     s = sens[sens["demanda"] == "puntual"]
     base = s[s["parametro"] == "base"].iloc[0]
     nombres = {"factor_demanda": "factor de demanda", "ocupacion": "ocupación objetivo",
@@ -303,24 +304,21 @@ def figura_sensibilidad(sens, raiz):
     ax.set_title("Flota frente al factor de demanda")
     ax.legend(frameon=False, fontsize=8.5)
     fig.tight_layout()
-    d = Path(raiz) / "figuras"
-    fig.savefig(d / "sensibilidad_flota.png", dpi=150, bbox_inches="tight", facecolor="white")
+    d = Path(dir_fig or Path(raiz) / "figuras")
+    d.mkdir(parents=True, exist_ok=True)
+    fig.savefig(d / f"sensibilidad_flota{suf}.png", dpi=plt.rcParams["savefig.dpi"], bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    print(f"  figura: {d / 'sensibilidad_flota.png'}")
+    print(f"  figura: {d / f'sensibilidad_flota{suf}.png'}")
 
 
 def temporada_alta(pron, rutas, cfg, ocupacion):
     """Pregunta 4: adicionales de ventanas de temporada alta frente a una ventana normal previa de igual longitud."""
     fmin, fmax = pron["fecha"].min(), pron["fecha"].max()
-    ventanas = [  # (nombre, inicio, fin, referencia_inicio)
-        ("puente San José, semana 17-23 mar 2026 vs 10-16 mar", "2026-03-17", "2026-03-23", "2026-03-10"),
-        ("puente San José, solo sáb-lun 21-23 mar vs sáb-lun 14-16 mar", "2026-03-21", "2026-03-23", "2026-03-14"),
-        ("inicio Semana Santa (dom-mar 29-31 mar; horizonte termina el 31) vs dom-mar 15-17 mar",
-         "2026-03-29", "2026-03-31", "2026-03-15"),
-    ]
+    ventanas = [(v["nombre"], v["inicio"], v["fin"], v["referencia_inicio"]) for v in cfg["temporada_alta"]]
     filas = []
     for tipo, col in (("puntual", "mu"), ("P90", "q90")):
-        d = dimensionar(pron, rutas, cfg, ocupacion=ocupacion, columna=col)
+        d = dimensionar(pron, rutas, cfg, ocupacion=ocupacion, columna=col, factor_demanda=cfg.get("factor_demanda", 1.0),
+                        acoplar_sentidos=cfg.get("acoplar_sentidos", True))
         dia = d.groupby("fecha")[["vehiculos", "conductores", "demanda"]].sum()
         for nombre, a, b, ra in ventanas:
             a, b, ra = pd.Timestamp(a), pd.Timestamp(b), pd.Timestamp(ra)
@@ -345,28 +343,36 @@ def temporada_alta(pron, rutas, cfg, ocupacion):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raiz", default=str(C.RAIZ))
-    ap.add_argument("--config", default=None)
+    C.anadir_args_comunes(ap)
+    ap.add_argument("--pred-sufijo", default="", dest="pred_sufijo", help="sufijo de las predicciones de las redes")
+    ap.add_argument("--figuras-dir", default=None, dest="figuras_dir", help="carpeta de las figuras (defecto: figuras/)")
     ap.add_argument("--ocupacion", type=float, default=None)
     ap.add_argument("--red", default=None, help="forzar familia (mlp|rnn)")
     a = ap.parse_args(argv)
     raiz = Path(a.raiz)
     t0 = time.time()
-    cfg = cargar_operacion(a.config or raiz / "config" / "operacion.yaml")
-    occ = a.ocupacion if a.ocupacion is not None else cfg["ocupacion_objetivo"]
+    sets = list(a.set) + ([f"ocupacion_objetivo={a.ocupacion}"] if a.ocupacion is not None else [])         + ([f"q3.red={a.red}"] if a.red else [])
+    cfgs = C.cargar_configs("dimensionamiento", sets, None, raiz, a.config)
+    cfg, fig_cfg = cfgs["operacion"], cfgs["figuras"]
+    suf = a.sufijo if a.sufijo is not None else ("_mod" if sets else "")
+    plt.rcParams["savefig.dpi"] = fig_cfg["dpi"]
+    occ = cfg["ocupacion_objetivo"]
+    fd, acopl = cfg["factor_demanda"], cfg["acoplar_sentidos"]
+    sens_cfg = cfg["sensibilidad"]
     rutas = C.cargar_rutas(raiz)
-    pron, fam, origen, maes, nsem = pronostico_red(raiz, a.red)
+    pron, fam, origen, maes, nsem = pronostico_red(raiz, cfg["q3"]["red"], a.pred_sufijo)
     print(f"Mejor red por MAE: { {k: round(v, 1) for k, v in maes.items()} } -> {fam} ({nsem} semillas promediadas)")
     print(f"Origen {origen:%Y-%m-%d}; horizonte {pron['fecha'].min():%Y-%m-%d} a {pron['fecha'].max():%Y-%m-%d}; "
           f"{pron['ruta_id'].nunique()} rutas")
 
     dets = []
     for tipo, col in (("puntual", "mu"), ("P90", "q90")):
-        d = dimensionar(pron, rutas, cfg, ocupacion=occ, columna=col)
+        d = dimensionar(pron, rutas, cfg, ocupacion=occ, columna=col, factor_demanda=fd, acoplar_sentidos=acopl)
         d.insert(2, "demanda_tipo", tipo)
         dets.append(d)
     det = pd.concat(dets, ignore_index=True)
     (raiz / "resultados").mkdir(exist_ok=True)
-    det.to_csv(raiz / "resultados" / "flota_30d.csv", index=False)
+    det.to_csv(raiz / "resultados" / f"flota_30d{suf}.csv", index=False)
     print("\nOperación por ruta:")
     print(det[det["demanda_tipo"] == "puntual"].groupby("ruta_id")[["clase", "capacidad", "ciclo_h", "vueltas"]]
           .first().round(2).to_string())
@@ -375,24 +381,25 @@ def main(argv=None):
         r = _resumen_flota(d)
         print(f"{tipo:8s}: vehículos-día {r['flota_total_vehdia']}, pico {r['pico_vehiculos']} vehículos, "
               f"pico {r['pico_conductores']} conductores, conductores-día {r['conductores_dia_total']}")
-    figura_flota(det, fam, origen, raiz)
+    figura_flota(det, fam, origen, raiz, a.figuras_dir, suf, fig_cfg["top_rutas_flota"])
 
     sens = []
     for tipo, col in (("puntual", "mu"), ("P90", "q90")):
-        s = sensibilidad(pron, rutas, cfg, ocupacion=occ, columna=col)
+        s = sensibilidad(pron, rutas, cfg, ocupacion=occ, columna=col, factores=sens_cfg["factores_demanda"],
+                         variaciones=sens_cfg["variaciones"], acoplar_sentidos=acopl)
         s.insert(0, "demanda", tipo)
         sens.append(s)
     sens = pd.concat(sens, ignore_index=True)
-    sens.to_csv(raiz / "resultados" / "sensibilidad_flota.csv", index=False)
+    sens.to_csv(raiz / "resultados" / f"sensibilidad_flota{suf}.csv", index=False)
     s = sens[(sens["demanda"] == "puntual") & (sens["parametro"] != "base")]
     el = s.groupby("parametro")[["elasticidad_pico", "elasticidad_flota_total"]].apply(lambda g: g.abs().mean())
     print("\nElasticidad media |Δ% pico / Δ% parámetro| (puntual):")
     print(el.sort_values("elasticidad_pico", ascending=False).round(2).to_string())
     print(f"Parámetro más influyente: {el['elasticidad_pico'].idxmax()}")
-    figura_sensibilidad(sens, raiz)
+    figura_sensibilidad(sens, raiz, a.figuras_dir, suf)
 
     ta = temporada_alta(pron, rutas, cfg, occ)
-    ta.to_csv(raiz / "resultados" / "temporada_alta.csv", index=False)
+    ta.to_csv(raiz / "resultados" / f"temporada_alta{suf}.csv", index=False)
     print("\n=== Pregunta 4: temporada alta frente a ventana normal previa ===")
     if ta.empty:
         print("El horizonte del último origen no cubre las ventanas definidas.")

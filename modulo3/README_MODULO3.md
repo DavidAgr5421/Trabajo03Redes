@@ -31,28 +31,63 @@ python run_pipeline.py
 
 ## Ejecución final de una sola vez
 
-```bash
-# Modo completo: pipeline, 30 semillas, reporte HTML/PDF y pruebas
-python run_project.py --mode full --config configs/final.json
+Los comandos funcionan desde la raíz del repositorio o desde `modulo3/` (las rutas se resuelven respecto del
+archivo). Ejemplos desde la raíz:
 
-# Modo de demostración: medido y esperado por debajo de dos minutos
-python run_project.py --mode demo --config configs/final.json
+```bash
+# Modo de demostración: ~13-20 s medidos (RTX 3060); límite exigido: 2 min
+python modulo3/run_project.py --mode demo --config modulo3/configs/final.json
+
+# Modo completo: pipeline, búsqueda de hiperparámetros, 30 semillas, reporte HTML/PDF y pruebas
+python modulo3/run_project.py --mode full --config modulo3/configs/final.json
 
 # Solo generar HTML/PDF desde resultados existentes
-python run_project.py --mode report --config configs/final.json
+python modulo3/run_project.py --mode report --config modulo3/configs/final.json
 
 # Repetir el cierre experimental sin regenerar el pipeline base
-python run_project.py --mode experimental --config configs/final.json
+python modulo3/run_project.py --mode experimental --config modulo3/configs/final.json
 ```
 
-El modo experimental ejecuta 30 semillas de 30 épocas. El modo demo no ejecuta
-esa búsqueda. El tiempo real del demo se registra en `results/orchestrator_log.json`.
+La demo escribe en `results/demo_run/` (`demo_top10.png`, `demo_summary.json` con la configuración efectiva y
+`orchestrator_log.json`); esa carpeta está en `.gitignore` y **no** modifica los resultados finales versionados
+(`results/metrics`, `results/figures`, ...). La demo no ejecuta las pruebas unitarias salvo con `--tests`.
+El experimento de 30 semillas y la búsqueda no forman parte de la demo.
 
-La configuración central se encuentra en `configs/final.json`. Desde esa ubicación
-pueden modificarse semillas, partición, K, arquitectura neuronal, learning rate,
-dropout, weight decay, épocas, batch size, negativos, early stopping, modelos
-base, rutas y experimentos de semillas. Los scripts aceptan `--config` para usar
-otro archivo de configuración.
+## Configuración y modificación en vivo
+
+Toda la configuración está en `configs/final.json`. JSON no admite comentarios, por lo que cada parámetro está
+documentado en la clave `_documentacion` (descripción, valores posibles, valor por defecto, ejemplo CLI) y cada
+sección tiene una clave `_ayuda`; el código ignora las claves que empiezan por `_`. La misma tabla, legible, está en
+`configs/LEEME_CONFIGURACION.md`.
+
+Cualquier parámetro se cambia desde la línea de comandos con `--set clave.con.puntos=valor` (repetible), en
+`run_project.py` y en cada script (`demo.py`, `run_pipeline.py`, `run_hyperparameter_search.py`,
+`run_seed_experiment.py`, `generate_report.py`). `run_project.py` valida las claves y reenvía los `--set` a los
+subprocesos. El valor se interpreta como JSON y, si falla, como texto; una clave inexistente produce un error con la
+lista de claves válidas.
+
+```bash
+python modulo3/run_project.py --mode demo --set neural.embedding_dim=32
+python modulo3/run_project.py --mode demo --set "k_values=[3,7]"
+python modulo3/run_project.py --mode demo --set neural.learning_rate=0.01 --set neural.epochs=5
+python modulo3/run_project.py --mode demo --set neural.negatives=10
+python modulo3/run_project.py --mode demo --set neural.dropout=0.5
+python modulo3/run_project.py --mode demo --set positive_rating_threshold=5
+python modulo3/run_project.py --mode demo --set profile_recommendation.type_or_state_bonus=10
+python modulo3/run_project.py --mode demo --set neural.activation=tanh --set neural.optimizer=adamw
+```
+
+Parámetros expuestos (todos con sus valores originales por defecto): semilla; `k_values` y `evaluation_k`;
+proporciones de validación/test y reglas de la partición (`split.*`); umbral de calificación positiva;
+umbral de "pocas interacciones"; Content-NCF (dimensión de embeddings, capas y unidades del MLP, activación,
+dropout, tasa de aprendizaje, weight decay, optimizador, pérdida, épocas, batch, negativos por usuario,
+paciencia, `min_delta`, dispositivo); búsqueda de hiperparámetros (espacio, épocas, semilla, número de
+configuraciones); vecinos de Item-KNN; factores del SVD; pesos de popularidad; bonus y tamaño de grupo del
+arranque en frío; tasas hipotéticas y destino de la campaña; semillas del experimento; perplejidad y semilla de
+t-SNE; usuarios de ejemplo; parámetros de la demo; rutas.
+
+Nota: el entorno necesita `seaborn` y `weasyprint` (ver `requirements.txt`) para `run_pipeline.py` y
+`generate_report.py`; la demo no los usa.
 
 La ejecución genera:
 

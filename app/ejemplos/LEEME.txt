@@ -1,1 +1,13 @@
-Copie aquí imágenes .jpg o .png de conductores para que la página de Conducción las ofrezca como ejemplo.
+Imagenes de ejemplo para la pagina de Conduccion distractiva (pestana "Usar una imagen de ejemplo").
+
+Origen: Multi-Class Driver Behavior Image Dataset (Afridi et al., 2024), Mendeley Data, V1,
+DOI 10.17632/mzb4b6dff3.1, licencia CC BY 4.0 segun el registro de DataCite
+(https://creativecommons.org/licenses/by/4.0/). Atribucion: Afridi et al. (2024).
+
+Seleccion: 3 imagenes por clase de la particion de PRUEBA (el modelo nunca las vio al entrenar, ver
+modulo2_conduccion/data/processed/particiones.csv), elegidas entre las que el modelo clasifica con mas
+confianza, mas una imagen mal clasificada (*_error_*) para mostrar un fallo.
+
+Nombres: <clase>_NN.jpg. Cualquier .jpg o .png que se copie aqui aparece automaticamente en la app.
+Estas imagenes NO se versionan (ver .gitignore): contienen rostros de personas y la procedencia del
+conjunto aun no esta confirmada.

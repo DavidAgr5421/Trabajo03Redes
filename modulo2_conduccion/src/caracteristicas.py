@@ -10,7 +10,8 @@ de cada partición es el de particiones.csv filtrado por partición.
 Además de las características normales se guardan las del espejo horizontal de val y test,
 para detectar copias aumentadas con volteo.
 
-Uso: python modulo2_conduccion/src/caracteristicas.py [--recalcular]
+Uso: python modulo2_conduccion/src/caracteristicas.py [--recalcular] [--demo] [--set extraccion.batch=64]
+(extraer requiere las imágenes; si la caché ya existe no hace falta nada más)
 """
 import argparse
 import sys
@@ -26,8 +27,12 @@ import comun_m2 as C  # noqa: E402
 SPLITS = ("train", "val", "test")
 
 
-def ruta_cache(raiz) -> Path:
-    return Path(raiz) / "resultados" / "features_resnet18.npz"
+EXT_DEFECTO = {"batch": 128, "batch_cargador": 64, "semilla": 0}
+
+
+def ruta_cache(raiz, demo=False) -> Path:
+    """Caché a leer: en demo la de resultados/demo si existe; si no, la final."""
+    return C.ruta_entrada(raiz, "resultados", "features_resnet18.npz", demo)
 
 
 def _extraer(model, dataset, eval_tf, device, flip=False, bs=128):
@@ -45,19 +50,24 @@ def _extraer(model, dataset, eval_tf, device, flip=False, bs=128):
     return np.concatenate(salida)
 
 
-def extraer_y_guardar(cfg_datos: dict, raiz) -> None:
+def extraer_y_guardar(cfg_datos: dict, raiz, demo=False, ext=None) -> None:
     import torch.nn as nn
     from torchvision import models
 
     import datos_imagen as D  # noqa: E402
 
-    C.fijar_semilla(0)
+    ext = {**EXT_DEFECTO, **(ext or {})}
+    if not C.hay_imagenes(cfg_datos):
+        raise SystemExit("ERROR: no hay imágenes en esta máquina para extraer características "
+                         "(usa la caché resultados/features_resnet18.npz o descarga el dataset).")
+    C.fijar_semilla(int(ext["semilla"]))
     device = C.obtener_dispositivo("auto")
     img = cfg_datos["imagen"]
     _, eval_tf = D.construir_transformaciones_gpu(
-        tamano=img["tamano"], mean=tuple(img["mean"]), std=tuple(img["std"])
+        tamano=img["tamano"], mean=tuple(img["mean"]), std=tuple(img["std"]), aumento=cfg_datos["aumento"]
     )
-    dl_tr, dl_va, dl_te, _ = D.crear_dataloaders(cfg_datos, batch_size=64)
+    dl_tr, dl_va, dl_te, _ = D.crear_dataloaders(cfg_datos, batch_size=int(ext["batch_cargador"]))
+    bs = int(ext["batch"])
 
     net = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)  # mismos pesos que Transfer
     net.fc = nn.Identity()  # vector de 512 características
@@ -67,24 +77,24 @@ def extraer_y_guardar(cfg_datos: dict, raiz) -> None:
 
     t0 = time.time()
     out = {
-        "X_train": _extraer(net, dl_tr.dataset, eval_tf, device),
-        "X_val": _extraer(net, dl_va.dataset, eval_tf, device),
-        "X_test": _extraer(net, dl_te.dataset, eval_tf, device),
-        "Xf_val": _extraer(net, dl_va.dataset, eval_tf, device, flip=True),
-        "Xf_test": _extraer(net, dl_te.dataset, eval_tf, device, flip=True),
+        "X_train": _extraer(net, dl_tr.dataset, eval_tf, device, bs=bs),
+        "X_val": _extraer(net, dl_va.dataset, eval_tf, device, bs=bs),
+        "X_test": _extraer(net, dl_te.dataset, eval_tf, device, bs=bs),
+        "Xf_val": _extraer(net, dl_va.dataset, eval_tf, device, flip=True, bs=bs),
+        "Xf_test": _extraer(net, dl_te.dataset, eval_tf, device, flip=True, bs=bs),
     }
     out["tiempo_extraccion_s"] = np.array(round(time.time() - t0, 2))
-    destino = ruta_cache(raiz)
-    destino.parent.mkdir(exist_ok=True)
+    destino = C.dir_salida(raiz, "resultados", demo) / "features_resnet18.npz"
     np.savez_compressed(destino, **out)
     print(f"Características guardadas en {destino} ({out['tiempo_extraccion_s']} s)")
 
 
-def cargar(cfg_datos: dict, raiz, recalcular: bool = False) -> dict:
+def cargar(cfg_datos: dict, raiz, recalcular: bool = False, demo: bool = False, ext=None) -> dict:
     """Devuelve {'X': {split: array}, 'Xf': {val, test}, 'df': {split: DataFrame}}."""
-    path = ruta_cache(raiz)
+    path = ruta_cache(raiz, demo)
     if recalcular or not path.exists():
-        extraer_y_guardar(cfg_datos, raiz)
+        extraer_y_guardar(cfg_datos, raiz, demo, ext)
+        path = ruta_cache(raiz, demo)
     z = np.load(path)
 
     proc_dir = C.RAIZ_REPO / cfg_datos["dataset"]["processed_dir"]
@@ -102,11 +112,11 @@ def cargar(cfg_datos: dict, raiz, recalcular: bool = False) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     ap.add_argument("--recalcular", action="store_true")
     args = ap.parse_args()
-    cfg_datos, _, _ = C.cargar_configs(Path(args.raiz))
-    cargar(cfg_datos, Path(args.raiz), recalcular=args.recalcular)
+    cfg = C.cfg_desde_args(args)
+    cargar(cfg["datos"], Path(args.raiz), recalcular=args.recalcular, demo=args.demo, ext=cfg["referencia"]["extraccion"])
 
 
 if __name__ == "__main__":

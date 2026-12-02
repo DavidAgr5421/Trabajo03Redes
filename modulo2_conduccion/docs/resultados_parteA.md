@@ -66,7 +66,7 @@ Una verificación posible: descargar `driver_imgs_list.csv` de la competencia, q
 
 Las clases se diferencian poco en brillo (7 puntos como máximo frente a una dispersión de 12 a 16 dentro de cada clase) y casi no hay imágenes oscuras (percentil 5 de 76,8 o más en todas), aunque el artículo menciona imágenes nocturnas. Es una medida cruda y debe comprobarse mirando las imágenes más oscuras [PENDIENTE]. `Other` es la clase más brillante, la más variable y la que tiene más imágenes verticales.
 
-**Ángulo, tipo de vehículo y encuadre.** [PENDIENTE: describir lo que se observa en `figuras/ejemplos_por_clase.png`: posición de la cámara, bus o automóvil, y si se ve al conductor completo o parcialmente. Estas variables no se miden automáticamente.]
+**Ángulo, tipo de vehículo y encuadre.** En `figuras/ejemplos_por_clase.png` (cuatro ejemplos aleatorios por clase) se observa que la gran mayoría de las imágenes son de 640×480 y muestran el interior de un automóvil con la cámara fija en el costado del copiloto o en el tablero, de perfil o de tres cuartos, con el conductor casi completo (torso, brazos, volante) y a veces el teléfono visible en la mano o junto a la oreja. Una minoría son fotografías de mayor resolución (por ejemplo 2395×2938, 3072×4096 y 4032×3024) tomadas dentro de un bus, con el conductor de frente o en tres cuartos sentado ante un volante grande y encuadre más cercano; hay además imágenes de 683×384 de una cámara distinta con marca de tiempo. El conductor suele verse completo o casi completo, aunque en algunas imágenes de `Turning` queda parcialmente tapado o girado. Estas variables no se miden automáticamente; la descripción es una inspección visual de 20 ejemplos y no es representativa del conjunto.
 
 **Duplicados.** No hay duplicados exactos por SHA-256. El agrupamiento por *dHash* (Hamming ≤ 2) produjo 3 341 clústeres para 7 276 imágenes, con uno de hasta 126. Hay 79 clústeres con etiquetas mezcladas: imágenes casi idénticas con clases distintas, que pueden ser ruido de etiquetas o fusiones erróneas del hash por encadenamiento (véase la fundamentación, Sección 5.1).
 
@@ -121,7 +121,7 @@ Cuatro bloques `Conv3×3 → BatchNorm → ReLU → MaxPool 2×2` con 24, 48, 96
 
 ## 5. Resultados en prueba
 
-**Tabla 4.** Comparación en el conjunto de prueba ($N = 1\,092$). Media ± desviación estándar entre 30 semillas y rango `[mín; máx]`. Fuente: `resultados/comparacion_3modelos.csv`, `resultados/referencia_logreg.csv`, `resultados/semillas_*.csv`.
+**Tabla 4.** Comparación en el conjunto de prueba ($N = 1\,092$). Media ± desviación estándar entre 30 semillas y rango `[mín; máx]`. Fuente: `resultados/comparacion_prueba.csv`, `resultados/referencia_logreg.csv`, `resultados/semillas_*.csv`.
 
 | Modelo | Parámetros entrenables | $F_1$ macro | Exactitud | Tiempo (30 semillas) |
 |---|---|---|---|---|
@@ -133,8 +133,8 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 **Lectura de resultados**
 
-1. **La CNN desde cero no superó a la regresión logística.** Ninguna de sus 30 semillas alcanza el $F_1$ de la referencia (la mejor, 0,837, queda al nivel de 0,838), con 93 veces más parámetros. Su media es 8,7 puntos inferior y su variabilidad es enorme: 3 semillas colapsaron ($F_1 < 0{,}5$) mientras que 17 de 30 superaron 0,80.
-2. **Los colapsos coinciden con paradas tempranas prematuras.** Las semillas 4 y 10 pararon en la época 6 con su mejor época en la 2, y la 15 paró en la 8 con su mejor época en la 4. Con paciencia 4 y una validación muy ruidosa al comienzo (en la semilla 0, el $F_1$ de validación cae de 0,25 a 0,10 en la época 3 y se recupera después), la parada temprana corta corridas que aún no han despegado. Además, 14 de las 30 corridas lograron su mejor época en la última (la 15): el techo de épocas también limita.
+1. **La CNN desde cero no superó a la regresión logística.** Ninguna de sus 30 semillas alcanza el $F_1$ de la referencia (la mejor, 0,837, queda al nivel de 0,838), con 93 veces más parámetros. Su media es 8,7 puntos inferior y su variabilidad es enorme: 3 semillas colapsaron ($F_1 < 0{,}5$: semillas 15, 4 y 10) y una cuarta cayó a 0,540 (semilla 9), mientras que 17 de 30 superaron 0,80.
+2. **Los colapsos coinciden con paradas tempranas prematuras.** Las semillas 4 y 10 pararon en la época 6 con su mejor época en la 2, la 15 paró en la 8 con su mejor época en la 4, y la 9 (la cuarta, con $F_1$ de 0,540) paró en la 9 con su mejor época en la 5. Con paciencia 4 y una validación muy ruidosa al comienzo (en la semilla 0, el $F_1$ de validación cae de 0,25 a 0,10 en la época 3 y se recupera después), la parada temprana corta corridas que aún no han despegado. Además, 14 de las 30 corridas lograron su mejor época en la última (la 15): el techo de épocas también limita.
 3. **La búsqueda fue poco informativa para la CNN**: el $F_1$ de validación a 8 épocas estuvo entre 0,33 y 0,60, mientras que el modelo final llegó a 0,71 de media. **Estas conclusiones valen para este presupuesto (8 configuraciones, 8 y 15 épocas) y no para las CNN en general.**
 4. **El transfer sí aportó**: +10,6 puntos de $F_1$ macro sobre la referencia, las 30 semillas quedan por encima de ella y su desviación es 14 veces menor que la de la CNN (0,010 frente a 0,137). Cuesta 4 117 veces más parámetros entrenables, pero una corrida tarda 70 s en GPU.
 5. **Asimetría de la comparación**: la referencia usa características preentrenadas en ImageNet (Deng et al., 2009) y la CNN no, así que la comparación mide el valor del preentrenamiento tanto como el de la arquitectura.
@@ -156,7 +156,7 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 **Cómo validarlo antes de implementar.**
 
-1. **Reunir un conjunto local etiquetado**, con consentimiento informado y cumpliendo la normativa colombiana de protección de datos personales [PENDIENTE: citar la norma desde su fuente oficial], que cubra rutas, horarios (día, noche, lluvia), tipos de bus y conductores distintos. Con unos 200 ejemplos por clase, el intervalo del 95 % de una exactitud cercana a 0,9 mide ±4 puntos, un tamaño razonable para comparar.
+1. **Reunir un conjunto local etiquetado**, con consentimiento informado y cumpliendo la normativa colombiana de protección de datos personales (Congreso de Colombia, 2012), que cubra rutas, horarios (día, noche, lluvia), tipos de bus y conductores distintos. Con unos 200 ejemplos por clase, el intervalo del 95 % de una exactitud cercana a 0,9 mide ±4 puntos, un tamaño razonable para comparar.
 2. **Particionar por conductor y por vehículo**, no por imagen, para medir la generalización real y no el reconocimiento de escenas.
 3. **Evaluar por estrato** (día y noche, tipo de vehículo, cámara) y reportar $F_1$ por clase y falsas alarmas y distracciones no detectadas por cada 1 000 imágenes.
 4. **Probar el volteo horizontal** y, si ayuda, incluirlo en el entrenamiento; ajustar con datos locales y recalibrar el umbral con la prevalencia local.
@@ -168,7 +168,7 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 ## 7. Discusión: qué aportó la red frente a la referencia
 
 - **Métricas.** La regresión logística (0,838) supera en media a la CNN desde cero (0,751) y queda 10,6 puntos por debajo del transfer (0,944).
-- **Variabilidad entre semillas.** La CNN es muy inestable (desviación 0,137; 3 colapsos) y el transfer es estable (0,010).
+- **Variabilidad entre semillas.** La CNN es muy inestable (desviación 0,137; 3 colapsos y una cuarta semilla en 0,540) y el transfer es estable (0,010).
 - **Costo de cómputo.** La referencia entrena en segundos sobre características ya extraídas; la CNN es la más lenta por parámetro útil (97 s por corrida en promedio); el transfer necesita más memoria, pero entrena más rápido (70 s por corrida).
 - **Interpretabilidad.** La regresión logística es lineal sobre descriptores fijos, pero no ofrece mapas espaciales; el transfer admite Grad-CAM (véase `resultados_parteB.md`, Sección 4).
 - **Consecuencias para el negocio.** Para una alerta en cabina, el transfer justifica su complejidad por desempeño y estabilidad, pero la CNN pequeña no justifica la suya con este presupuesto de entrenamiento: un modelo lineal sobre características preentrenadas es mejor y casi gratuito de entrenar.
@@ -211,7 +211,7 @@ El diagrama de cajas con las 30 semillas y la referencia está en `figuras/compa
 
 ## 10. Uso de IA
 
-Se utilizó un asistente de IA (Claude) como apoyo en la implementación, la depuración, el análisis y la redacción de esta parte del módulo: scripts de extracción de características, regresión logística, verificación de fuga y figuras (`caracteristicas.py`, `referencia_logreg.py`, `verificar_fuga.py`, `figuras_parteA.py`, `figuras_comparacion.py`), análisis de los resultados y borradores de texto. [PENDIENTE: listar los principales prompts literales y discutir su impacto, incluyendo los errores que el asistente cometió y cómo se detectaron (Sección 9).]
+Se utilizó un asistente de IA (Claude) como apoyo en la implementación, la depuración, el análisis y la redacción de esta parte del módulo: scripts de extracción de características, regresión logística, verificación de fuga y figuras (`caracteristicas.py`, `referencia_logreg.py`, `verificar_fuga.py`, `figuras/figuras_comparacion.py`, `src/figuras.py`), análisis de los resultados y borradores de texto. [PENDIENTE: listar los principales prompts literales y discutir su impacto, incluyendo los errores que el asistente cometió y cómo se detectaron (Sección 9).]
 
 Las cifras de este documento provienen de los archivos generados en `resultados/` por los scripts del repositorio. La hipótesis de la Sección 2.2 se formuló a partir del formato de los archivos y de la descripción pública de la competencia, y está marcada como no demostrada.
 
@@ -224,6 +224,8 @@ Afridi, A. S., Kafy, A., Moon, N. N., & Shakil, M. S. (2025). A multi-class driv
 Afridi, A. S., Kafy, A., Moon, N. N., & Shakil, M. S. (2025). *Multi-class driver behavior image dataset* (Version 3) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.14908802
 
 Afridi, A. S., Kafy, A., Moon, N. N., & Shakil, M. S. (2024). *Multi-Class Driver Behavior Image Dataset* (Version 1) [Conjunto de datos]. Mendeley Data. https://doi.org/10.17632/mzb4b6dff3.1
+
+Congreso de Colombia. (2012, 17 de octubre). *Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales*. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
 
 Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. En *2009 IEEE Conference on Computer Vision and Pattern Recognition* (pp. 248–255). IEEE. https://doi.org/10.1109/CVPR.2009.5206848
 

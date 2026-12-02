@@ -19,6 +19,8 @@ def precision_recall_ndcg(
     test: pd.DataFrame,
     destination_ids: list[int],
     k_values: list[int],
+    positive_threshold: float = 4.0,
+    cold_threshold: int = 2,
 ) -> tuple[dict, pd.DataFrame, dict]:
     seen = defaultdict(set)
     for frame in (train, val):
@@ -26,7 +28,7 @@ def precision_recall_ndcg(
             seen[row.UserID].add(row.DestinationID)
     relevant = defaultdict(set)
     for row in test.itertuples(index=False):
-        if row.rating >= 4:
+        if row.rating >= positive_threshold:
             relevant[row.UserID].add(row.DestinationID)
 
     max_k = max(k_values)
@@ -62,7 +64,7 @@ def precision_recall_ndcg(
                 "train_interactions": train_counts.get(user_id, 0),
             }
             rows.append(row)
-            if train_counts.get(user_id, 0) <= 2:
+            if train_counts.get(user_id, 0) <= cold_threshold:
                 cold_rows.append(row)
             else:
                 warm_rows.append(row)

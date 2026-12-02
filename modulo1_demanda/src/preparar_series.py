@@ -1,6 +1,7 @@
 """Prepara series diarias por ruta (contratos 1 y 2) desde el CSV crudo de despachos.
 
-Uso: python modulo1_demanda/src/preparar_series.py [--config config/datos.yaml] [--csv RUTA]
+Uso: python modulo1_demanda/src/preparar_series.py [--config config/datos.yaml] [--csv RUTA] [--set clave=valor ...]
+(todos los parámetros están en config/datos.yaml; p. ej. --set n_rutas=15 --set salida=data/processed_demo)
 """
 import argparse
 import json
@@ -12,9 +13,12 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pacsv
-import yaml
+import sys
 
 RAIZ_MOD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun_parteB as C  # noqa: E402
+
 RAIZ_REPO = RAIZ_MOD.parent
 
 
@@ -57,7 +61,7 @@ def agregar_csv(csv_path, umbral_atipico):
     return df.drop(columns="dia"), stats
 
 
-def marcar_incompletos(total, umbral, ventana, max_iter=50):
+def marcar_incompletos(total, umbral, ventana, max_iter=50, min_periodos=7):
     """Marca días incompletos: total < umbral * mediana móvil centrada de `ventana` días.
 
     La mediana se calcula solo con días aún no marcados y se itera hasta converger (así un hueco
@@ -67,7 +71,7 @@ def marcar_incompletos(total, umbral, ventana, max_iter=50):
     """
     flag = total < umbral * total.median()
     for _ in range(max_iter):
-        ref = total.where(~flag).rolling(ventana, center=True, min_periods=7).median().ffill().bfill()
+        ref = total.where(~flag).rolling(ventana, center=True, min_periods=min_periodos).median().ffill().bfill()
         nuevo = flag | (total < umbral * ref)
         if nuevo.equals(flag):
             break
@@ -101,12 +105,12 @@ def leer_divipola(path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(RAIZ_MOD / "config" / "datos.yaml"))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--csv", default=None, help="CSV de transporte (sobreescribe la config)")
+    C.anadir_args_comunes(ap)
     a = ap.parse_args()
     t0 = time.time()
-    cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
+    cfg = C.cargar_configs("preparar_series", a.set, None, RAIZ_MOD, a.config)["datos"]
     csv = _ruta(a.csv or cfg["csv_transporte"], RAIZ_REPO)
     salida = _ruta(cfg["salida"], RAIZ_MOD)
     salida.mkdir(parents=True, exist_ok=True)
@@ -118,7 +122,8 @@ def main():
     # --- días incompletos (nivel global) ---
     fechas = pd.date_range(df["fecha"].min(), df["fecha"].max(), freq="D")
     total = df.groupby("fecha")["despachos"].sum().reindex(fechas, fill_value=0.0)
-    flag, _ = marcar_incompletos(total, cfg["umbral_incompleto"], cfg["ventana_mediana"])
+    flag, _ = marcar_incompletos(total, cfg["umbral_incompleto"], cfg["ventana_mediana"], cfg["max_iter_incompletos"],
+                                 cfg["min_periodos_mediana"])
     inc = list(flag[flag].index)
     print(f"Días marcados incompletos ({len(inc)}):")
     i = 0
@@ -160,7 +165,8 @@ def main():
     u = cfg.get("umbral_corte_ruta", 0.15)
     s = s.sort_values(["ruta_id", "fecha"]).reset_index(drop=True)
     ref = (s["pasajeros_crudo"].where(~s["dia_incompleto"])
-           .groupby(s["ruta_id"]).transform(lambda x: x.shift(1).rolling(28, min_periods=7).median()))
+           .groupby(s["ruta_id"]).transform(lambda x: x.shift(1).rolling(cfg["ventana_corte_ruta"],
+                                                    min_periods=cfg["min_periodos_corte_ruta"]).median()))
     corte = (~s["dia_incompleto"]) & ref.notna() & (s["pasajeros_crudo"] < u * ref)
     s["corte_ruta"] = corte
     s["dia_incompleto"] = s["dia_incompleto"] | corte
@@ -171,7 +177,7 @@ def main():
     s["pasajeros"] = s["pasajeros_crudo"].where(~s["dia_incompleto"], np.nan)
     s["despachos"] = s["despachos"].where(~s["dia_incompleto"], np.nan)
     s = s[["ruta_id", "fecha", "pasajeros", "despachos", "pasajeros_crudo", "dia_incompleto", "corte_ruta"]]
-    s.to_parquet(salida / "series_diarias.parquet", index=False)
+    s.to_parquet(salida / f"series_diarias{a.sufijo or ''}.parquet", index=False)
 
     # --- contrato 2 ---
     div = leer_divipola(_ruta(cfg["csv_divipola"], RAIZ_REPO))
@@ -192,7 +198,7 @@ def main():
                           tiene_regreso=reg in todas, ruta_regreso_id=reg if reg in todas else None,
                           evaluar=rid in evaluables))
     rutas = pd.DataFrame(filas)
-    rutas.to_parquet(salida / "rutas.parquet", index=False)
+    rutas.to_parquet(salida / f"rutas{a.sufijo or ''}.parquet", index=False)
 
     # --- resumen ---
     resumen = dict(
@@ -216,7 +222,7 @@ def main():
         nota_atipicos="Solo se cuentan y reportan; no se recortan.",
         umbral_incompleto=cfg["umbral_incompleto"],
     )
-    json.dump(resumen, open(salida / "resumen_datos.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    json.dump(resumen, open(salida / f"resumen_datos{a.sufijo or ''}.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f"Despachos con 0 pasajeros: {st['n_cero']:,}; PASAJEROS > {cfg['umbral_atipico_pasajeros']}: "
           f"{st['n_atipicos']:,} (máx {st['max_pasajeros']:.0f}); nulos: {st['n_nulos']}")
     pd.set_option("display.width", 200)

@@ -54,8 +54,8 @@ def main():
                     t0 = time.time()
                     modelo, info = en.entrenar(cfg, tr, va, verbose=False)
                     pred = en.predecir(modelo, dr.ejemplos_en_origenes(panel, cfg["L"], origenes), m)
-                    met = M.resumen_por_horizonte(pred, esc_m, [(1, 7), (8, 14), (15, 30)], cfg["tau"])
-                    g = met[(met.ruta_id == "TODAS") & (met.bloque == "h1-30")].iloc[0]
+                    met = M.resumen_por_horizonte(pred, esc_m, None, cfg["tau"])
+                    g = met[(met.ruta_id == "TODAS") & (met.bloque == f"h1-{cfg['H']}")].iloc[0]
                     filas.append(dict(bloque=bloque, modelo=m, salida=sal, perdida=per, MAE=g.MAE, MASE=g.MASE,
                                       cobertura=g.cobertura, pinball=g.pinball, epoca=info["mejor_epoca"],
                                       n_train=info["n_train"], seg=round(time.time() - t0, 1)))

@@ -1,3 +1,12 @@
+# =============================================================================
+# config/mejor_transfer.yaml - Mejor configuracion de Transfer Learning encontrada por Optuna TPE
+# (la reescribe src/busqueda.py; en --demo escribe en resultados/demo/ y NO toca este archivo).
+# Sobrescribe los valores base de modelos.yaml (transfer_learning). Parametros:
+#   cada clave = hiperparametro final de la red (ver modelos.yaml para significado, rango y defecto).
+# Cambio sin editar codigo (no modifica este archivo, solo la corrida):
+#   python modulo2_conduccion/src/semillas.py --familia transfer --demo --set transfer.dropout=0.4
+#   python modulo2_conduccion/ejecutar_parteB.py --demo --set transfer.lr_head=0.003
+# =============================================================================
 backbone: resnet18
 unfreeze_blocks: 2
 dropout: 0.218456079008858

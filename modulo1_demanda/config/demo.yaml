@@ -1,0 +1,25 @@
+# =====================================================================================================
+# demo.yaml - modo demostración de ejecutar_parteB.py --demo (< 2 min; escribe SOLO archivos *_demo*)
+# =====================================================================================================
+# La demo recorta lo costoso (pocas semillas y épocas, figuras solo de la demo) y no toca los resultados finales:
+# todo va a resultados/*_demo*, modelos/*_demo* y resultados/figuras_demo/. Ejemplos:
+#   python modulo1_demanda/ejecutar_parteB.py --demo
+#   python modulo1_demanda/ejecutar_parteB.py --demo --familia rnn --set demo.n_semillas=2
+#   python modulo1_demanda/ejecutar_parteB.py --demo --busqueda          # añade una búsqueda de 2 trials
+#   (los parámetros de modelado/operación se cambian con --set clave=valor, ver config/*.yaml)
+#
+# PARÁMETRO          QUÉ HACE                                                    VALORES / RANGO    DEFECTO
+# demo.n_semillas    semillas de la red en la demo                               entero >= 1        3
+# demo.max_epocas    épocas máximas de la red en la demo                         entero >= 1        6
+# demo.n_trials      trials de la búsqueda de la demo (con --busqueda)           entero >= 1        2
+# demo.sufijo        sufijo de los archivos de la demo                           texto              _demo
+# demo.figuras       figuras de la demo (claves de figuras_parteB --solo)        lista              [pronostico, error_horizonte, arquitectura, curvas, q3]
+# demo.por_ruta      figura por ruta en la demo                                  true | false       false
+# =====================================================================================================
+demo:
+  n_semillas: 3         # semillas de la demo
+  max_epocas: 6         # épocas máximas de la demo
+  n_trials: 2           # trials de la búsqueda de la demo
+  sufijo: _demo         # sufijo de salida
+  figuras: [pronostico, error_horizonte, arquitectura, curvas, q3]   # figuras generadas
+  por_ruta: false       # sin figura por ruta

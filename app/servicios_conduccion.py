@@ -59,8 +59,8 @@ _cache: dict = {}
 
 def _cfg():
     if "cfg" not in _cache:
-        cfg_datos, _, cfg_alertas = C.cargar_configs(RAIZ_M2)
-        _cache["cfg"] = (cfg_datos, cfg_alertas)
+        cfg = C.cargar_cfg(RAIZ_M2)
+        _cache["cfg"] = (cfg["datos"], cfg["alertas"])
     return _cache["cfg"]
 
 

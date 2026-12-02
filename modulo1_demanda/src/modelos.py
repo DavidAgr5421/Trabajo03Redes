@@ -21,9 +21,13 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-_B_MU = math.log(math.e - 1.0)   # softplus(b)=1  -> mu inicial = escala
-_B_Q = math.log(math.exp(0.5) - 1.0)  # softplus=0.5 -> q inicial = mu + 0.5 escala
-_B_QR = math.log(math.exp(0.3) - 1.0)  # relativa: q inicial = mu + 0.3 base
+
+def _inv_softplus(v):
+    """b tal que softplus(b) = v (inicializaciones de la capa de salida; v en config/redes.yaml)."""
+    return math.log(math.exp(v) - 1.0)
+
+
+ACTIVACIONES = {"relu": nn.ReLU, "tanh": nn.Tanh, "gelu": nn.GELU}
 
 
 class _Base(nn.Module):
@@ -31,6 +35,10 @@ class _Base(nn.Module):
         super().__init__()
         self.H = dims["H"]
         self.relativa = cfg.get("salida", "relativa") == "relativa"
+        self.cfg = cfg
+        self.piso_base = float(cfg.get("piso_base", 0.05))
+        self.rango = float(cfg.get("rango_residual", 3.0))
+        self.eps_mu = float(cfg.get("epsilon_mu", 1e-3))
         if self.relativa:
             # posiciones (en la ventana de L dias, ultima = T) de los 4 ultimos mismos-dia-de-semana de T+h
             L, H = cfg["L"], dims["H"]
@@ -48,38 +56,38 @@ class _Base(nn.Module):
         self.emb = nn.Embedding(n_rutas, cfg["dim_embedding_ruta"])
         self.log_alpha = nn.Embedding(n_rutas, 1) if cfg["perdida"] == "negbin" else None
         if self.log_alpha is not None:
-            nn.init.constant_(self.log_alpha.weight, math.log(0.2))
+            nn.init.constant_(self.log_alpha.weight, math.log(float(cfg.get("alpha_inicial", 0.2))))
 
     def _cabeza(self, d_in, capas, unidades, dropout):
         mods, d = [], d_in
         for _ in range(capas):
-            mods += [nn.Linear(d, unidades), nn.ReLU(), nn.Dropout(dropout)]
+            mods += [nn.Linear(d, unidades), ACTIVACIONES[self.cfg.get("activacion", "relu")](), nn.Dropout(dropout)]
             d = unidades
         self.mlp = nn.Sequential(*mods)
         self.salida = nn.Linear(d, 2 * self.H)
         with torch.no_grad():
             if self.relativa:
-                self.salida.weight.mul_(0.1)
+                self.salida.weight.mul_(float(self.cfg.get("escala_init_salida", 0.1)))
                 self.salida.bias[:self.H] = 0.0
-                self.salida.bias[self.H:] = _B_QR
+                self.salida.bias[self.H:] = _inv_softplus(float(self.cfg.get("q_inicial_rel", 0.3)))
             else:
-                self.salida.bias[:self.H] = _B_MU
-                self.salida.bias[self.H:] = _B_Q
+                self.salida.bias[:self.H] = _inv_softplus(float(self.cfg.get("mu_inicial_abs", 1.0)))
+                self.salida.bias[self.H:] = _inv_softplus(float(self.cfg.get("q_inicial_abs", 0.5)))
 
     def _base(self, xp, escala):
         """Naive estacional (B,H) en escala real a partir de la ventana de entrada."""
         v = torch.expm1(xp[:, :, 0])[:, self.pos_base]            # (B,H,4)
         m = (v * self.val_base).sum(-1) / self.val_base.sum(-1)
-        return torch.maximum(m * escala, 0.05 * escala)
+        return torch.maximum(m * escala, self.piso_base * escala)
 
     def _salidas(self, h, ruta, escala, xp):
         o = self.salida(self.mlp(h))
         if self.relativa:
             base = self._base(xp, escala)
-            mu = base * torch.exp(3.0 * torch.tanh(o[:, :self.H] / 3.0)) + 1e-3
+            mu = base * torch.exp(self.rango * torch.tanh(o[:, :self.H] / self.rango)) + self.eps_mu
             q = mu + base * F.softplus(o[:, self.H:])
         else:
-            mu = F.softplus(o[:, :self.H]) * escala + 1e-3
+            mu = F.softplus(o[:, :self.H]) * escala + self.eps_mu
             q = mu + F.softplus(o[:, self.H:]) * escala
         alpha = torch.exp(self.log_alpha(ruta)) if self.log_alpha is not None else None
         return mu, q, alpha

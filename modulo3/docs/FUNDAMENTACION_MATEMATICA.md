@@ -107,9 +107,14 @@ La entropía cruzada binaria es:
 
 \[
 \mathcal L
-=-\sum_{(u,i)}\left[y_{ui}\log\sigma(s_{ui})
-(1-y_{ui})\log(1-\sigma(s_{ui}))\right].
+=-\frac{1}{|\mathcal D|}\sum_{(u,i)\in\mathcal D}\left[y_{ui}\log\sigma(s_{ui})
++(1-y_{ui})\log(1-\sigma(s_{ui}))\right],
 \]
+
+donde \(\mathcal D\) es el conjunto de ejemplos de entrenamiento (positivos y
+negativos). `BCEWithLogitsLoss` usa por defecto la media sobre los ejemplos
+(`reduction='mean'`), por eso aparece el factor \(1/|\mathcal D|\); la versión
+con suma solo difiere en una constante.
 
 `BCEWithLogitsLoss` aplica algebraicamente esta pérdida con el logit, evitando
 la evaluación numéricamente inestable de una sigmoide separada.
@@ -144,8 +149,14 @@ Para reales relevantes \(R_u\) y ranking \(\pi_u(K)\):
 \]
 
 \[
-\text{NDCG}@K=\frac{\text{DCG}@K}{\min(|R_u|,K)\text{sum over ideal ranks}}.
+\text{IDCG}@K=\sum_{j=1}^{\min(|R_u|,K)}\frac{1}{\log_2(j+1)},
+\qquad
+\text{NDCG}@K=\frac{\text{DCG}@K}{\text{IDCG}@K},
 \]
+
+con \(\text{NDCG}@K=0\) cuando \(\text{IDCG}@K=0\) (usuario sin relevantes). El
+IDCG es el DCG del ranking ideal, que coloca los \(\min(|R_u|,K)\) elementos
+relevantes en las primeras posiciones (Järvelin & Kekäläinen, 2002).
 
 La implementación usa relevancia binaria.
 
@@ -155,3 +166,5 @@ La cobertura es:
 \text{Coverage}@K =
 \frac{|\bigcup_u\pi_u(K)|}{|I|}.
 \]
+
+Fe de erratas: en la entropía cruzada binaria (Sección 6) faltaba el signo "+" entre los dos términos y se agregó el promedio \(1/|\mathcal D|\) que implementa `BCEWithLogitsLoss` (reducción por defecto `mean`); en la Sección 8 el denominador del NDCG estaba escrito de forma incompleta y se definió IDCG@K = suma de 1/log2(j+1) para j = 1..min(|R_u|,K), igual que en `src/evaluation.py` y que Järvelin y Kekäläinen (2002). Se eliminó además una fórmula de cobertura repetida.

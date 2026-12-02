@@ -1,5 +1,45 @@
+# =====================================================================================================
+# operacion.yaml - parámetros operativos: del pronóstico de pasajeros a despachos, vehículos y conductores
+# =====================================================================================================
+# Lo leen valor_pronostico.py (Pregunta 3) y dimensionamiento.py (Preguntas 1, 2 y 4). Cambiar sin editar código:
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set ocupacion_objetivo=0.7
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set personal.ausentismo=0.1 --set velocidad_media_kmh=45
+#   python modulo1_demanda/src/dimensionamiento.py --set clases_vehiculo.bus=44 --set factor_demanda=1.1
+#   python modulo1_demanda/src/valor_pronostico.py --set q3.cuantil_col=q90 --set costos.costo_vehiculo_dia_sobrante=5
+#
+# PARÁMETRO                              QUÉ HACE                                        VALORES / RANGO       DEFECTO
+# clases_vehiculo.<clase>                sillas de una clase de vehículo (editar las existentes)  enteros > 0   bus 40, microbus_grande 19,
+#                                        p. ej. --set clases_vehiculo.bus=44                                     microbus 12
+# asignacion_clase.criterio              cómo se elige la clase de cada ruta            menor_clase_que_cubre | fija   menor_clase_que_cubre
+# asignacion_clase.clase_por_defecto     clase si criterio=fija                         nombre de clase       bus
+# asignacion_clase.por_ruta.<id>         excepción por ruta (--set asignacion_clase.por_ruta.11001-76001=bus)   {}
+# ocupacion_objetivo                     fracción de sillas que se planea ocupar        (0, 1]                0.85
+# velocidad_media_kmh                    velocidad media (ciclo = 2*dist/vel + alist.)  > 0                   55
+# alistamiento_terminal_h                horas de alistamiento por extremo              >= 0                  0.5
+# horas_operacion_dia                    horas de operación diaria de terminales        > 0                   18
+# factor_demanda                         multiplica la demanda pronosticada             > 0                   1.0
+# acoplar_sentidos                       A->B y B->A forman un corredor (flota común)   true | false          true
+# costos.costo_pasajero_no_atendido      c_u (costo relativo por pasajero sin silla)    > 0                   1.0
+# costos.costo_vehiculo_dia_sobrante     c_v (por vehículo-día sobrante)                >= 0                  10.0
+# costos.rejilla_razon_cv_cu             razones c_v/c_u del análisis de sensibilidad   lista de números      [0.1 .. 20]
+# personal.jornada_semanal_h             horas semanales (informativo; CST/Ley 2101)    número                42
+# personal.jornada_diaria_h              horas por turno de conductor (dimensionam.)   > 0                   7
+# personal.jornada_conductor_h           jornada con la que se calculó la Pregunta 3    > 0                   8
+# personal.dias_laborables_semana        días trabajados por semana (descanso = 7/d)    (0, 7]                6
+# personal.umbral_segundo_conductor_h    horas de recorrido desde las que hay 2 cond.   > 0                   8
+# personal.ausentismo                    fracción de ausentismo (vacaciones, incap.)    [0, 1)                0.08
+# q3.cuantil_col                         columna de cuantil de las predicciones (Q3)    q90 | q80 ...         q90
+# q3.red                                 forzar familia de red en Q3/dimensionamiento   null | mlp | rnn      null (la de menor MAE)
+# q3.referencia                          forzar la referencia en Q3                     null | naive_estacional | regresion_poisson   null
+# sensibilidad.factores_demanda          factores de demanda del análisis (P2)          lista de números      [0.8 .. 1.2]
+# sensibilidad.variaciones               variaciones relativas de ocupación, capacidad, lista de números      [-0.2,-0.1,0.1,0.2]
+#                                        horas y velocidad
+# sensibilidad.dias_horizonte            días de pronóstico que se dimensionan          entero                30
+# temporada_alta                         ventanas de temporada alta (P4): lista de      lista de dicts        3 ventanas (San José,
+#                                        {nombre, inicio, fin, referencia_inicio}                             Semana Santa)
+# =====================================================================================================
 # Parámetros operativos para traducir el pronóstico de pasajeros a despachos, vehículos y conductores
-# (Preguntas de negocio 1 a 4 del Módulo 1). Todo es editable aquí o por CLI (--ocupacion, --config) sin tocar código.
+# (Preguntas de negocio 1 a 4 del Módulo 1). Todo es editable aquí o por CLI (--set clave=valor) sin tocar código.
 # Fuentes primarias consultadas en el Gestor Normativo de Función Pública (ver docs y reporte, sección Referencias).
 
 clases_vehiculo:            # sillas por clase de vehículo
@@ -43,3 +83,21 @@ personal:
   # No se encontró una tasa oficial de ausentismo laboral en Colombia (DANE, MinTrabajo, Supertransporte):
   # es un SUPUESTO declarado (incluye vacaciones e incapacidades) y se analiza en sensibilidad.
   ausentismo: 0.08
+
+factor_demanda: 1.0         # multiplica la demanda pronosticada (dimensionamiento.py; sensibilidad aparte)
+acoplar_sentidos: true      # A->B y B->A comparten flota (corredor); false = cada ruta dirigida aislada
+
+q3:                         # Pregunta 3 (valor_pronostico.py)
+  cuantil_col: q90          # columna de cuantil de las predicciones (nombre q90 aunque tau cambie)
+  red: null                 # null = red de menor MAE medio en prueba; o mlp | rnn
+  referencia: null          # null = referencia de menor MAE; o naive_estacional | regresion_poisson
+
+sensibilidad:               # análisis de sensibilidad (dimensionamiento.py)
+  factores_demanda: [0.8, 0.9, 1.0, 1.1, 1.2]   # factores de demanda
+  variaciones: [-0.2, -0.1, 0.1, 0.2]           # variaciones relativas de ocupación/capacidad/horas/velocidad
+  dias_horizonte: 30                            # (informativo) días del pronóstico dimensionado
+
+temporada_alta:             # Pregunta 4: ventana de temporada alta vs ventana normal previa de igual longitud
+  - {nombre: "puente San José, semana 17-23 mar 2026 vs 10-16 mar", inicio: "2026-03-17", fin: "2026-03-23", referencia_inicio: "2026-03-10"}
+  - {nombre: "puente San José, solo sáb-lun 21-23 mar vs sáb-lun 14-16 mar", inicio: "2026-03-21", fin: "2026-03-23", referencia_inicio: "2026-03-14"}
+  - {nombre: "inicio Semana Santa (dom-mar 29-31 mar; horizonte termina el 31) vs dom-mar 15-17 mar", inicio: "2026-03-29", fin: "2026-03-31", referencia_inicio: "2026-03-15"}

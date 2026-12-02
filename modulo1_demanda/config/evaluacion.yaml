@@ -1,17 +1,70 @@
+# =====================================================================================================
+# evaluacion.yaml - particiones de evaluación, horizonte, métricas y modelos de referencia (Parte B)
+# =====================================================================================================
+# Se lee en: referencias.py, semillas.py, busqueda.py, entrenar.py, tabla_comparacion.py,
+# valor_pronostico.py, dimensionamiento.py, descriptivo.py, figuras_parteB.py.
+# Cambiar un valor SIN editar código (clave con puntos para anidados; valor interpretado como YAML):
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set tau=0.8
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set prueba.primer_origen=2026-02-15
+#   python modulo1_demanda/src/referencias.py --set referencias.alpha=0.3 --set referencias.buscar=false
+#
+# PARÁMETRO                       QUÉ HACE                                         VALORES / RANGO         DEFECTO
+# horizonte                       días pronosticados (T+1..T+H). La red usa H      entero >= 1             30
+#                                 (mejor_*.yaml); si no se fija H aparte, H=horizonte
+# origen_dia_semana               día de la semana de los orígenes rodantes        0=lun ... 6=dom         6
+# validacion.horizonte_desde      el horizonte T+1..T+H debe caer dentro de        fecha AAAA-MM-DD        2025-09-01
+# validacion.horizonte_hasta      [desde, hasta] (bloque de validación)            fecha AAAA-MM-DD        2025-11-29
+# prueba.primer_origen            primer origen (domingo) del bloque de prueba;    fecha AAAA-MM-DD        2026-02-08
+#                                 el último requiere T+H <= último día confiable
+# prueba.limite_retroceso         si no hay origen válido, se retrocede semana a   fecha AAAA-MM-DD        2025-06-01
+#                                 semana hasta esta fecha
+# bloques_horizonte               bloques [h_ini, h_fin] de las métricas por       lista de pares          [[1,7],[8,14],[15,30]]
+#                                 horizonte (además se reporta h1-H)
+# tau                             cuantil de la banda superior (q90 en archivos)   (0, 1)                  0.9
+# semillas                        nº de semillas de las redes (semillas.py)        entero >= 1             30
+# mase_m                          periodo del naive estacional de la escala MASE   entero >= 1             7
+# referencias.rutas_entrenamiento rutas con que se ajustan las referencias        todas | evaluacion      todas
+# referencias.L                   rezagos (días) de la regresión Poisson           entero (28)             28
+# referencias.dias_calib          días de validación interna para calibrar q90     entero >= 1             56
+# referencias.alpha               regularización L2 del PoissonRegressor           >= 0                    0.1
+# referencias.buscar              true: mini-búsqueda sobre grid_alpha x grid_L;   true | false            true
+#                                 false: usa L y alpha tal cual
+# referencias.grid_alpha          rejilla de alpha de la mini-búsqueda             lista de números        [0.001,...,1.0]
+# referencias.grid_L              rejilla de rezagos de la mini-búsqueda           lista de enteros        [14, 28]
+# referencias.max_iter            iteraciones máximas del PoissonRegressor         entero                  500
+# referencias.min_filas_ajuste    mínimo de filas para ajustar un horizonte        entero                  30
+# referencias.min_razones_factor  mínimo de razones y/yhat por ruta para su        entero                  30
+#                                 factor q90 propio (si no, el global)
+# referencias.primer_origen_naive primer índice de origen para calibrar el q90     entero                  13
+#                                 del naive estacional
+# =====================================================================================================
 # Particiones de evaluación (origen rodante semanal, pronóstico directo multi-horizonte)
-horizonte: 30
+horizonte: 30                 # días del horizonte de pronóstico
 origen_dia_semana: 6          # 0=lunes ... 6=domingo
 validacion:
   # los 30 días de horizonte (T+1..T+30) deben caer dentro de este rango (antes del hueco de reporte)
-  horizonte_desde: "2025-09-01"
-  horizonte_hasta: "2025-11-29"
+  horizonte_desde: "2025-09-01"   # inicio del rango del horizonte de validación
+  horizonte_hasta: "2025-11-29"   # fin del rango del horizonte de validación
 prueba:
-  primer_origen: "2026-02-08"
+  primer_origen: "2026-02-08"     # primer origen de prueba (domingo)
+  limite_retroceso: "2025-06-01"  # tope del retroceso semanal si no hay origen válido
   # T+30 <= último día confiable (no marcado como incompleto) de la base
-bloques_horizonte: [[1, 7], [8, 14], [15, 30]]
-tau: 0.9
-semillas: 30
+bloques_horizonte: [[1, 7], [8, 14], [15, 30]]   # bloques de horizonte de las métricas
+tau: 0.9                      # cuantil de la banda superior
+semillas: 30                  # nº de semillas de las redes en el experimento completo
+mase_m: 7                     # periodo estacional del naive que da la escala MASE
 
-# Rutas usadas para ajustar los modelos de referencia: todas (las de series_diarias) | evaluacion
+# Modelos de referencia (referencias.py): naive estacional y regresión Poisson global
 referencias:
+  # Rutas usadas para ajustar los modelos de referencia: todas (las de series_diarias) | evaluacion
   rutas_entrenamiento: todas
+  L: 28                       # rezagos (días) de la regresión Poisson (si buscar=true la búsqueda lo reemplaza)
+  dias_calib: 56              # días de validación interna para calibrar el cuantil
+  alpha: 0.1                  # regularización L2 (si buscar=true la búsqueda lo reemplaza)
+  buscar: true                # ejecutar la mini-búsqueda alpha x L
+  grid_alpha: [0.001, 0.01, 0.03, 0.1, 0.3, 1.0]   # rejilla de alpha
+  grid_L: [14, 28]            # rejilla de rezagos
+  max_iter: 500               # iteraciones máximas del ajuste
+  min_filas_ajuste: 30        # filas mínimas para ajustar un horizonte
+  min_razones_factor: 30      # razones mínimas para el factor q90 propio de una ruta
+  primer_origen_naive: 13     # índice del primer origen usado al calibrar el q90 del naive

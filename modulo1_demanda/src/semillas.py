@@ -8,11 +8,12 @@ Para cada semilla k = 0..N-1:
 Guarda resultados/pred_<familia>_semillas_prueba.parquet, resultados/semillas_<familia>.csv,
 resultados/historial_<familia>_semilla<k>.json y modelos/<familia>_final.pt/.json (semilla 0, para la app).
 
-Uso: python modulo1_demanda/src/semillas.py --familia mlp|rnn --n_semillas 30 [--demo] [--set clave=valor ...]
-(--demo: 3 semillas y max_epocas=6, para probar en < 2 min; no sobreescribe los resultados finales)
+Uso: python modulo1_demanda/src/semillas.py --familia mlp|rnn [--n_semillas 30] [--semilla_inicial 0] [--demo]
+         [--set clave=valor ...] [--config RUTA] [--sufijo _x]
+(--n_semillas por defecto = evaluacion.yaml: semillas; --demo: demo.n_semillas semillas y demo.max_epocas épocas
+(config/demo.yaml) y salida *_demo*; con --set sin --demo la salida lleva sufijo _mod; no sobreescribe resultados finales)
 """
 import argparse
-import yaml
 import json
 import sys
 import time
@@ -24,6 +25,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import datos_red as dr  # noqa: E402
+import comun_parteB as C  # noqa: E402
 import entrenar as en  # noqa: E402
 import particiones as P  # noqa: E402
 
@@ -33,25 +35,23 @@ BASE = P.RAIZ_MOD
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--familia", choices=["mlp", "rnn"], required=True)
-    ap.add_argument("--n_semillas", type=int, default=30)
+    ap.add_argument("--n_semillas", type=int, default=None, help="defecto: evaluacion.yaml -> semillas")
+    ap.add_argument("--semilla_inicial", type=int, default=0, help="primera semilla (se recorre inicial..inicial+n-1)")
     ap.add_argument("--demo", action="store_true")
-    ap.add_argument("--set", action="append", default=[], metavar="clave=valor",
-                    help="sobreescribe un hiperparámetro de config/mejor_<familia>.yaml (repetible)")
+    C.anadir_args_comunes(ap)
     a = ap.parse_args(argv)
-    n = 3 if a.demo else a.n_semillas
+    cfgs = C.cargar_configs("semillas", a.set, a.familia, BASE, a.config)
+    demo = C.leer_yaml(BASE / "config" / "demo.yaml")["demo"]
+    n = a.n_semillas or (demo["n_semillas"] if a.demo else cfgs["evaluacion"]["semillas"])
     # con --set (modificación en vivo) no se sobreescriben los resultados finales
-    suf = "_demo" if a.demo else ("_mod" if a.set else "")
+    suf = a.sufijo if a.sufijo is not None else (demo["sufijo"] if a.demo else ("_mod" if a.set else ""))
     res, mods = BASE / "resultados", BASE / "modelos"
     res.mkdir(exist_ok=True)
     mods.mkdir(exist_ok=True)
 
-    cfg0 = en.cargar_mejor(a.familia)
-    if a.demo:
-        cfg0["max_epocas"] = 6
-    for kv in a.set:
-        k, v = kv.split("=", 1)
-        cfg0[k] = yaml.safe_load(v)
-        print(f"  --set {k} = {cfg0[k]!r}")
+    cfg0 = en.sincronizar_H(cfgs["mejor"], a.set)
+    if a.demo and not any(x.split("=", 1)[0].strip() == "max_epocas" for x in a.set):
+        cfg0["max_epocas"] = demo["max_epocas"]
     etq = en.etiqueta_modelo(cfg0)
     series = pd.read_parquet(P.SERIES)
     rev = en.rutas_evaluacion(P.SERIES)
@@ -60,7 +60,7 @@ def main(argv=None):
 
     filas, preds = [], []
     t_ini = time.time()
-    for k in range(n):
+    for k in range(a.semilla_inicial, a.semilla_inicial + n):
         t0 = time.time()
         cfg = dict(cfg0, semilla=k)
         m_val, iv, pan_val = en.entrenar_validacion(cfg, series, rev, o_val)
@@ -80,14 +80,15 @@ def main(argv=None):
         with open(res / f"historial_{a.familia}_semilla{k}{suf}.json", "w", encoding="utf-8") as f:
             json.dump({"semilla": k, "validacion": iv["historial"], "mejor_epoca": iv["mejor_epoca"],
                        "mejor_paso": iv["mejor_paso"], "prueba_pasos": ip["historial"]}, f, indent=1)
-        if k == 0:
+        if k == a.semilla_inicial:
             torch.save({"state_dict": m_pru.state_dict(), "cfg": cfg, "dims": pan_pru.dims, "n_rutas": pan_pru.n_rutas,
                         "rutas": pan_pru.rutas, "fecha_corte": str(o_pru.min().date())}, mods / f"{a.familia}_final{suf}.pt")
             with open(mods / f"{a.familia}_final{suf}.json", "w", encoding="utf-8") as f:
-                json.dump({"cfg": cfg, "corte": str(o_pru.min().date()), "semilla": 0, "pasos": iv["mejor_paso"],
+                json.dump({"cfg": cfg, "corte": str(o_pru.min().date()), "semilla": k, "pasos": iv["mejor_paso"],
                            "n_parametros": ip["n_parametros"], "historial": iv["historial"]}, f, indent=1, default=str)
-        g = filas[-1][filas[-1]["bloque"] == "h1-30"].iloc[0]
-        print(f"semilla {k:2d}: prueba h1-30 MAE {g.MAE:7.1f} MASE {g.MASE:.3f} cob {g.cobertura:.3f} | "
+        etq_t = f"h1-{cfg['H']}"
+        g = filas[-1][filas[-1]["bloque"] == etq_t].iloc[0]
+        print(f"semilla {k:2d}: prueba {etq_t} MAE {g.MAE:7.1f} MASE {g.MASE:.3f} cob {g.cobertura:.3f} | "
               f"ep {iv['mejor_epoca']} pasos {iv['mejor_paso']} | {seg:.0f}s", flush=True)
 
     df = pd.concat(filas, ignore_index=True)
@@ -95,8 +96,8 @@ def main(argv=None):
     pd.concat(preds, ignore_index=True).to_parquet(res / f"pred_{a.familia}_semillas_prueba{suf}.parquet", index=False)
     print(f"\nTotal {n} semillas en {time.time() - t_ini:.0f} s ({etq}, {iv['n_parametros']} parametros)")
     for part in ("validacion", "prueba"):
-        t = df[(df.particion == part) & (df.bloque == "h1-30")]
-        print(f"[{part}] h1-30  (media ± sd, [min, max])")
+        t = df[(df.particion == part) & (df.bloque == etq_t)]
+        print(f"[{part}] {etq_t}  (media ± sd, [min, max])")
         for c in ("MAE", "RMSE", "MASE", "pinball", "cobertura"):
             print(f"  {c:9s} {t[c].mean():9.3f} ± {t[c].std():.3f}  [{t[c].min():.3f}, {t[c].max():.3f}]")
 

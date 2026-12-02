@@ -9,11 +9,11 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import comun  # noqa: E402
 
-comun.encabezado("Demanda y operación",
+comun.encabezado("1.1", "Demanda y operación",
                  "Pronóstico de pasajeros por ruta a 30 días y flota y conductores que se necesitan.")
 
 MODELOS = {"Red recurrente GRU": "rnn", "Perceptrón multicapa (MLP)": "mlp"}
-AZUL, ROJO, GRIS, NARANJA = "#1f5f8b", "#c0392b", "#7f8c8d", "#e69f00"
+NEGRO, GRIS_OSC, GRIS, GRIS_MEDIO, CLARO = "#0b0b0b", "#3a3a3a", "#6b6b6b", "#9a9a9a", "#c9d3d6"
 
 
 # ------------------------------------------------------------------ carga con caché
@@ -156,76 +156,79 @@ with tab_pron:
     base = _dimensionar(pron, ruta_id, "mu", params_base)
 
     # --------- gráfico de pronóstico
-    st.subheader("Pasajeros por día: historia reciente y pronóstico a 30 días")
+    comun.subtitulo_icono("show_chart", "Pasajeros por día: historia reciente y pronóstico a 30 días")
     h_mal = hist[~hist["confiable"]]
     f = pron
     h_ok = hist[hist["confiable"]].assign(tramo=(~hist["confiable"]).cumsum()[hist["confiable"]])  # corta la línea en los huecos
-    linea_h = alt.Chart(h_ok).mark_line(color=GRIS).encode(
+    linea_h = alt.Chart(h_ok).mark_line(color=GRIS_MEDIO, strokeWidth=1.6).encode(
         detail="tramo:N",
         x=alt.X("fecha:T", title="Fecha"), y=alt.Y("pasajeros:Q", title="Pasajeros por día"),
         tooltip=[alt.Tooltip("fecha:T", title="Fecha"), alt.Tooltip("pasajeros:Q", title="Observado", format=",.0f")])
     capas = [linea_h]
     if len(h_mal):
         franja = pd.DataFrame({"ini": h_mal["fecha"], "fin": h_mal["fecha"] + pd.Timedelta(days=1)})
-        capas.append(alt.Chart(franja).mark_rect(color=NARANJA, opacity=0.18).encode(x="ini:T", x2="fin:T"))
-    banda = alt.Chart(f).mark_area(color=AZUL, opacity=0.18).encode(x="fecha:T", y="mu:Q", y2="q90:Q")
-    l_mu = alt.Chart(f).mark_line(color=AZUL, strokeWidth=2.2).encode(
+        capas.append(alt.Chart(franja).mark_rect(color=CLARO, opacity=0.65).encode(x="ini:T", x2="fin:T"))
+    banda = alt.Chart(f).mark_area(color=GRIS_OSC, opacity=0.14).encode(x="fecha:T", y="mu:Q", y2="q90:Q")
+    l_mu = alt.Chart(f).mark_line(color=NEGRO, strokeWidth=2.6).encode(
         x="fecha:T", y="mu:Q",
         tooltip=[alt.Tooltip("fecha:T", title="Fecha"), alt.Tooltip("mu:Q", title="Pronóstico (μ)", format=",.0f"),
                  alt.Tooltip("q90:Q", title="P90", format=",.0f")])
-    l_q = alt.Chart(f).mark_line(color=ROJO, strokeDash=[5, 3]).encode(x="fecha:T", y="q90:Q")
+    l_q = alt.Chart(f).mark_line(color=GRIS_OSC, strokeWidth=1.8, strokeDash=[6, 3]).encode(x="fecha:T", y="q90:Q")
     capas += [banda, l_mu, l_q]
     if factor != 0:
         f2 = f.assign(usada=(f[col] * (1 + factor / 100)).clip(lower=0))
-        capas.append(alt.Chart(f2).mark_line(color=NARANJA, strokeDash=[2, 2], strokeWidth=2).encode(
+        capas.append(alt.Chart(f2).mark_line(color=NEGRO, strokeDash=[1, 3], strokeWidth=2.4).encode(
             x="fecha:T", y="usada:Q"))
-    st.altair_chart(alt.layer(*capas).properties(height=340).interactive(bind_y=False), width="stretch")
-    leyenda = ("Gris: pasajeros observados (últimos 120 días). Azul: pronóstico medio (μ). Rojo punteado y banda: "
-               "P90, la demanda que solo se supera 1 de cada 10 veces. Franja naranja: días sin datos confiables.")
+    comun.grafico(alt.layer(*capas).properties(height=340).interactive(bind_y=False))
+    leyenda = ("Línea gris media: pasajeros observados (últimos 120 días). Línea negra continua: pronóstico medio (μ). "
+               "Línea gris oscura de trazos y banda: P90, la demanda que solo se supera 1 de cada 10 veces. "
+               "Franja gris clara: días sin datos confiables.")
     if factor != 0:
-        leyenda += f" Naranja punteado: demanda usada con el cambio de {factor:+d} %."
+        leyenda += f" Línea negra de puntos: demanda usada con el cambio de {factor:+d} %."
     st.caption(f"Ruta {nombre_de[ruta_id]} ({info_ruta['dist_km']:.0f} km), {modelo_nombre}. " + leyenda)
 
     # --------- resultados de dimensionamiento
-    st.subheader("Flota y conductores requeridos")
+    comun.subtitulo_icono("directions_bus", "Flota y conductores requeridos")
     clase = esc["clase"].iloc[0]
     cap = int(esc["capacidad"].iloc[0])
     vueltas = int(esc["vueltas"].iloc[0])
     pico_v, pico_c = int(esc["vehiculos"].max()), int(esc["conductores"].max())
     bpico_v, bpico_c = int(base["vehiculos"].max()), int(base["conductores"].max())
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Pico de vehículos", pico_v, delta=pico_v - bpico_v, delta_color="inverse")
-    m2.metric("Pico de conductores", pico_c, delta=pico_c - bpico_c, delta_color="inverse")
-    m3.metric("Vehículos por día (promedio)", comun.fmt_dec(esc["vehiculos"].mean(), 1),
-              delta=round(esc["vehiculos"].mean() - base["vehiculos"].mean(), 1), delta_color="inverse")
-    m4.metric("Salidas por día (promedio)", comun.fmt_dec(esc["despachos"].mean(), 1),
-              delta=round(esc["despachos"].mean() - base["despachos"].mean(), 1), delta_color="inverse")
+    d_vm = round(esc["vehiculos"].mean() - base["vehiculos"].mean(), 1)
+    d_sm = round(esc["despachos"].mean() - base["despachos"].mean(), 1)
+    comun.fila_circulos([
+        (pico_v, "Pico vehículos", "negro", f"Pico de vehículos\n{comun.texto_delta(pico_v - bpico_v)}"),
+        (pico_c, "Pico conductores", "gris", f"Pico de conductores\n{comun.texto_delta(pico_c - bpico_c)}"),
+        (comun.fmt_dec(esc["vehiculos"].mean(), 1), "Vehículos / día", "claro",
+         f"Vehículos por día (promedio)\n{comun.texto_delta(d_vm)}"),
+        (comun.fmt_dec(esc["despachos"].mean(), 1), "Salidas / día", "negro",
+         f"Salidas por día (promedio)\n{comun.texto_delta(d_sm)}"),
+    ])
     st.caption(f"Vehículo asignado: {clase} de {cap} sillas · ciclo ida y regreso {esc['ciclo_h'].iloc[0]:.1f} h · "
                f"{vueltas} vuelta(s) por vehículo y día · {int(esc['turnos_por_vehiculo'].iloc[0])} turno(s) de "
-               "conductor. Las flechas comparan con el escenario base (demanda puntual y parámetros de partida). "
+               "conductor. Los triángulos comparan con el escenario base (demanda puntual y parámetros de partida). "
                "La ruta se dimensiona sola, sin acoplar la flota de su regreso.")
 
     esc_b = esc
     cv, cc = st.columns(2)
     for ct, campo, titulo in ((cv, "vehiculos", "Vehículos por día"), (cc, "conductores", "Conductores por día")):
-        barras = alt.Chart(esc_b).mark_bar(color=AZUL, opacity=0.85).encode(
+        barras = alt.Chart(esc_b).mark_bar(color=NEGRO, opacity=0.9).encode(
             x=alt.X("fecha:T", title="Fecha"), y=alt.Y(f"{campo}:Q", title=titulo),
             tooltip=[alt.Tooltip("fecha:T", title="Fecha"), alt.Tooltip(f"{campo}:Q", title=titulo),
                      alt.Tooltip("demanda:Q", title="Demanda usada", format=",.0f"),
                      alt.Tooltip("despachos:Q", title="Salidas")])
-        lin = alt.Chart(base).mark_line(color=ROJO, strokeDash=[4, 3]).encode(x="fecha:T", y=f"{campo}:Q")
+        lin = alt.Chart(base).mark_line(color=GRIS, strokeWidth=2, strokeDash=[4, 3]).encode(x="fecha:T", y=f"{campo}:Q")
         with ct:
             st.markdown(f"**{titulo}**")
-            st.altair_chart((barras + lin).properties(height=250), width="stretch")
-    st.caption("Barras: escenario elegido. Línea roja punteada: escenario base.")
+            comun.grafico((barras + lin).properties(height=250))
+    st.caption("Barras negras: escenario elegido. Línea gris de trazos: escenario base.")
 
     with st.expander("Ver tabla diaria"):
         tabla = esc[["fecha", "demanda", "despachos", "vehiculos", "conductores"]].copy()
         tabla["fecha"] = tabla["fecha"].dt.strftime("%d/%m/%Y")
         tabla["demanda"] = tabla["demanda"].round(0).astype(int)
-        st.dataframe(tabla.rename(columns={"fecha": "Fecha", "demanda": "Demanda usada", "despachos": "Salidas",
-                                           "vehiculos": "Vehículos", "conductores": "Conductores"}),
-                     hide_index=True, width="stretch")
+        comun.tabla(tabla.rename(columns={"fecha": "Fecha", "demanda": "Demanda usada", "despachos": "Salidas",
+                                          "vehiculos": "Vehículos", "conductores": "Conductores"}))
 
     with st.expander("Sensibilidad: qué parámetro mueve más la flota (pico de vehículos)"):
         sens = _sensibilidad(pron, ruta_id, col, float(ocupacion), float(jornada), ausent / 100)
@@ -240,9 +243,10 @@ with tab_pron:
         graf = alt.Chart(s).mark_bar().encode(
             y=alt.Y("Parámetro:N", title=None), x=alt.X("Cambio del pico de vehículos (%):Q"),
             yOffset="Cambio del parámetro:N",
-            color=alt.Color("Cambio del parámetro:N", legend=alt.Legend(title="Cambio")),
+            color=alt.Color("Cambio del parámetro:N", legend=alt.Legend(title="Cambio"),
+                            scale=alt.Scale(range=[NEGRO, GRIS, GRIS_MEDIO, CLARO])),
             tooltip=["Parámetro", "Cambio del parámetro", "pico_vehiculos", "Cambio del pico de vehículos (%)"])
-        st.altair_chart(graf.properties(height=330), width="stretch")
+        comun.grafico(graf.properties(height=330))
         st.caption(f"Con los parámetros actuales, el pico base es de {base_pico} vehículos. "
                    "Cada barra cambia un parámetro a la vez (±10 % y ±20 %; el cambio de demanda llega a ±20 %).")
 
@@ -250,7 +254,7 @@ with tab_pron:
 with tab_prueba:
     st.markdown(
         "Aquí se comprueba qué tan bien habría acertado el modelo en semanas ya observadas (bloque de prueba, "
-        "no usado para entrenar). Se compara el pronóstico con lo que realmente ocurrió. La banda azul clara "
+        "no usado para entrenar). Se compara el pronóstico con lo que realmente ocurrió. La banda gris clara "
         "muestra cuánto cambia el pronóstico entre 30 entrenamientos con semillas distintas (mínimo a máximo).")
     if ruta_id not in _rutas_con_prueba():
         st.info("La evaluación en prueba se hizo solo en 10 rutas de mayor tráfico. Elija otra ruta arriba "
@@ -262,20 +266,21 @@ with tab_prueba:
                              format_func=lambda d: f"{pd.Timestamp(d):%d/%m/%Y}", key="m1_origen")
         d = pp[pp["origen"] == o_sel]
         base_ch = alt.Chart(d).encode(x=alt.X("fecha:T", title="Fecha"))
-        band = base_ch.mark_area(color=AZUL, opacity=0.2).encode(
+        band = base_ch.mark_area(color=GRIS_MEDIO, opacity=0.3).encode(
             y=alt.Y("mu_min:Q", title="Pasajeros por día"), y2="mu_max:Q")
-        l_mu = base_ch.mark_line(color=AZUL, strokeWidth=2).encode(y="mu:Q")
-        l_q = base_ch.mark_line(color=ROJO, strokeDash=[5, 3]).encode(y="q90:Q")
-        l_y = base_ch.mark_line(color="#222", point=True).encode(
+        l_mu = base_ch.mark_line(color=GRIS, strokeWidth=2.8).encode(y="mu:Q")
+        l_q = base_ch.mark_line(color=GRIS_OSC, strokeWidth=1.8, strokeDash=[6, 3]).encode(y="q90:Q")
+        l_y = base_ch.mark_line(color=NEGRO, strokeWidth=1.4, point=alt.OverlayMarkDef(color=NEGRO, size=40)).encode(
             y="y:Q", tooltip=[alt.Tooltip("fecha:T", title="Fecha"), alt.Tooltip("y:Q", title="Real", format=",.0f"),
                               alt.Tooltip("mu:Q", title="Pronóstico", format=",.0f"),
                               alt.Tooltip("q90:Q", title="P90", format=",.0f"),
                               alt.Tooltip("mu_min:Q", title="Mínimo entre semillas", format=",.0f"),
                               alt.Tooltip("mu_max:Q", title="Máximo entre semillas", format=",.0f")])
-        l_n = base_ch.mark_line(color=GRIS, strokeDash=[2, 2]).encode(y="naive:Q")
-        st.altair_chart(alt.layer(band, l_n, l_mu, l_q, l_y).properties(height=340), width="stretch")
-        st.caption("Negro: real. Azul: pronóstico medio entre 30 semillas, con la banda del mínimo al máximo. "
-                   "Rojo punteado: P90. Gris punteado: referencia del mismo día en las últimas 4 semanas.")
+        l_n = base_ch.mark_line(color=GRIS_MEDIO, strokeWidth=2, strokeDash=[1, 3]).encode(y="naive:Q")
+        comun.grafico(alt.layer(band, l_n, l_mu, l_q, l_y).properties(height=340))
+        st.caption("Línea negra con puntos: real. Línea gris gruesa: pronóstico medio entre 30 semillas, con la banda gris "
+                   "clara del mínimo al máximo. Línea gris oscura de trazos: P90. Línea gris de puntos: referencia del "
+                   "mismo día en las últimas 4 semanas.")
         cobertura = float((d["y"] <= d["q90"]).mean())
         mae = float((d["y"] - d["mu"]).abs().mean())
         mae_n = float((d["y"] - d["naive"]).abs().mean())
@@ -285,7 +290,7 @@ with tab_prueba:
         k3.metric("Días en que lo real no superó el P90", f"{cobertura * 100:.0f} %",
                   help="Debería ser cercano al 90 % si la banda está bien calibrada.")
 
-    st.subheader("Comparación de métricas (rutas evaluadas, conjunto de prueba)")
+    comun.subtitulo_icono("table_chart", "Comparación de métricas (rutas evaluadas, conjunto de prueba)")
     met = _metricas()
     bloques = {"Todo el horizonte (días 1-30)": "h1-30", "Días 1-7": "h1-7", "Días 8-14": "h8-14",
                "Días 15-30": "h15-30"}
@@ -297,12 +302,8 @@ with tab_prueba:
     t["Modelo"] = t["modelo"].map(nm)
     t = t[["Modelo", "MAE", "RMSE", "MASE", "pinball", "cobertura"]].rename(
         columns={"pinball": "Pinball P90", "cobertura": "Cobertura P90"})
-    st.dataframe(t, hide_index=True, width="stretch",
-                 column_config={"MAE": st.column_config.NumberColumn(format="%.1f"),
-                                "RMSE": st.column_config.NumberColumn(format="%.1f"),
-                                "MASE": st.column_config.NumberColumn(format="%.3f"),
-                                "Pinball P90": st.column_config.NumberColumn(format="%.1f"),
-                                "Cobertura P90": st.column_config.NumberColumn(format="%.3f")})
+    comun.tabla(t, formatos={"MAE": "{:.1f}", "RMSE": "{:.1f}", "MASE": "{:.3f}", "Pinball P90": "{:.1f}",
+                             "Cobertura P90": "{:.3f}"})
     st.caption("MAE y RMSE: error en pasajeros por día (menor es mejor). MASE: error frente a la referencia ingenua. "
                "Pinball P90: calidad de la banda P90 (menor es mejor). Cobertura P90: fracción de días en que lo real "
                "quedó por debajo del P90 (ideal: 0,90). Las redes no mejoran el error medio de la referencia "

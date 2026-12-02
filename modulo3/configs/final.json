@@ -1,52 +1,441 @@
 {
+  "_documentacion": {
+    "_como_usar": "JSON no admite comentarios: esta clave documenta cada parámetro (descripción, valores posibles, valor por defecto y ejemplo por CLI). Cambie cualquiera sin editar código con --set ruta.con.puntos=valor (repetible), p. ej. python modulo3/run_project.py --mode demo --set neural.embedding_dim=16 --set \"k_values=[5,10]\". El valor se interpreta como JSON y, si falla, como texto. Las claves que empiezan por '_' se ignoran.",
+    "seed": {
+      "descripcion": "Semilla global: partición por usuario, muestreo de negativos e inicialización de Content-NCF (t-SNE tiene la suya: tsne.seed).",
+      "valores": "entero >= 0",
+      "defecto": 42,
+      "ejemplo_cli": "--set seed=7"
+    },
+    "k_values": {
+      "descripcion": "Lista de K en los que se calculan Precision@K, Recall@K y NDCG@K.",
+      "valores": "lista de enteros > 0",
+      "defecto": [5, 10, 20],
+      "ejemplo_cli": "--set \"k_values=[5,10,20,50]\""
+    },
+    "evaluation_k": {
+      "descripcion": "K de las recomendaciones mostradas: métricas de catálogo (cobertura, Gini), listas Top-N, arranque en frío y demo.",
+      "valores": "entero > 0",
+      "defecto": 10,
+      "ejemplo_cli": "--set evaluation_k=5"
+    },
+    "val_fraction": {
+      "descripcion": "Fracción de las interacciones de cada usuario que va a validación (usuarios con >= split.min_interactions_for_fractions interacciones).",
+      "valores": "número en (0,1); val+test < 1",
+      "defecto": 0.15,
+      "ejemplo_cli": "--set val_fraction=0.2"
+    },
+    "test_fraction": {
+      "descripcion": "Fracción de las interacciones de cada usuario que va a test.",
+      "valores": "número en (0,1); val+test < 1",
+      "defecto": 0.15,
+      "ejemplo_cli": "--set test_fraction=0.2"
+    },
+    "positive_rating_threshold": {
+      "descripcion": "Calificación mínima para considerar positiva una interacción: etiqueta 1 al entrenar, pérdida de validación y conjunto relevante en test/arranque en frío.",
+      "valores": "número > 0 (escala 1-5)",
+      "defecto": 4.0,
+      "ejemplo_cli": "--set positive_rating_threshold=5"
+    },
+    "split.strategy": {
+      "descripcion": "Criterio de partición. Única estrategia implementada: aleatoria por usuario con semilla fija (no temporal).",
+      "valores": "random_per_user",
+      "defecto": "random_per_user",
+      "ejemplo_cli": "--set split.strategy=random_per_user"
+    },
+    "split.min_interactions_for_val": {
+      "descripcion": "Con al menos estas interacciones el usuario aporta 1 interacción a validación (con 1 interacción todo va a train; con 2 solo hay test).",
+      "valores": "entero >= 2",
+      "defecto": 3,
+      "ejemplo_cli": "--set split.min_interactions_for_val=3"
+    },
+    "split.min_interactions_for_fractions": {
+      "descripcion": "Con al menos estas interacciones se usan val_fraction/test_fraction en lugar de 1 y 1.",
+      "valores": "entero >= 3",
+      "defecto": 4,
+      "ejemplo_cli": "--set split.min_interactions_for_fractions=4"
+    },
+    "evaluation.few_interactions_threshold": {
+      "descripcion": "Umbral de 'pocas interacciones': usuarios con <= este número de interacciones de train forman el segmento 'cold' en segments.json y se cuentan en dataset_diagnosis.json.",
+      "valores": "entero >= 0",
+      "defecto": 2,
+      "ejemplo_cli": "--set evaluation.few_interactions_threshold=3"
+    },
+    "neural.embedding_dim": {
+      "descripcion": "Dimensión d de los embeddings de usuario/destino y de la proyección de contenido (el MLP recibe 4d).",
+      "valores": "entero >= 1",
+      "defecto": 8,
+      "ejemplo_cli": "--set neural.embedding_dim=16"
+    },
+    "neural.hidden_dim": {
+      "descripcion": "Unidades de la primera capa oculta del MLP; la segunda tiene hidden_dim//2. Se ignora si hidden_layers no es null.",
+      "valores": "entero >= 1",
+      "defecto": 16,
+      "ejemplo_cli": "--set neural.hidden_dim=32"
+    },
+    "neural.hidden_layers": {
+      "descripcion": "Capas ocultas explícitas del MLP (lista de unidades). null usa [hidden_dim, hidden_dim//2].",
+      "valores": "null o lista de enteros >= 1",
+      "defecto": null,
+      "ejemplo_cli": "--set \"neural.hidden_layers=[32,16,8]\""
+    },
+    "neural.activation": {
+      "descripcion": "Función de activación del MLP y de las proyecciones de contenido.",
+      "valores": "relu | leaky_relu | tanh | gelu",
+      "defecto": "relu",
+      "ejemplo_cli": "--set neural.activation=tanh"
+    },
+    "neural.learning_rate": {
+      "descripcion": "Tasa de aprendizaje del optimizador.",
+      "valores": "número > 0",
+      "defecto": 0.001,
+      "ejemplo_cli": "--set neural.learning_rate=0.003"
+    },
+    "neural.weight_decay": {
+      "descripcion": "Regularización L2 (weight decay) del optimizador.",
+      "valores": "número >= 0",
+      "defecto": 1e-05,
+      "ejemplo_cli": "--set neural.weight_decay=0.0001"
+    },
+    "neural.dropout": {
+      "descripcion": "Probabilidad de dropout tras la primera capa oculta.",
+      "valores": "número en [0,1)",
+      "defecto": 0.2,
+      "ejemplo_cli": "--set neural.dropout=0.4"
+    },
+    "neural.optimizer": {
+      "descripcion": "Optimizador.",
+      "valores": "adam | adamw | sgd (momentum 0.9)",
+      "defecto": "adam",
+      "ejemplo_cli": "--set neural.optimizer=adamw"
+    },
+    "neural.loss": {
+      "descripcion": "Función de pérdida (entrenamiento y validación).",
+      "valores": "bce_with_logits | mse (sobre sigmoide)",
+      "defecto": "bce_with_logits",
+      "ejemplo_cli": "--set neural.loss=mse"
+    },
+    "neural.epochs": {
+      "descripcion": "Máximo de épocas de entrenamiento (early stopping puede cortar antes).",
+      "valores": "entero >= 1",
+      "defecto": 30,
+      "ejemplo_cli": "--set neural.epochs=10"
+    },
+    "neural.batch_size": {
+      "descripcion": "Tamaño de lote.",
+      "valores": "entero >= 1",
+      "defecto": 512,
+      "ejemplo_cli": "--set neural.batch_size=256"
+    },
+    "neural.negatives": {
+      "descripcion": "Número de negativos aleatorios muestreados POR USUARIO (destinos no observados, etiqueta 0).",
+      "valores": "entero >= 0",
+      "defecto": 4,
+      "ejemplo_cli": "--set neural.negatives=8"
+    },
+    "neural.patience": {
+      "descripcion": "Épocas sin mejora de la pérdida de validación antes de detener el entrenamiento.",
+      "valores": "entero >= 1",
+      "defecto": 4,
+      "ejemplo_cli": "--set neural.patience=6"
+    },
+    "neural.min_delta": {
+      "descripcion": "Mejora mínima de la pérdida de validación para considerar que hubo progreso.",
+      "valores": "número >= 0",
+      "defecto": 1e-05,
+      "ejemplo_cli": "--set neural.min_delta=0.0001"
+    },
+    "neural.device": {
+      "descripcion": "Dispositivo de cómputo.",
+      "valores": "auto (GPU si hay) | cpu | cuda",
+      "defecto": "auto",
+      "ejemplo_cli": "--set neural.device=cpu"
+    },
+    "hyperparameter_search.epochs": {
+      "descripcion": "Épocas por configuración en la búsqueda. null usa neural.epochs.",
+      "valores": "null o entero >= 1",
+      "defecto": null,
+      "ejemplo_cli": "--set hyperparameter_search.epochs=5"
+    },
+    "hyperparameter_search.seed": {
+      "descripcion": "Semilla de la búsqueda (modelo y partición). null usa seed.",
+      "valores": "null o entero >= 0",
+      "defecto": null,
+      "ejemplo_cli": "--set hyperparameter_search.seed=7"
+    },
+    "hyperparameter_search.max_configurations": {
+      "descripcion": "Evalúa solo las primeras N configuraciones de la lista. null evalúa todas.",
+      "valores": "null o entero >= 1",
+      "defecto": null,
+      "ejemplo_cli": "--set hyperparameter_search.max_configurations=2"
+    },
+    "hyperparameter_search.configurations": {
+      "descripcion": "Espacio de búsqueda: lista de configuraciones; cada una puede incluir cualquier clave de 'neural'. Se edita por índice o se reemplaza la lista completa.",
+      "valores": "lista de objetos con claves de 'neural'",
+      "defecto": [
+        {"embedding_dim": 8, "hidden_dim": 16, "learning_rate": 0.001, "weight_decay": 1e-05, "batch_size": 512},
+        {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.001, "weight_decay": 1e-05, "batch_size": 512},
+        {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.0005, "weight_decay": 1e-05, "batch_size": 256}
+      ],
+      "ejemplo_cli": "--set hyperparameter_search.configurations.0.embedding_dim=32"
+    },
+    "item_knn.k": {
+      "descripcion": "Número de vecinos (destinos ya calificados por el usuario) usados para predecir cada destino.",
+      "valores": "entero >= 1",
+      "defecto": 30,
+      "ejemplo_cli": "--set item_knn.k=50"
+    },
+    "item_knn.similarity": {
+      "descripcion": "Medida de similitud entre destinos. Solo coseno está implementado.",
+      "valores": "cosine",
+      "defecto": "cosine",
+      "ejemplo_cli": "--set item_knn.similarity=cosine"
+    },
+    "popularity.count_weight": {
+      "descripcion": "Peso del número de interacciones de train en el puntaje de popularidad.",
+      "valores": "número >= 0",
+      "defecto": 0.7,
+      "ejemplo_cli": "--set popularity.count_weight=0.5"
+    },
+    "popularity.rating_weight": {
+      "descripcion": "Peso de la calificación media de train en el puntaje de popularidad.",
+      "valores": "número >= 0",
+      "defecto": 0.3,
+      "ejemplo_cli": "--set popularity.rating_weight=0.5"
+    },
+    "matrix_factorization.factors": {
+      "descripcion": "Número de factores latentes del SVD truncado (se acota a min(usuarios, destinos)-1).",
+      "valores": "entero >= 1",
+      "defecto": 20,
+      "ejemplo_cli": "--set matrix_factorization.factors=10"
+    },
+    "profile_recommendation.type_or_state_bonus": {
+      "descripcion": "Bonus sumado al puntaje de un destino cuyo tipo o estado aparece en las preferencias declaradas del usuario.",
+      "valores": "número >= 0",
+      "defecto": 2.0,
+      "ejemplo_cli": "--set profile_recommendation.type_or_state_bonus=3.0"
+    },
+    "profile_recommendation.large_group_bonus": {
+      "descripcion": "Bonus para destinos de large_group_types cuando el grupo es grande.",
+      "valores": "número >= 0",
+      "defecto": 0.5,
+      "ejemplo_cli": "--set profile_recommendation.large_group_bonus=1.0"
+    },
+    "profile_recommendation.large_group_min_size": {
+      "descripcion": "Tamaño de grupo (adultos + niños) desde el cual aplica el bonus de grupo grande.",
+      "valores": "entero >= 1",
+      "defecto": 4,
+      "ejemplo_cli": "--set profile_recommendation.large_group_min_size=3"
+    },
+    "profile_recommendation.large_group_types": {
+      "descripcion": "Tipos de destino que reciben el bonus de grupo grande (comparación en minúsculas).",
+      "valores": "lista de textos",
+      "defecto": ["nature", "adventure"],
+      "ejemplo_cli": "--set \"profile_recommendation.large_group_types=[nature,beach]\""
+    },
+    "marketing.hypothetical_rates": {
+      "descripcion": "Tasas de conversión supuestas del escenario de campaña (hipotéticas, no medidas).",
+      "valores": "lista de números en (0,1]",
+      "defecto": [0.01, 0.02, 0.05],
+      "ejemplo_cli": "--set \"marketing.hypothetical_rates=[0.01,0.03]\""
+    },
+    "marketing.campaign_destination_id": {
+      "descripcion": "Destino de la campaña. null elige el destino con mayor popularidad observada.",
+      "valores": "null o DestinationID existente",
+      "defecto": null,
+      "ejemplo_cli": "--set marketing.campaign_destination_id=25"
+    },
+    "seed_experiment.start_seed": {
+      "descripcion": "Primera semilla del experimento de variabilidad (se usan start_seed, start_seed+1, ...).",
+      "valores": "entero >= 0",
+      "defecto": 1000,
+      "ejemplo_cli": "--set seed_experiment.start_seed=2000"
+    },
+    "seed_experiment.count": {
+      "descripcion": "Número de semillas del experimento.",
+      "valores": "entero >= 1",
+      "defecto": 30,
+      "ejemplo_cli": "--set seed_experiment.count=5"
+    },
+    "seed_experiment.epochs": {
+      "descripcion": "Épocas por semilla. null usa neural.epochs.",
+      "valores": "null o entero >= 1",
+      "defecto": null,
+      "ejemplo_cli": "--set seed_experiment.epochs=5"
+    },
+    "tsne.perplexity": {
+      "descripcion": "Perplejidad de t-SNE. null la calcula como min(max_perplexity, max(min_perplexity, n_destinos//10)).",
+      "valores": "null o número > 0",
+      "defecto": null,
+      "ejemplo_cli": "--set tsne.perplexity=20"
+    },
+    "tsne.min_perplexity": {
+      "descripcion": "Cota inferior de la perplejidad automática.",
+      "valores": "entero >= 1",
+      "defecto": 5,
+      "ejemplo_cli": "--set tsne.min_perplexity=5"
+    },
+    "tsne.max_perplexity": {
+      "descripcion": "Cota superior de la perplejidad automática.",
+      "valores": "entero >= 1",
+      "defecto": 30,
+      "ejemplo_cli": "--set tsne.max_perplexity=30"
+    },
+    "tsne.seed": {
+      "descripcion": "Semilla de t-SNE.",
+      "valores": "entero >= 0",
+      "defecto": 42,
+      "ejemplo_cli": "--set tsne.seed=7"
+    },
+    "examples.num_users": {
+      "descripcion": "Usuarios de ejemplo (los primeros N) en five_user_profiles.json.",
+      "valores": "entero >= 1",
+      "defecto": 5,
+      "ejemplo_cli": "--set examples.num_users=3"
+    },
+    "demo.user_id": {
+      "descripcion": "Usuario cuya lista Top-N se muestra en la demo. null usa el primer usuario.",
+      "valores": "null o UserID existente",
+      "defecto": null,
+      "ejemplo_cli": "--set demo.user_id=12"
+    },
+    "demo.top_n": {
+      "descripcion": "Longitud de la lista Top-N de la demo. null usa evaluation_k.",
+      "valores": "null o entero >= 1",
+      "defecto": null,
+      "ejemplo_cli": "--set demo.top_n=5"
+    },
+    "demo.models": {
+      "descripcion": "Modelos que entrena y evalúa la demo (quitar modelos la acelera).",
+      "valores": "subconjunto de popularity, item_knn, matrix_factorization, content_ncf",
+      "defecto": ["popularity", "item_knn", "matrix_factorization", "content_ncf"],
+      "ejemplo_cli": "--set \"demo.models=[popularity,content_ncf]\""
+    },
+    "paths.data": {
+      "descripcion": "Carpeta con los CSV de entrada (relativa a modulo3/).",
+      "valores": "ruta",
+      "defecto": "data",
+      "ejemplo_cli": "--set paths.data=data"
+    },
+    "paths.results": {
+      "descripcion": "Carpeta de resultados finales de run_pipeline y experimentos (relativa a modulo3/).",
+      "valores": "ruta",
+      "defecto": "results",
+      "ejemplo_cli": "--set paths.results=results_prueba"
+    },
+    "paths.reports": {
+      "descripcion": "Carpeta del reporte HTML/PDF.",
+      "valores": "ruta",
+      "defecto": "reports",
+      "ejemplo_cli": "--set paths.reports=reports_prueba"
+    },
+    "paths.demo": {
+      "descripcion": "Carpeta de salidas de la demo (ignorada por git; no toca results/ final).",
+      "valores": "ruta",
+      "defecto": "results/demo_run",
+      "ejemplo_cli": "--set paths.demo=results/demo_run"
+    }
+  },
+  "_ayuda": "Configuración central del Módulo 3. Todo parámetro se cambia con --set clave.con.puntos=valor (repetible) sin editar código; las claves que empiezan por '_' son documentación y se ignoran. Detalle de cada parámetro en _documentacion y en configs/LEEME_CONFIGURACION.md.",
   "seed": 42,
   "k_values": [5, 10, 20],
   "evaluation_k": 10,
   "val_fraction": 0.15,
   "test_fraction": 0.15,
+  "positive_rating_threshold": 4.0,
+  "split": {
+    "_ayuda": "Reglas de la partición train/validación/test por usuario (aleatoria, reproducible con 'seed'). La proporción se define en val_fraction y test_fraction.",
+    "strategy": "random_per_user",
+    "min_interactions_for_val": 3,
+    "min_interactions_for_fractions": 4
+  },
+  "evaluation": {
+    "_ayuda": "Parámetros de la evaluación de ranking (segmento de usuarios con pocas interacciones).",
+    "few_interactions_threshold": 2
+  },
   "neural": {
+    "_ayuda": "Hiperparámetros de Content-NCF (red neuronal con embeddings y contenido). Se usan en run_pipeline, run_seed_experiment, demo y como base de la búsqueda de hiperparámetros.",
     "embedding_dim": 8,
     "hidden_dim": 16,
+    "hidden_layers": null,
+    "activation": "relu",
     "learning_rate": 0.001,
-    "weight_decay": 0.00001,
+    "weight_decay": 1e-05,
     "dropout": 0.2,
+    "optimizer": "adam",
+    "loss": "bce_with_logits",
     "epochs": 30,
     "batch_size": 512,
     "negatives": 4,
-    "patience": 4
+    "patience": 4,
+    "min_delta": 1e-05,
+    "device": "auto"
   },
   "hyperparameter_search": {
+    "_ayuda": "Búsqueda reducida por pérdida de validación (no usa test). Cada configuración de 'configurations' sobrescribe a 'neural'; lo no indicado se hereda.",
+    "epochs": null,
+    "seed": null,
+    "max_configurations": null,
     "configurations": [
-      {"embedding_dim": 8, "hidden_dim": 16, "learning_rate": 0.001, "weight_decay": 0.00001, "batch_size": 512},
-      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.001, "weight_decay": 0.00001, "batch_size": 512},
-      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.0005, "weight_decay": 0.00001, "batch_size": 256}
+      {"embedding_dim": 8, "hidden_dim": 16, "learning_rate": 0.001, "weight_decay": 1e-05, "batch_size": 512},
+      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.001, "weight_decay": 1e-05, "batch_size": 512},
+      {"embedding_dim": 16, "hidden_dim": 32, "learning_rate": 0.0005, "weight_decay": 1e-05, "batch_size": 256}
     ]
   },
   "item_knn": {
-    "k": 30
+    "_ayuda": "Modelo base Item-KNN (similitud entre destinos).",
+    "k": 30,
+    "similarity": "cosine"
   },
   "popularity": {
+    "_ayuda": "Modelo base de popularidad: puntaje = count_weight*conteo + rating_weight*calificación media (train).",
     "count_weight": 0.7,
     "rating_weight": 0.3
   },
   "profile_recommendation": {
+    "_ayuda": "Arranque en frío por perfil: popularidad + bonus por coincidencia de tipo/estado con las preferencias declaradas y bonus por grupo grande.",
     "type_or_state_bonus": 2.0,
     "large_group_bonus": 0.5,
-    "large_group_min_size": 4
+    "large_group_min_size": 4,
+    "large_group_types": ["nature", "adventure"]
   },
   "marketing": {
-    "hypothetical_rates": [0.01, 0.02, 0.05]
+    "_ayuda": "Escenario hipotético de campaña (no es una predicción de conversión calibrada).",
+    "hypothetical_rates": [0.01, 0.02, 0.05],
+    "campaign_destination_id": null
   },
   "matrix_factorization": {
+    "_ayuda": "Modelo base de factorización matricial por SVD truncada.",
     "factors": 20
   },
   "seed_experiment": {
+    "_ayuda": "Experimento de variabilidad: entrena Content-NCF con 'count' semillas consecutivas desde 'start_seed'.",
     "start_seed": 1000,
-    "count": 30
+    "count": 30,
+    "epochs": null
+  },
+  "tsne": {
+    "_ayuda": "Proyección t-SNE de las representaciones de destino (figura destination_tsne.png).",
+    "perplexity": null,
+    "min_perplexity": 5,
+    "max_perplexity": 30,
+    "seed": 42
+  },
+  "examples": {
+    "_ayuda": "Cantidad de usuarios de ejemplo con historial y recomendaciones en five_user_profiles.json.",
+    "num_users": 5
+  },
+  "demo": {
+    "_ayuda": "Parámetros de la demostración (python modulo3/run_project.py --mode demo).",
+    "user_id": null,
+    "top_n": null,
+    "models": ["popularity", "item_knn", "matrix_factorization", "content_ncf"]
   },
   "paths": {
+    "_ayuda": "Rutas relativas a la carpeta modulo3/ (o absolutas). La demo escribe en paths.demo, nunca en results/ final.",
     "data": "data",
     "results": "results",
-    "reports": "reports"
+    "reports": "reports",
+    "demo": "results/demo_run"
   }
 }

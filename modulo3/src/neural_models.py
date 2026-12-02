@@ -10,6 +10,43 @@ import torch
 from torch import nn
 
 
+def make_activation(name: str) -> nn.Module:
+    activations = {
+        "relu": nn.ReLU,
+        "leaky_relu": nn.LeakyReLU,
+        "tanh": nn.Tanh,
+        "gelu": nn.GELU,
+    }
+    if name not in activations:
+        raise ValueError(f"Activación desconocida '{name}'. Opciones: {sorted(activations)}")
+    return activations[name]()
+
+
+class SigmoidMSELoss(nn.Module):
+    """Error cuadrático medio entre sigmoide(logit) y la etiqueta 0/1."""
+
+    def forward(self, logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        return nn.functional.mse_loss(torch.sigmoid(logits), target)
+
+
+def make_loss(name: str) -> nn.Module:
+    if name == "bce_with_logits":
+        return nn.BCEWithLogitsLoss()
+    if name == "mse":
+        return SigmoidMSELoss()
+    raise ValueError(f"Pérdida desconocida '{name}'. Opciones: ['bce_with_logits', 'mse']")
+
+
+def make_optimizer(name: str, parameters, learning_rate: float, weight_decay: float):
+    if name == "adam":
+        return torch.optim.Adam(parameters, lr=learning_rate, weight_decay=weight_decay)
+    if name == "adamw":
+        return torch.optim.AdamW(parameters, lr=learning_rate, weight_decay=weight_decay)
+    if name == "sgd":
+        return torch.optim.SGD(parameters, lr=learning_rate, weight_decay=weight_decay, momentum=0.9)
+    raise ValueError(f"Optimizador desconocido '{name}'. Opciones: ['adam', 'adamw', 'sgd']")
+
+
 def build_negative_examples(
     train: pd.DataFrame,
     val: pd.DataFrame,
@@ -20,6 +57,7 @@ def build_negative_examples(
     destination_to_idx: dict[int, int],
     negative_count: int,
     seed: int,
+    positive_threshold: float = 4.0,
 ) -> list[tuple[int, int, float]]:
     observed_pairs = set(
         zip(train["UserID"], train["DestinationID"])
@@ -32,7 +70,7 @@ def build_negative_examples(
     rng = np.random.default_rng(seed)
     examples: list[tuple[int, int, float]] = []
     for row in train.itertuples(index=False):
-        label = 1.0 if float(row.rating) >= 4.0 else 0.0
+        label = 1.0 if float(row.rating) >= positive_threshold else 0.0
         examples.append((
             user_to_idx[row.UserID],
             destination_to_idx[row.DestinationID],
@@ -67,20 +105,25 @@ class ContentNCF(nn.Module):
         embedding_dim: int = 16,
         hidden_dim: int = 32,
         dropout: float = 0.2,
+        hidden_layers: list[int] | None = None,
+        activation: str = "relu",
     ):
         super().__init__()
+        units = list(hidden_layers) if hidden_layers else [hidden_dim, hidden_dim // 2]
+        self.activation = make_activation(activation)
         self.user_embedding = nn.Embedding(num_users, embedding_dim)
         self.item_embedding = nn.Embedding(num_items, embedding_dim)
         self.user_content = nn.Linear(user_feature_dim, embedding_dim)
         self.item_content = nn.Linear(item_feature_dim, embedding_dim)
-        self.mlp = nn.Sequential(
-            nn.Linear(embedding_dim * 4, hidden_dim),
-            nn.ReLU(),
+        layers: list[nn.Module] = [
+            nn.Linear(embedding_dim * 4, units[0]),
+            make_activation(activation),
             nn.Dropout(dropout),
-            nn.Linear(hidden_dim, hidden_dim // 2),
-            nn.ReLU(),
-            nn.Linear(hidden_dim // 2, 1),
-        )
+        ]
+        for previous, current in zip(units[:-1], units[1:]):
+            layers.extend([nn.Linear(previous, current), make_activation(activation)])
+        layers.append(nn.Linear(units[-1], 1))
+        self.mlp = nn.Sequential(*layers)
 
     def forward(
         self,
@@ -90,9 +133,9 @@ class ContentNCF(nn.Module):
         item_features: torch.Tensor,
     ) -> torch.Tensor:
         ue = self.user_embedding(user_index)
-        uc = torch.relu(self.user_content(user_features[user_index]))
+        uc = self.activation(self.user_content(user_features[user_index]))
         ie = self.item_embedding(item_index)
-        ic = torch.relu(self.item_content(item_features[item_index]))
+        ic = self.activation(self.item_content(item_features[item_index]))
         features = torch.cat([ue, uc, ie, ic], dim=1)
         return self.mlp(features).squeeze(-1)
 
@@ -110,7 +153,21 @@ class ContentNCFModel:
         weight_decay: float = 1e-5,
         batch_size: int = 512,
         dropout: float = 0.2,
+        hidden_layers: list[int] | None = None,
+        activation: str = "relu",
+        optimizer: str = "adam",
+        loss: str = "bce_with_logits",
+        min_delta: float = 1e-5,
+        device: str = "auto",
+        positive_threshold: float = 4.0,
     ):
+        self.hidden_layers = list(hidden_layers) if hidden_layers else None
+        self.activation = activation
+        self.optimizer_name = optimizer
+        self.loss_name = loss
+        self.min_delta = min_delta
+        self.device_name = device
+        self.positive_threshold = positive_threshold
         self.embedding_dim = embedding_dim
         self.hidden_dim = hidden_dim
         self.learning_rate = learning_rate
@@ -149,7 +206,10 @@ class ContentNCFModel:
         self.user_to_idx = user_to_idx
         self.destination_to_idx = destination_to_idx
 
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if self.device_name == "auto":
+            device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        else:
+            device = torch.device(self.device_name)
         self.device = device
         self.user_feature_tensor = torch.tensor(user_features, dtype=torch.float32, device=device)
         self.item_feature_tensor = torch.tensor(item_features, dtype=torch.float32, device=device)
@@ -161,13 +221,16 @@ class ContentNCFModel:
             self.embedding_dim,
             self.hidden_dim,
             self.dropout,
+            self.hidden_layers,
+            self.activation,
         ).to(device)
-        optimizer = torch.optim.Adam(
+        optimizer = make_optimizer(
+            self.optimizer_name,
             self.model.parameters(),
-            lr=self.learning_rate,
-            weight_decay=self.weight_decay,
+            self.learning_rate,
+            self.weight_decay,
         )
-        loss_fn = nn.BCEWithLogitsLoss()
+        loss_fn = make_loss(self.loss_name)
 
         test = test if test is not None else train.iloc[:0].copy()
         base_examples = build_negative_examples(
@@ -180,6 +243,7 @@ class ContentNCFModel:
             destination_to_idx=destination_to_idx,
             negative_count=self.negatives,
             seed=self.seed,
+            positive_threshold=self.positive_threshold,
         )
 
         user_tensor = torch.tensor([x[0] for x in base_examples], dtype=torch.long, device=device)
@@ -212,7 +276,7 @@ class ContentNCFModel:
             val_loss = self._validation_loss(val, loss_fn)
             epoch_loss /= len(base_examples)
             self.history.append({"epoch": float(epoch + 1), "train_loss": epoch_loss, "val_loss": val_loss})
-            if val_loss < best_loss - 1e-5:
+            if val_loss < best_loss - self.min_delta:
                 best_loss = val_loss
                 best_state = copy.deepcopy(self.model.state_dict())
                 best_epoch = epoch + 1
@@ -239,7 +303,7 @@ class ContentNCFModel:
             examples.append((
                 self.user_to_idx[row.UserID],
                 self.destination_to_idx[row.DestinationID],
-                1.0 if row.rating >= 4 else 0.0,
+                1.0 if row.rating >= self.positive_threshold else 0.0,
             ))
         if not examples:
             return 0.0
@@ -273,6 +337,12 @@ class ContentNCFModel:
                     "weight_decay": self.weight_decay,
                     "batch_size": self.batch_size,
                     "dropout": self.dropout,
+                    "hidden_layers": self.hidden_layers,
+                    "activation": self.activation,
+                    "optimizer": self.optimizer_name,
+                    "loss": self.loss_name,
+                    "min_delta": self.min_delta,
+                    "positive_threshold": self.positive_threshold,
                 },
                 "user_ids": self.user_ids,
                 "destination_ids": self.destination_ids,
@@ -305,6 +375,12 @@ class ContentNCFModel:
             weight_decay=config["weight_decay"],
             batch_size=config.get("batch_size", 512),
             dropout=config.get("dropout", 0.2),
+            hidden_layers=config.get("hidden_layers"),
+            activation=config.get("activation", "relu"),
+            optimizer=config.get("optimizer", "adam"),
+            loss=config.get("loss", "bce_with_logits"),
+            min_delta=config.get("min_delta", 1e-5),
+            positive_threshold=config.get("positive_threshold", 4.0),
         )
         instance.user_ids = checkpoint["user_ids"]
         instance.destination_ids = checkpoint["destination_ids"]
@@ -325,6 +401,8 @@ class ContentNCFModel:
             instance.embedding_dim,
             instance.hidden_dim,
             instance.dropout,
+            instance.hidden_layers,
+            instance.activation,
         ).to(instance.device)
         instance.model.load_state_dict(checkpoint["model_state_dict"])
         instance.model.eval()
@@ -333,7 +411,7 @@ class ContentNCFModel:
     def destination_embedding_matrix(self) -> np.ndarray:
         with torch.no_grad():
             learned = self.model.item_embedding.weight.detach().cpu().numpy()
-            content = torch.relu(
+            content = self.model.activation(
                 self.model.item_content(self.item_feature_tensor)
             ).detach().cpu().numpy()
         return np.concatenate([learned, content], axis=1)

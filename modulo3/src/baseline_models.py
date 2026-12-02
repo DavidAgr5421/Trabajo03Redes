@@ -123,3 +123,34 @@ class MatrixFactorizationModel:
             return np.zeros(len(destination_ids), dtype=float)
         user_index = self.umap[user_id]
         return np.asarray([self.predictions[user_index, self.imap[item]] for item in destination_ids])
+
+
+def profile_recommendation(
+    user_row: pd.Series,
+    destinations: pd.DataFrame,
+    candidates: list[int],
+    eval_k: int,
+    profile_config: dict,
+) -> list[tuple[int, float]]:
+    """Arranque en frío: popularidad + bonus por coincidencia con las preferencias declaradas.
+
+    Parámetros (configs/final.json -> profile_recommendation): type_or_state_bonus,
+    large_group_bonus, large_group_min_size, large_group_types.
+    """
+    preferences = str(user_row["Preferences"]).lower()
+    adults = float(user_row["NumberOfAdults"])
+    children = float(user_row["NumberOfChildren"])
+    group_types = {str(t).lower() for t in profile_config.get("large_group_types", ["nature", "adventure"])}
+    indexed = destinations if destinations.index.name == "DestinationID" else destinations.set_index("DestinationID")
+    scores = []
+    for item in candidates:
+        row = indexed.loc[item]
+        score = float(row["Popularity"])
+        destination_type = str(row["Type"]).lower()
+        state = str(row["State"]).lower()
+        if destination_type in preferences or state in preferences:
+            score += float(profile_config["type_or_state_bonus"])
+        if adults + children >= int(profile_config["large_group_min_size"]) and destination_type in group_types:
+            score += float(profile_config["large_group_bonus"])
+        scores.append((item, score))
+    return sorted(scores, key=lambda x: (-x[1], x[0]))[:eval_k]

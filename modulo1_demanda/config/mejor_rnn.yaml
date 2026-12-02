@@ -1,27 +1,59 @@
-H: 30
-L: 42
-perdida: negbin
-salida: relativa
-base: media4
-rutas_entrenamiento: todas
-tau: 0.9
-lambda_cuantil: 2.22653334755545
-dim_embedding_ruta: 8
-optimizador: adamw
-lr: 0.00016579637547079005
-weight_decay: 1.4299711437375093e-05
-batch_size: 256
-max_epocas: 40
-paciencia: 6
-semilla: 0
-dispositivo: auto
-cell: gru
-capas: 3
-unidades: 128
-capas_densas: 2
-unidades_densas: 256
-dropout: 0.15767773255108827
-tipo: rnn
+# =====================================================================================================
+# mejor_rnn.yaml - configuración FINAL de la familia rnn (resultado de busqueda.py; la usa semillas.py)
+# =====================================================================================================
+# busqueda.py reescribe este archivo (conservando este encabezado y los comentarios). Se monta encima de redes.yaml:
+# las claves que no aparecen aquí (clip_grad, min_delta, activacion, piso_base, ...) toman su valor de redes.yaml,
+# donde está documentado cada parámetro con su rango. Para cambiar un valor sin editar código:
+#   python modulo1_demanda/ejecutar_parteB.py --demo --set lr=0.003 --set dropout=0.4
+#   python modulo1_demanda/src/semillas.py --familia rnn --set unidades=96 --set tau=0.8
+#
+# PARÁMETRO            QUÉ HACE                                          VALORES / RANGO            
+# H, L                 horizonte y ventana de pasado (días)              enteros >= 1
+# perdida              poisson | negbin                                  poisson | negbin
+# salida               relativa | absoluta                               relativa | absoluta
+# base                 base del residual (relativa)                      media4 | semana
+# rutas_entrenamiento  rutas de entrenamiento                            todas | evaluacion
+# tau                  cuantil de la salida q                            (0, 1)
+# lambda_cuantil       peso del pinball en la pérdida                    >= 0
+# dim_embedding_ruta   dimensión del embedding de ruta                   entero >= 1
+# optimizador          optimizador                                       adam | adamw | sgd
+# lr / weight_decay    tasa de aprendizaje / decaimiento de pesos        > 0 / >= 0
+# batch_size           tamaño de lote                                    entero >= 1
+# max_epocas/paciencia épocas máximas / paciencia de parada temprana     enteros >= 1
+# semilla              semilla base                                      entero
+# dispositivo          auto | cpu | cuda                                 auto | cpu | cuda
+# tipo                 familia (mlp | rnn); no cambiar                   mlp | rnn
+# capas, unidades      capas recurrentes y estado oculto
+# dropout              probabilidad de dropout                           [0, 1)
+# cell                 lstm | gru                                        lstm | gru
+# capas_densas         capas densas tras el codificador                  entero >= 0
+# unidades_densas      neuronas por capa densa                           entero >= 1
+# busqueda.*          metadatos de la búsqueda que produjo este archivo (informativos; los reescribe busqueda.py)
+# =====================================================================================================
+H: 30  # horizonte (días)
+L: 42  # ventana de pasado (días)
+perdida: negbin  # poisson | negbin
+salida: relativa  # relativa | absoluta
+base: media4  # media4 | semana
+rutas_entrenamiento: todas  # todas | evaluacion
+tau: 0.9  # cuantil de la salida q
+lambda_cuantil: 2.22653334755545  # peso del pinball
+dim_embedding_ruta: 8  # dimensión del embedding de ruta
+optimizador: adamw  # adam | adamw | sgd
+lr: 0.00016579637547079005  # tasa de aprendizaje
+weight_decay: 1.4299711437375093e-05  # decaimiento de pesos
+batch_size: 256  # tamaño de lote
+max_epocas: 40  # épocas máximas
+paciencia: 6  # épocas sin mejora para parar
+semilla: 0  # semilla
+dispositivo: auto  # auto | cpu | cuda
+cell: gru  # lstm | gru
+capas: 3  # capas
+unidades: 128  # neuronas / estado oculto
+capas_densas: 2  # capas densas tras el codificador
+unidades_densas: 256  # neuronas por capa densa
+dropout: 0.15767773255108827  # dropout
+tipo: rnn  # familia (no cambiar)
 busqueda:
   n_trials: 40
   tiempo_total_s: 396.5

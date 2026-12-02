@@ -10,20 +10,23 @@ import matplotlib.pyplot as plt
 
 from src.data_processing import build_mappings, combine_interactions, load_data, per_user_split
 from src.neural_models import ContentNCFModel
-from src.config import load_project_config
+from src.config import add_config_arguments, config_from_args, neural_kwargs, split_kwargs
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/final.json")
-    parser.add_argument("--epochs", type=int)
-    parser.add_argument("--seed", type=int)
+    parser = argparse.ArgumentParser(description="Búsqueda reducida de hiperparámetros de Content-NCF (sin usar test)")
+    add_config_arguments(parser)
+    parser.add_argument("--epochs", type=int, help="atajo de --set hyperparameter_search.epochs=N")
+    parser.add_argument("--seed", type=int, help="atajo de --set hyperparameter_search.seed=N")
     args = parser.parse_args()
 
     project_dir = Path(__file__).resolve().parent
-    config = load_project_config(project_dir, args.config)
-    seed = args.seed if args.seed is not None else int(config["seed"])
-    epochs = args.epochs if args.epochs is not None else int(config["neural"]["epochs"])
+    config = config_from_args(project_dir, args)
+    search_config = config.get("hyperparameter_search", {})
+    seed = args.seed if args.seed is not None else search_config.get("seed")
+    seed = int(seed) if seed is not None else int(config["seed"])
+    epochs = args.epochs if args.epochs is not None else search_config.get("epochs")
+    epochs = int(epochs) if epochs is not None else int(config["neural"]["epochs"])
     data_dir = project_dir / config["paths"]["data"]
     data = load_data(data_dir)
     users = data["users"]
@@ -32,26 +35,22 @@ def main() -> None:
     train, val, test = per_user_split(
         interactions,
         seed=seed,
-        val_fraction=float(config["val_fraction"]),
-        test_fraction=float(config["test_fraction"]),
+        **split_kwargs(config),
     )
     user_ids = sorted(users["UserID"].unique())
     destination_ids = sorted(destinations["DestinationID"].unique())
     user_to_idx, destination_to_idx, user_features, item_features = build_mappings(users, destinations)
 
-    configurations = config["hyperparameter_search"]["configurations"]
+    configurations = list(search_config["configurations"])
+    if search_config.get("max_configurations") is not None:
+        configurations = configurations[: int(search_config["max_configurations"])]
 
     started = time.perf_counter()
     records = []
-    for config in configurations:
-        model = ContentNCFModel(
-            epochs=epochs,
-            negatives=int(config["neural"]["negatives"]),
-            seed=seed,
-            patience=int(config["neural"]["patience"]),
-            dropout=float(config["neural"]["dropout"]),
-            **config,
-        )
+    for candidate in configurations:
+        # Cada candidata sobrescribe a la sección "neural"; lo no indicado se hereda de ella.
+        merged = {**config["neural"], **candidate, "epochs": epochs}
+        model = ContentNCFModel(**neural_kwargs(config, merged), seed=seed)
         model.fit(
             train, val, test,
             user_ids, destination_ids,
@@ -61,7 +60,7 @@ def main() -> None:
         history = model.history
         best = min(history, key=lambda row: row["val_loss"])
         records.append({
-            **config,
+            **candidate,
             "best_epoch": model.best_epoch,
             "validation_loss": best["val_loss"],
             "trainable_parameters": model.count_trainable_parameters(),

@@ -1,6 +1,7 @@
 """Modelos de referencia: naive estacional y regresión Poisson global directa por horizonte.
 
-Uso: python modulo1_demanda/src/referencias.py [--rutas_entrenamiento todas|evaluacion]
+Uso: python modulo1_demanda/src/referencias.py [--rutas_entrenamiento todas|evaluacion] [--set k=v ...] [--sufijo _x]
+(todos los parámetros de las referencias están en config/evaluacion.yaml, sección referencias; ver su encabezado)
 rutas_entrenamiento=todas (defecto): el ajuste/calibracion usa todas las rutas de series_diarias
 (evaluar True y False); evaluacion: solo las rutas con evaluar=True. En ambos casos las
 predicciones y metricas guardadas cubren SOLO las rutas con evaluar=True.
@@ -23,17 +24,33 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun_parteB as C  # noqa: E402
 import metricas as M  # noqa: E402
 import particiones as P  # noqa: E402
 from calendario import calendario  # noqa: E402
 
 RES = P.RAIZ_MOD / "resultados"
+# Valores por defecto; main() los reemplaza con config/evaluacion.yaml (+ --set) mediante configurar().
 L = 28            # rezagos usados
 DIAS_CALIB = 56   # validación interna para calibrar el cuantil 0.9
 TAU = 0.9
 ALPHA = 0.1      # regularizacion L2 del PoissonRegressor (se elige en la mini-busqueda)
 GRID_ALPHA = [0.001, 0.01, 0.03, 0.1, 0.3, 1.0]
 GRID_L = [14, 28]
+MAX_ITER = 500
+MIN_FILAS = 30
+MIN_RAZONES = 30
+ORIGEN_NAIVE0 = 13
+
+
+def configurar(cfg):
+    """Fija los parámetros de las referencias desde config/evaluacion.yaml (cfg completo)."""
+    global L, DIAS_CALIB, TAU, ALPHA, GRID_ALPHA, GRID_L, MAX_ITER, MIN_FILAS, MIN_RAZONES, ORIGEN_NAIVE0
+    r = cfg["referencias"]
+    L, DIAS_CALIB, TAU, ALPHA = int(r["L"]), int(r["dias_calib"]), float(cfg["tau"]), float(r["alpha"])
+    GRID_ALPHA, GRID_L = list(r["grid_alpha"]), list(r["grid_L"])
+    MAX_ITER, MIN_FILAS, MIN_RAZONES, ORIGEN_NAIVE0 = (int(r["max_iter"]), int(r["min_filas_ajuste"]),
+                                                       int(r["min_razones_factor"]), int(r["primer_origen_naive"]))
 # Modelo (b): PoissonRegressor (enlace log, deviance Poisson) sobre pasajeros escalados por la
 # media de la ruta. Se elige sobre Ridge-log1p porque pronostica la media (no una mediana
 # sesgada tras expm1), respeta no-negatividad y es la misma familia de la pérdida de las redes.
@@ -61,7 +78,7 @@ def factor_q90_naive(Y, fechas, t_fin, H=30):
     """Cuantil 0.9 por ruta del cociente y/ŷ al simular el naive en orígenes (domingos) del entrenamiento."""
     R = Y.shape[0]
     razones = [[] for _ in range(R)]
-    for t in range(13, t_fin - H + 1):
+    for t in range(ORIGEN_NAIVE0, t_fin - H + 1):
         if fechas[t].day_of_week != 6:
             continue
         p = pred_naive(Y, fechas, t, H)
@@ -76,7 +93,7 @@ def _factores(razones):
     """Cuantil 0.9 por ruta (>=1); si hay pocas razones usa el agregado de todas las rutas."""
     todos = np.concatenate([np.array(x) for x in razones if len(x)])
     glob = np.quantile(todos, TAU)
-    f = [max(1.0, np.quantile(x, TAU)) if len(x) >= 30 else max(1.0, glob) for x in razones]
+    f = [max(1.0, np.quantile(x, TAU)) if len(x) >= MIN_RAZONES else max(1.0, glob) for x in razones]
     return np.array(f)
 
 
@@ -110,11 +127,11 @@ def ajustar_poisson(Y, imp_esc, esc, cal, j_max, H=30):
         rr, jj = rr.ravel(), jj.ravel()
         ok = ~np.isnan(Y[rr, jj])
         rr, jj = rr[ok], jj[ok]
-        if len(rr) < 30:
+        if len(rr) < MIN_FILAS:
             continue
         X = features(imp_esc, cal, rr, jj - h, h, R)
         y = Y[rr, jj] / esc[rr]
-        m = make_pipeline(StandardScaler(), PoissonRegressor(alpha=ALPHA, max_iter=500))
+        m = make_pipeline(StandardScaler(), PoissonRegressor(alpha=ALPHA, max_iter=MAX_ITER))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             m.fit(X, y)
@@ -218,13 +235,16 @@ def buscar_poisson(Y, rutas, fechas, cal, o_val, evalset, H=30):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rutas_entrenamiento", choices=["todas", "evaluacion"], default=None)
-    ap.add_argument("--sufijo", default=None, help="sufijo de los archivos de salida (defecto: '' o '_evalsolo')")
+    C.anadir_args_comunes(ap)
     a = ap.parse_args()
-    cfg = P.cargar_config()
+    cfg = C.cargar_configs("referencias", a.set, None, P.RAIZ_MOD, a.config)["evaluacion"]
+    configurar(cfg)
     modo = a.rutas_entrenamiento or cfg.get("referencias", {}).get("rutas_entrenamiento", "todas")
     sufijo = a.sufijo if a.sufijo is not None else ("" if modo == "todas" else "_evalsolo")
+    if a.sufijo is None and a.set:
+        sufijo += "_mod"  # modificación en vivo: no sobreescribe los resultados finales
     H = cfg["horizonte"]
     bloques = [tuple(b) for b in cfg["bloques_horizonte"]]
     s = P.cargar_series()
@@ -240,7 +260,11 @@ def main():
     print("Orígenes validación:", [str(x.date()) for x in o_val])
     print("Orígenes prueba:", [str(x.date()) for x in o_pru])
 
-    bus = buscar_poisson(Y, rutas, fechas, cal, o_val, evalset, H)
+    if cfg["referencias"]["buscar"]:
+        bus = buscar_poisson(Y, rutas, fechas, cal, o_val, evalset, H)
+    else:
+        bus = pd.DataFrame([dict(n_rezagos=L, alpha=ALPHA, MAE_validacion=np.nan, tiempo_s=0.0, mejor=True,
+                                 n_configuraciones=1, tiempo_total_s=0.0)])
     RES.mkdir(exist_ok=True)
     bus.to_csv(RES / f"busqueda_referencias{sufijo}.csv", index=False, float_format="%.4f")
     print(f"Mini-busqueda Poisson: {len(bus)} configuraciones en {bus['tiempo_total_s'].iloc[0]} s; "

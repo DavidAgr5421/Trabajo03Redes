@@ -1,0 +1,57 @@
+# =============================================================================
+# config/demo.yaml - Presets del modo demostracion (--demo, < 2 min)
+#
+# Al lanzar cualquier script con --demo se aplican (en este orden) las secciones:
+#   comun                  siempre
+#   con_imagenes           si las imagenes existen en esta maquina (entrena redes de verdad, subconjunto pequeno)
+#   sin_imagenes           si NO existen (entrena la cabeza densa del transfer sobre las caracteristicas
+#                          ResNet18 guardadas en resultados/features_resnet18.npz; CNN y figuras con imagenes
+#                          usan los resultados finales ya guardados)
+# Cada seccion es un trozo anidado de los demas YAML (primer nivel = archivo: datos, modelos, alertas, referencia,
+# fuga, evaluacion, cnn, transfer). Despues se aplican --config y --set, que SIEMPRE ganan al preset:
+#   python modulo2_conduccion/ejecutar_parteB.py --demo --set n_trials=5 --set n_semillas=4
+# Las salidas de la demo van a resultados/demo/, modelos/demo/ y figuras/demo/ (ignoradas por git).
+#
+# PARAMETROS DEL PRESET (nombre | que hace | defecto del preset)
+#   referencia.logreg.C            | rejilla de C de la regresion logistica | [0.001,0.01,0.1,1.0]
+#   referencia.logreg.bootstrap.n  | remuestreos bootstrap | 200
+#   modelos.comun.n_trials         | trials Optuna | 1 (con imagenes) / 2 (sin imagenes)
+#   modelos.comun.n_semillas       | semillas | 2 (con imagenes) / 3 (sin imagenes)
+#   modelos.comun.max_epocas_busqueda / max_epocas_final | epocas | 1 / 2 (con imagenes), 5 / 8 (sin imagenes)
+#   datos.muestreo.max_train/val/test | subconjunto de imagenes | 640 / 160 / 160 (solo con imagenes)
+#   modelos.busqueda.transfer.backbone | backbone fijo en la demo (evita descargar otros pesos) | resnet18
+# =============================================================================
+comun:
+  referencia:
+    logreg:
+      C: [0.01, 0.1]       # 0.1 es el C que eligió la búsqueda completa (referencia_logreg.csv)
+      max_iter: 300
+      bootstrap:
+        n: 50
+
+con_imagenes:
+  modelos:
+    comun:
+      n_trials: 1
+      n_semillas: 2
+      max_epocas_busqueda: 1
+      max_epocas_final: 2
+    busqueda:
+      transfer:
+        backbone: "resnet18"
+  datos:
+    muestreo:
+      max_train: 640
+      max_val: 160
+      max_test: 160
+
+sin_imagenes:
+  modelos:
+    comun:
+      n_trials: 1
+      n_semillas: 2
+      max_epocas_busqueda: 3
+      max_epocas_final: 5
+    busqueda:
+      transfer:
+        backbone: "resnet18"

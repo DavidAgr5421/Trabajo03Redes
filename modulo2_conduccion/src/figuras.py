@@ -10,7 +10,8 @@ Figuras generadas en modulo2_conduccion/figuras/:
   - comparacion_semillas.png
 (Los mapas Grad-CAM se generan en interpretabilidad.py: gradcam_aciertos.png, gradcam_errores.png)
 
-Uso: python modulo2_conduccion/src/figuras.py
+Uso: python modulo2_conduccion/src/figuras.py [--demo] [--set figuras.dpi=120]
+(las figuras que necesitan imagenes crudas se omiten si no estan en la maquina)
 """
 import argparse
 import json
@@ -29,8 +30,8 @@ import comun_m2 as C  # noqa: E402
 plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.alpha": 0.25})
 
 
-def fig_matriz_confusion(res_dir: Path, fig_dir: Path, clases: list[str]):
-    cm = pd.read_csv(res_dir / "matriz_confusion_transfer.csv", index_col=0).to_numpy()
+def fig_matriz_confusion(res_dir: Path, fig_dir: Path, clases: list[str], dpi=180, fam="transfer"):
+    cm = pd.read_csv(res_dir / f"matriz_confusion_{fam}.csv", index_col=0).to_numpy()
     cm_norm = cm / cm.sum(axis=1, keepdims=True).clip(min=1)
 
     fig, ax = plt.subplots(figsize=(7.5, 6.2))
@@ -42,7 +43,7 @@ def fig_matriz_confusion(res_dir: Path, fig_dir: Path, clases: list[str]):
     ax.set_yticklabels(clases)
     ax.set_xlabel("Clase predicha")
     ax.set_ylabel("Clase real")
-    ax.set_title("Matriz de confusión en prueba — Transfer Learning (mejor semilla)")
+    ax.set_title(f"Matriz de confusión en prueba — {fam} (mejor semilla)")
     ax.grid(False)
 
     for i in range(len(clases)):
@@ -53,15 +54,17 @@ def fig_matriz_confusion(res_dir: Path, fig_dir: Path, clases: list[str]):
             ax.text(j, i, f"{val}\n({pct:.1f}%)", ha="center", va="center", color=color, fontsize=8.5)
 
     plt.tight_layout()
-    fig.savefig(fig_dir / "matriz_confusion_prueba.png", dpi=180)
+    fig.savefig(fig_dir / "matriz_confusion_prueba.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_politica_alertas(res_dir: Path, fig_dir: Path, cfg_alertas: dict):
+def fig_politica_alertas(res_dir: Path, fig_dir: Path, cfg_alertas: dict, dpi=180):
     df = pd.read_csv(res_dir / "politica_alertas_umbrales.csv")
     df_opt = pd.read_csv(res_dir / "politica_alertas_optimos.csv")
-    r_rec = cfg_alertas["alertas"]["razon_recomendada"]
+    al = cfg_alertas["alertas"]
+    r_rec = al["razon_recomendada"]
     th_rec = float(df_opt.loc[df_opt["razon_cFN_cFP"] == r_rec, "umbral_optimo"].iloc[0])
+    th_op = al.get("umbral")
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.8))
     th = df["umbral"]
@@ -81,30 +84,33 @@ def fig_politica_alertas(res_dir: Path, fig_dir: Path, cfg_alertas: dict):
         alpha=0.18, color="#d62728",
     )
     ax1.axvline(th_rec, color="green", linestyle="--", label=f"Umbral óptimo (r={r_rec:g}): θ={th_rec:.2f}")
+    if th_op is not None:
+        ax1.axvline(float(th_op), color="purple", linestyle=":", label=f"Umbral operativo θ={float(th_op):.2f}")
     ax1.set_xlabel("Umbral de alerta θ sobre P(alerta | x)")
     ax1.set_ylabel("Eventos por cada 1.000 imágenes")
     ax1.set_title("Errores por cada 1.000 imágenes según umbral")
     ax1.legend(fontsize=8.5)
 
-    for r in [1.0, 3.0, 5.0, 10.0]:
+    for r in al["razones_grafico"]:
         col = f"costo_por_1000_r{r:g}"
         if col in df.columns:
             ax2.plot(th, df[col], "o-", label=f"c_FN / c_FP = {r:g}")
     ax2.axvline(th_rec, color="green", linestyle="--", label=f"θ recomendado = {th_rec:.2f}")
+    if th_op is not None:
+        ax2.axvline(float(th_op), color="purple", linestyle=":", label=f"θ operativo = {float(th_op):.2f}")
     ax2.set_xlabel("Umbral de alerta θ")
     ax2.set_ylabel("Costo esperado por 1.000 imágenes (unidades c_FP)")
     ax2.set_title("Sensibilidad del costo esperado al umbral")
     ax2.legend(fontsize=8.5)
 
     plt.tight_layout()
-    fig.savefig(fig_dir / "politica_alertas_umbrales.png", dpi=180)
+    fig.savefig(fig_dir / "politica_alertas_umbrales.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_ejemplos_10(csv_path: Path, titulo: str, salida_png: Path, tamano: int = 224):
+def fig_ejemplos_10(csv_path: Path, titulo: str, salida_png: Path, tamano: int = 224, ncols: int = 5, dpi=180):
     df = pd.read_csv(csv_path)
     n = len(df)
-    ncols = 5
     nrows = int(np.ceil(n / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 3.8 * nrows))
     axes = np.atleast_2d(axes).ravel()
@@ -122,14 +128,14 @@ def fig_ejemplos_10(csv_path: Path, titulo: str, salida_png: Path, tamano: int =
         axes[j].axis("off")
     fig.suptitle(titulo, fontsize=13, fontweight="bold", y=0.99)
     fig.subplots_adjust(top=0.89, hspace=0.28, wspace=0.08)
-    fig.savefig(salida_png, dpi=180, bbox_inches="tight")
+    fig.savefig(salida_png, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
 
 
-def fig_curvas(res_dir: Path, fig_dir: Path, familia: str):
-    curva_path = res_dir / f"curva_{familia}_mejor.json"
+def fig_curvas(res_dir: Path, fig_dir: Path, familia: str, dpi=180, demo=False):
+    curva_path = C.ruta_entrada(RAIZ_G[0], "resultados", f"curva_{familia}_mejor.json", demo)
     if not curva_path.exists():
-        curva_path = res_dir / f"curva_{familia}_semilla0.json"
+        curva_path = C.ruta_entrada(RAIZ_G[0], "resultados", f"curva_{familia}_semilla0.json", demo)
     hist = json.loads(curva_path.read_text(encoding="utf-8"))
     ep = [h["epoca"] for h in hist]
     tr_l = [h["train_loss"] for h in hist]
@@ -158,12 +164,12 @@ def fig_curvas(res_dir: Path, fig_dir: Path, familia: str):
     ax2.legend()
 
     plt.tight_layout()
-    fig.savefig(fig_dir / f"curvas_aprendizaje_{familia}.png", dpi=180)
+    fig.savefig(fig_dir / f"curvas_aprendizaje_{familia}.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_busqueda(res_dir: Path, fig_dir: Path, familia: str):
-    df = pd.read_csv(res_dir / f"busqueda_{familia}.csv")
+def fig_busqueda(res_dir: Path, fig_dir: Path, familia: str, dpi=180, demo=False):
+    df = pd.read_csv(C.ruta_entrada(RAIZ_G[0], "resultados", f"busqueda_{familia}.csv", demo))
     fig, ax = plt.subplots(figsize=(8.2, 4.4))
     x = df["trial"] + 1
     y = df["val_f1_macro"]
@@ -182,14 +188,14 @@ def fig_busqueda(res_dir: Path, fig_dir: Path, familia: str):
     ax.set_ylim(max(0.0, y.min() - 0.1), min(1.05, y.max() + 0.08))
     ax.legend()
     plt.tight_layout()
-    fig.savefig(fig_dir / f"busqueda_{familia}.png", dpi=180)
+    fig.savefig(fig_dir / f"busqueda_{familia}.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_semillas(res_dir: Path, fig_dir: Path):
+def fig_semillas(res_dir: Path, fig_dir: Path, dpi=180, demo=False):
     dfs = []
     for fam in ["cnn", "transfer"]:
-        p = res_dir / f"semillas_{fam}.csv"
+        p = C.ruta_entrada(RAIZ_G[0], "resultados", f"semillas_{fam}.csv", demo)
         if p.exists():
             dfs.append(pd.read_csv(p))
     df = pd.concat(dfs, ignore_index=True)
@@ -212,13 +218,11 @@ def fig_semillas(res_dir: Path, fig_dir: Path):
         ax.set_title(f"Variabilidad entre {len(dat[0])} semillas — {met}")
 
     plt.tight_layout()
-    fig.savefig(fig_dir / "comparacion_semillas.png", dpi=180)
+    fig.savefig(fig_dir / "comparacion_semillas.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_arquitectura_transfer(raiz: Path, fig_dir: Path, cfg_modelos: dict):
-    mejor_p = raiz / "config" / "mejor_transfer.yaml"
-    cfg = C.leer_yaml(mejor_p) if mejor_p.exists() else cfg_modelos["transfer_learning"]
+def fig_arquitectura_transfer(cfg: dict, fig_dir: Path, dpi=180):
     bb = cfg["backbone"]
     uf = cfg["unfreeze_blocks"]
 
@@ -244,13 +248,18 @@ def fig_arquitectura_transfer(raiz: Path, fig_dir: Path, cfg_modelos: dict):
 
     ax.set_title(f"Arquitectura de Transfer Learning ({bb}) con ajuste fino diferencial", fontsize=12, fontweight="bold")
     plt.tight_layout()
-    fig.savefig(fig_dir / "arquitectura_transfer.png", dpi=180)
+    fig.savefig(fig_dir / "arquitectura_transfer.png", dpi=dpi)
     plt.close(fig)
 
 
-def fig_arquitectura_cnn(raiz: Path, fig_dir: Path, cfg_modelos: dict):
-    mejor_p = raiz / "config" / "mejor_cnn.yaml"
-    cfg = C.leer_yaml(mejor_p) if mejor_p.exists() else cfg_modelos["cnn_desde_cero"]
+def _canal_final(cfg):
+    ch = int(cfg["canales_base"])
+    for _ in range(int(cfg["n_bloques"]) - 1):
+        ch = min(ch * int(cfg.get("factor_canales", 2)), int(cfg.get("canales_max", 256)))
+    return ch
+
+
+def fig_arquitectura_cnn(cfg: dict, fig_dir: Path, dpi=180):
     cb = cfg["canales_base"]
     nb = cfg["n_bloques"]
 
@@ -261,7 +270,7 @@ def fig_arquitectura_cnn(raiz: Path, fig_dir: Path, cfg_modelos: dict):
 
     bloques = [
         (0.3, 1.3, 1.7, 1.4, "#e8f4f8", "Entrada\nRGB 224×224×3"),
-        (2.4, 1.3, 2.5, 1.4, "#fff2cc", f"{nb} Bloques Conv\nConv3×3 + BN + ReLU\n+ MaxPool(2×2)\nCanales: {cb}→{min(cb*(2**(nb-1)), 256)}"),
+        (2.4, 1.3, 2.5, 1.4, "#fff2cc", f"{nb} Bloques Conv\nConv{int(cfg.get('kernel', 3))}×{int(cfg.get('kernel', 3))} + BN + ReLU\n+ MaxPool(2×2)\nCanales: {cb}→{_canal_final(cfg)}"),
         (5.3, 1.3, 1.9, 1.4, "#d9ead3", "Global Avg Pool\nAdaptiveAvgPool\n(1×1)"),
         (7.6, 1.3, 2.0, 1.4, "#ead1dc", f"Clasificador\nDropout({cfg['dropout']:.2f})\nLinear→ReLU→5"),
         (10.0, 1.3, 1.7, 1.4, "#cfe2f3", "Salida\nSoftmax\n(5 clases)"),
@@ -276,37 +285,48 @@ def fig_arquitectura_cnn(raiz: Path, fig_dir: Path, cfg_modelos: dict):
 
     ax.set_title("Arquitectura CNN desde cero (referencia Parte A)", fontsize=12, fontweight="bold")
     plt.tight_layout()
-    fig.savefig(fig_dir / "arquitectura_cnn.png", dpi=180)
+    fig.savefig(fig_dir / "arquitectura_cnn.png", dpi=dpi)
     plt.close(fig)
+
+
+RAIZ_G = [C.RAIZ_MOD]   # raiz del modulo (se actualiza en main)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    cfg_datos, cfg_modelos, cfg_alertas = C.cargar_configs(raiz)
-    res_dir = raiz / "resultados"
-    fig_dir = raiz / "figuras"
-    fig_dir.mkdir(exist_ok=True)
+    cfg = C.cfg_desde_args(args)
+    raiz, demo = Path(args.raiz), args.demo
+    RAIZ_G[0] = raiz
+    cfg_datos, cfg_alertas = cfg["datos"], {"alertas": cfg["alertas"]["alertas"]}
+    fg = cfg["evaluacion"]["figuras"]
+    dpi, ncols = int(fg["dpi"]), int(fg["columnas_ejemplos"])
+    res_dir = C.dir_salida(raiz, "resultados", demo)
+    fig_dir = C.dir_salida(raiz, "figuras", demo)
     clases = cfg_datos["clases"]
+    ev = cfg["evaluacion"]["evaluacion"]
+    fam_ej = ev["familia_ejemplos"]
 
-    fig_matriz_confusion(res_dir, fig_dir, clases)
-    fig_politica_alertas(res_dir, fig_dir, cfg_alertas)
-    fig_ejemplos_10(res_dir / "ejemplos_aciertos_10.csv",
-                    "10 imágenes bien clasificadas en prueba (Transfer Learning)",
-                    fig_dir / "ejemplos_aciertos_10.png", cfg_datos["imagen"]["tamano"])
-    fig_ejemplos_10(res_dir / "ejemplos_errores_10.csv",
-                    "10 imágenes mal clasificadas en prueba (Transfer Learning)",
-                    fig_dir / "ejemplos_errores_10.png", cfg_datos["imagen"]["tamano"])
+    fig_matriz_confusion(res_dir, fig_dir, clases, dpi, fam_ej)
+    fig_politica_alertas(res_dir, fig_dir, cfg_alertas, dpi)
+    if cfg["_hay_imagenes"]:
+        fig_ejemplos_10(res_dir / "ejemplos_aciertos_10.csv",
+                        f"{ev['n_ejemplos']} imágenes bien clasificadas en prueba ({fam_ej})",
+                        fig_dir / "ejemplos_aciertos_10.png", cfg_datos["imagen"]["tamano"], ncols, dpi)
+        fig_ejemplos_10(res_dir / "ejemplos_errores_10.csv",
+                        f"{ev['n_ejemplos']} imágenes mal clasificadas en prueba ({fam_ej})",
+                        fig_dir / "ejemplos_errores_10.png", cfg_datos["imagen"]["tamano"], ncols, dpi)
+    else:
+        print("(Sin imágenes crudas en esta máquina: se omiten ejemplos_aciertos_10.png y ejemplos_errores_10.png.)")
     for fam in ["cnn", "transfer"]:
-        if (res_dir / f"busqueda_{fam}.csv").exists():
-            fig_busqueda(res_dir, fig_dir, fam)
-        if (res_dir / f"curva_{fam}_mejor.json").exists() or (res_dir / f"curva_{fam}_semilla0.json").exists():
-            fig_curvas(res_dir, fig_dir, fam)
-    fig_semillas(res_dir, fig_dir)
-    fig_arquitectura_transfer(raiz, fig_dir, cfg_modelos)
-    fig_arquitectura_cnn(raiz, fig_dir, cfg_modelos)
+        if C.ruta_entrada(raiz, "resultados", f"busqueda_{fam}.csv", demo).exists():
+            fig_busqueda(res_dir, fig_dir, fam, dpi, demo)
+        if any(C.ruta_entrada(raiz, "resultados", f"curva_{fam}_{k}.json", demo).exists() for k in ("mejor", "semilla0")):
+            fig_curvas(res_dir, fig_dir, fam, dpi, demo)
+    fig_semillas(res_dir, fig_dir, dpi, demo)
+    fig_arquitectura_transfer(cfg["transfer"], fig_dir, dpi)
+    fig_arquitectura_cnn(cfg["cnn"], fig_dir, dpi)
     print(f"Figuras generadas en {fig_dir}")
 
 

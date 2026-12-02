@@ -17,10 +17,10 @@ from src.data_processing import (
     per_user_split,
     verify_partition,
 )
-from src.baseline_models import ItemKNNModel, MatrixFactorizationModel, PopularityModel
+from src.baseline_models import ItemKNNModel, MatrixFactorizationModel, PopularityModel, profile_recommendation
 from src.evaluation import catalog_metrics, precision_recall_ndcg, rank_for_user
 from src.neural_models import ContentNCFModel
-from src.config import load_project_config
+from src.config import add_config_arguments, config_from_args, evaluation_kwargs, neural_kwargs, split_kwargs
 from src.visualization import (
     plot_catalog_metrics,
     plot_destination_embeddings,
@@ -36,36 +36,12 @@ def save_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def profile_recommendation(
-    user_row: pd.Series,
-    destinations: pd.DataFrame,
-    candidates: list[int],
-    eval_k: int,
-    profile_config: dict,
-) -> list[tuple[int, float]]:
-    preferences = str(user_row["Preferences"]).lower()
-    adults = float(user_row["NumberOfAdults"])
-    children = float(user_row["NumberOfChildren"])
-    scores = []
-    for item in candidates:
-        row = destinations.set_index("DestinationID").loc[item]
-        score = float(row["Popularity"])
-        destination_type = str(row["Type"]).lower()
-        state = str(row["State"]).lower()
-        if destination_type in preferences or state in preferences:
-            score += float(profile_config["type_or_state_bonus"])
-        if adults + children >= int(profile_config["large_group_min_size"]) and destination_type in {"nature", "adventure"}:
-            score += float(profile_config["large_group_bonus"])
-        scores.append((item, score))
-    return sorted(scores, key=lambda x: (-x[1], x[0]))[:eval_k]
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/final.json")
+    parser = argparse.ArgumentParser(description="Pipeline base del Módulo 3 (datos, modelos, métricas, figuras)")
+    add_config_arguments(parser)
     args = parser.parse_args()
     project_dir = Path(__file__).resolve().parent
-    config = load_project_config(project_dir, args.config)
+    config = config_from_args(project_dir, args)
     seed = int(config["seed"])
     k_values = [int(k) for k in config["k_values"]]
     eval_k = int(config["evaluation_k"])
@@ -86,7 +62,7 @@ def main() -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
     data = load_data(data_dir)
-    diagnosis = inspect_data(data)
+    diagnosis = inspect_data(data, int(config.get("evaluation", {}).get("few_interactions_threshold", 2)))
     save_json(metrics_dir / "dataset_diagnosis.json", diagnosis)
 
     interactions = combine_interactions(data)
@@ -96,8 +72,7 @@ def main() -> None:
     train, val, test = per_user_split(
         interactions,
         seed=seed,
-        val_fraction=float(config["val_fraction"]),
-        test_fraction=float(config["test_fraction"]),
+        **split_kwargs(config),
     )
     partition_verification = verify_partition(train, val, test)
     save_json(metrics_dir / "partition_verification.json", partition_verification)
@@ -125,16 +100,8 @@ def main() -> None:
             train, user_ids, destination_ids
         ),
         "ContentNCF": ContentNCFModel(
-            embedding_dim=int(neural_config["embedding_dim"]),
-            hidden_dim=int(neural_config["hidden_dim"]),
-            learning_rate=float(neural_config["learning_rate"]),
-            epochs=int(neural_config["epochs"]),
-            negatives=int(neural_config["negatives"]),
+            **neural_kwargs(config),
             seed=seed,
-            patience=int(neural_config["patience"]),
-            batch_size=int(neural_config["batch_size"]),
-            weight_decay=float(neural_config["weight_decay"]),
-            dropout=float(neural_config["dropout"]),
         ).fit(
             train,
             val,
@@ -169,6 +136,10 @@ def main() -> None:
         "learning_rate": neural_model.learning_rate,
         "negatives_per_user": neural_model.negatives,
         "weight_decay": neural_model.weight_decay,
+        "hidden_layers": neural_model.hidden_layers,
+        "activation": neural_model.activation,
+        "optimizer": neural_model.optimizer_name,
+        "loss": neural_model.loss_name,
         "seed": neural_model.seed,
         "patience": neural_model.patience,
         "best_epoch": neural_model.best_epoch,
@@ -184,6 +155,7 @@ def main() -> None:
         hidden_dim=neural_model.hidden_dim,
         trainable_parameters=neural_model.count_trainable_parameters(),
         figures_dir=figures_dir,
+        hidden_layers=neural_model.hidden_layers,
     )
 
     all_metrics = {}
@@ -194,8 +166,9 @@ def main() -> None:
     seen = set(zip(train["UserID"], train["DestinationID"]))
     seen.update(zip(val["UserID"], val["DestinationID"]))
     relevant = {}
+    positive_threshold = float(config.get("positive_rating_threshold", 4.0))
     for row in test.itertuples(index=False):
-        if row.rating >= 4:
+        if row.rating >= positive_threshold:
             relevant.setdefault(row.UserID, set()).add(row.DestinationID)
 
     for model_name, model in models.items():
@@ -206,6 +179,7 @@ def main() -> None:
             test,
             destination_ids,
             k_values,
+            **evaluation_kwargs(config),
         )
         all_metrics[model_name] = metrics
         all_segments[model_name] = segments
@@ -231,6 +205,7 @@ def main() -> None:
     save_json(metrics_dir / "model_comparison.json", all_metrics)
     save_json(metrics_dir / "segments.json", all_segments)
     save_json(metrics_dir / "catalog_metrics.json", all_catalog)
+    tsne_config = config.get("tsne", {})
     plot_ranking_metrics(all_metrics, figures_dir)
     plot_catalog_metrics(all_catalog, destinations.set_index("DestinationID")["Popularity"], figures_dir)
     plot_popularity_frequency(
@@ -243,6 +218,10 @@ def main() -> None:
         neural_model.destination_embedding_matrix(),
         destination_ids,
         figures_dir,
+        perplexity=tsne_config.get("perplexity"),
+        min_perplexity=int(tsne_config.get("min_perplexity", 5)),
+        max_perplexity=int(tsne_config.get("max_perplexity", 30)),
+        seed=int(tsne_config.get("seed", 42)),
     )
 
     neural_history = pd.DataFrame(models["ContentNCF"].history)
@@ -261,7 +240,7 @@ def main() -> None:
         plt.close(fig)
 
     destination_index = destinations.set_index("DestinationID")
-    five_profiles = users.head(5)
+    five_profiles = users.head(int(config.get("examples", {}).get("num_users", 5)))
     user_profiles = []
     for row in five_profiles.itertuples(index=False):
         user_id = int(row.UserID)
@@ -341,7 +320,7 @@ def main() -> None:
         "profile_preserved": ["Preferences", "Gender", "NumberOfAdults", "NumberOfChildren"],
         "hidden_information": ["All train, validation and test interaction history"],
         "candidate_universe": "All 1000 destinations",
-        "positive_definition": "Test rating >= 4",
+        "positive_definition": f"Test rating >= {positive_threshold:g}",
         "k": eval_k,
         "limitation": "This is a reproducible simulated cold start; it does not represent newly registered users with unknown profile fields.",
     }
@@ -354,7 +333,8 @@ def main() -> None:
     save_json(metrics_dir / "cold_start_comparison.json", cold_results)
 
     popularity = destinations.set_index("DestinationID")["Popularity"]
-    campaign_destination = int(popularity.idxmax())
+    configured_destination = config.get("marketing", {}).get("campaign_destination_id")
+    campaign_destination = int(configured_destination) if configured_destination is not None else int(popularity.idxmax())
     campaign_row = destination_index.loc[campaign_destination]
     campaign_segment = users[
         users["Preferences"].str.lower().str.contains(

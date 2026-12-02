@@ -2,7 +2,10 @@
 si falta su insumo.
 
 Uso: python src/figuras_parteB.py [--raiz DIR] [--solo pronostico error_horizonte arquitectura curvas
-        busqueda semillas q3] [--origen primero|ultimo|AAAA-MM-DD] [--banda minmax|sd]
+        busqueda semillas q3] [--origen primero|ultimo|AAAA-MM-DD] [--banda minmax|sd] [--set clave=valor ...]
+        [--pred-sufijo _demo] [--sufijo _x] [--figuras-dir DIR]
+(dpi, origen, banda, dias_pasado, por_ruta y top en config/figuras.yaml. --pred-sufijo lee los insumos *_demo*
+ (predicciones, modelos, historiales, q3, búsqueda); --sufijo y --figuras-dir controlan el destino de los PNG)
 
 Figuras: pronostico_vs_real_<ruta>.png, pronostico_vs_real_panel.png, error_por_horizonte.png,
 arquitectura_<familia>.png, curvas_aprendizaje_<familia>.png, busqueda_<familia>.png,
@@ -28,6 +31,8 @@ import comun_parteB as C  # noqa: E402
 import metricas as M  # noqa: E402
 
 FAMILIAS = ("mlp", "rnn")
+SUF_IN, SUF_OUT, DIR_FIG = "", "", None     # main() los fija (insumos, nombre de salida, carpeta de salida)
+CFG = C.leer_yaml(C.RAIZ / "config" / "figuras.yaml")
 COLOR = {"naive_estacional": "#6b6b6b", "regresion_poisson": "#c28a00", "mlp": "#1f77b4", "rnn": "#d62728"}
 NOMBRE = {"naive_estacional": "Naive estacional", "regresion_poisson": "Regresión Poisson",
           "mlp": "MLP", "rnn": "RNN (LSTM/GRU)"}
@@ -45,10 +50,10 @@ def col(m):
 
 
 def guardar(fig, raiz, nombre):
-    d = Path(raiz) / "figuras"
-    d.mkdir(exist_ok=True)
-    p = d / nombre
-    fig.savefig(p, dpi=150, bbox_inches="tight", facecolor="white")
+    d = Path(DIR_FIG or Path(raiz) / "figuras")
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / C.sufijar(nombre, SUF_OUT)
+    fig.savefig(p, dpi=plt.rcParams["savefig.dpi"], bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"  figura: {p}")
     return p
@@ -85,7 +90,7 @@ def _sombrear(ax, fechas):
 
 def _panel_ruta(ax, ruta, T, series, refs, red_df, ref_mejor, red_mejor, etiqueta_ruta, compacto=False):
     s = series[series["ruta_id"] == ruta].set_index("fecha")["pasajeros"]
-    f0, f1 = T - pd.Timedelta(days=59), T + pd.Timedelta(days=30)
+    f0, f1 = T - pd.Timedelta(days=int(CFG["dias_pasado"]) - 1), T + pd.Timedelta(days=int(refs["h"].max()))
     real = s.loc[f0:f1]
     ax.plot(real.index, real.values, color="black", lw=1.2, label="Demanda real", zorder=3)
     _sombrear(ax, pd.date_range(f0, f1))
@@ -112,7 +117,7 @@ def _leyenda_cal(handles):
 
 def fig_pronostico(raiz, a):
     refs = C.cargar_referencias(raiz)
-    redes = C.cargar_redes(raiz, FAMILIAS)
+    redes = C.cargar_redes(raiz, FAMILIAS, SUF_IN)
     series = C.cargar_series(raiz)
     rutas = C.cargar_rutas(raiz).set_index("ruta_id")
     ref_mejor, _ = C.mejor_referencia(refs)
@@ -130,7 +135,7 @@ def fig_pronostico(raiz, a):
         except KeyError:
             return r
 
-    for r in ids:
+    for r in (ids if CFG["por_ruta"] else []):
         fig, ax = plt.subplots(figsize=(10, 4.2))
         _panel_ruta(ax, r, T, series, refs, red_df, ref_mejor, red_mejor, f"{etq(r)} — origen {T.date()}")
         h, _ = ax.get_legend_handles_labels()
@@ -166,8 +171,9 @@ def _curva_h(df, escalas):
 
 def fig_error_horizonte(raiz, a):
     refs = C.cargar_referencias(raiz)
-    redes = C.cargar_redes(raiz, FAMILIAS)
+    redes = C.cargar_redes(raiz, FAMILIAS, SUF_IN)
     esc = C.escalas_mase(C.cargar_series(raiz), raiz)
+    Hmax = int(refs["h"].max())
     fig, axs = plt.subplots(1, 2, figsize=(13, 4.6))
     for modelo, df in list(refs.groupby("modelo")) + list(redes.items()):
         cv = _curva_h(df, esc)
@@ -182,7 +188,7 @@ def fig_error_horizonte(raiz, a):
     axs[1].set_ylabel("MASE")
     for ax in axs:
         ax.set_xlabel("Horizonte h (días)")
-        ax.set_xlim(1, 30)
+        ax.set_xlim(1, Hmax)
     axs[1].axhline(1, color="gray", ls=":", lw=1)
     axs[0].legend(fontsize=9)
     fig.suptitle("Error por horizonte en prueba (todos los orígenes y rutas de evaluación)"
@@ -194,7 +200,7 @@ def fig_error_horizonte(raiz, a):
 
 # ============================================================================ c. arquitectura
 def _cargar_final(raiz, fam):
-    p = C.exigir(Path(raiz) / "modelos" / f"{fam}_final.json", f"configuración final de {fam}; la genera semillas.py/busqueda.py")
+    p = C.exigir(Path(raiz) / "modelos" / f"{fam}_final{SUF_IN}.json", f"configuración final de {fam}; la genera semillas.py/busqueda.py")
     j = json.loads(p.read_text(encoding="utf-8"))
     cfg = j.get("cfg", j)
     cfg = dict(cfg)
@@ -348,9 +354,9 @@ def _leer_historial(p):
 
 
 def fig_curvas(raiz, a, fam):
-    pat = re.compile(rf"^historial_{fam}_semilla(\d+)\.json$")
+    pat = re.compile(rf"^historial_{fam}_semilla(\d+){re.escape(SUF_IN)}\.json$")
     archivos = sorted(
-        [p for p in Path(raiz, "resultados").glob(f"historial_{fam}_semilla*.json") if pat.match(p.name)],
+        [p for p in Path(raiz, "resultados").glob(f"historial_{fam}_semilla*{SUF_IN}.json") if pat.match(p.name)],
         key=lambda p: int(pat.match(p.name).group(1)),
     )
     if not archivos:
@@ -396,7 +402,7 @@ def _tabla_busqueda(path):
 
 
 def fig_busqueda(raiz, a, fam):
-    df, params, cm = _tabla_busqueda(C.exigir(Path(raiz) / "resultados" / f"busqueda_{fam}.csv", "ejecute busqueda.py"))
+    df, params, cm = _tabla_busqueda(C.exigir(Path(raiz) / "resultados" / f"busqueda_{fam}{SUF_IN}.csv", "ejecute busqueda.py"))
     corr = {p: abs(df[p].corr(df["_mae"], method="spearman")) for p in params}
     clave = sorted(params, key=lambda p: -(corr[p] if np.isfinite(corr[p]) else -1))[:3]
     fig, axs = plt.subplots(1, 1 + len(clave), figsize=(5 * (1 + len(clave)), 4.4), squeeze=False)
@@ -433,12 +439,12 @@ def fig_busqueda(raiz, a, fam):
 
 # ============================================================================ f. comparación de semillas
 def _semillas_csv(raiz, fam):
-    p = Path(raiz) / "resultados" / f"semillas_{fam}.csv"
+    p = Path(raiz) / "resultados" / f"semillas_{fam}{SUF_IN}.csv"
     if not p.exists():
         return None
     df = pd.read_csv(p)
-    cmae = buscar_col(df, [r"prueba.*h1-30.*MAE$", r"prueba.*MAE$"])
-    cmase = buscar_col(df, [r"prueba.*h1-30.*MASE$", r"prueba.*MASE$"])
+    cmae = buscar_col(df, [r"prueba.*h1-\d+.*MAE$", r"prueba.*MAE$"])
+    cmase = buscar_col(df, [r"prueba.*h1-\d+.*MASE$", r"prueba.*MASE$"])
     if cmae is None:
         return None
     return pd.DataFrame({"MAE": df[cmae], "MASE": df[cmase] if cmase else np.nan})
@@ -446,7 +452,7 @@ def _semillas_csv(raiz, fam):
 
 def fig_semillas(raiz, a):
     refs = C.cargar_referencias(raiz)
-    redes = C.cargar_redes(raiz, FAMILIAS)
+    redes = C.cargar_redes(raiz, FAMILIAS, SUF_IN)
     esc = C.escalas_mase(C.cargar_series(raiz), raiz)
     datos = {}
     for fam in FAMILIAS:
@@ -493,7 +499,7 @@ def _etq_comb(modelo, demanda):
 
 
 def fig_q3_costos(raiz, a):
-    cs = pd.read_csv(C.exigir(Path(raiz) / "resultados" / "q3_costos.csv", "ejecute valor_pronostico.py"))
+    cs = pd.read_csv(C.exigir(Path(raiz) / "resultados" / f"q3_costos{SUF_IN}.csv", "ejecute valor_pronostico.py"))
     alcs = [x for x in ("primer_origen", "todos") if x in set(cs["alcance"])]
     fig, axs = plt.subplots(2, len(alcs), figsize=(6.5 * len(alcs), 8), squeeze=False)
     titulos = {"primer_origen": "Primer origen de prueba (30 días)", "todos": "Todos los orígenes de prueba"}
@@ -537,7 +543,7 @@ def fig_q3_costos(raiz, a):
 
 
 def fig_q3_barras(raiz, a):
-    rs = pd.read_csv(C.exigir(Path(raiz) / "resultados" / "q3_resumen.csv", "ejecute valor_pronostico.py"))
+    rs = pd.read_csv(C.exigir(Path(raiz) / "resultados" / f"q3_resumen{SUF_IN}.csv", "ejecute valor_pronostico.py"))
     rs = rs[rs["seleccion"].fillna("") != ""]
     alcs = [x for x in ("primer_origen", "todos") if x in set(rs["alcance"])]
     fig, axs = plt.subplots(len(alcs), 2, figsize=(12, 4.4 * len(alcs)), squeeze=False)
@@ -562,7 +568,7 @@ def fig_q3_barras(raiz, a):
 
 # ============================================================================ ejecución
 def _actualizar_nombre_rnn(raiz):
-    p = Path(raiz) / "modelos" / "rnn_final.json"
+    p = Path(raiz) / "modelos" / f"rnn_final{SUF_IN}.json"
     if not p.exists():
         return
     try:
@@ -579,10 +585,21 @@ def main(argv=None):
     ap.add_argument("--raiz", default=str(C.RAIZ))
     ap.add_argument("--solo", nargs="*", default=None,
                     choices=["pronostico", "error_horizonte", "arquitectura", "curvas", "busqueda", "semillas", "q3"])
-    ap.add_argument("--origen", default="primero", help="primero | ultimo | AAAA-MM-DD (figura de pronóstico)")
-    ap.add_argument("--banda", default="minmax", choices=["minmax", "sd"])
+    ap.add_argument("--origen", default=None, help="primero | ultimo | AAAA-MM-DD (defecto: figuras.yaml -> origen)")
+    ap.add_argument("--banda", default=None, choices=["minmax", "sd"])
+    C.anadir_args_comunes(ap)
+    ap.add_argument("--pred-sufijo", default="", dest="pred_sufijo", help="sufijo de los insumos (p. ej. _demo)")
+    ap.add_argument("--figuras-dir", default=None, dest="figuras_dir", help="carpeta de salida (defecto: figuras/)")
     a = ap.parse_args(argv)
     raiz = Path(a.raiz)
+    global SUF_IN, SUF_OUT, DIR_FIG, CFG
+    cfgs = C.cargar_configs("figuras_parteB", a.set, None, raiz, a.config)
+    CFG = cfgs["figuras"]
+    SUF_IN, DIR_FIG = a.pred_sufijo, a.figuras_dir
+    SUF_OUT = a.sufijo if a.sufijo is not None else ("_mod" if a.set else "")
+    a.origen = a.origen or CFG["origen"]
+    a.banda = a.banda or CFG["banda"]
+    plt.rcParams["savefig.dpi"] = CFG["dpi"]
     _actualizar_nombre_rnn(raiz)
     tareas = [("pronostico", "pronóstico vs real", lambda: fig_pronostico(raiz, a)),
               ("error_horizonte", "error por horizonte", lambda: fig_error_horizonte(raiz, a))]
@@ -606,7 +623,7 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             print(f"  ERROR en '{desc}': {type(e).__name__}: {e}")
             traceback.print_exc(limit=3)
-    print(f"Listo: {ok} grupos de figuras generados en {raiz / 'figuras'}")
+    print(f"Listo: {ok} grupos de figuras generados en {DIR_FIG or raiz / 'figuras'}")
 
 
 if __name__ == "__main__":

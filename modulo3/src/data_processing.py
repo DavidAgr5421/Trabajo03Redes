@@ -20,7 +20,7 @@ def load_data(data_dir: str | Path) -> dict[str, pd.DataFrame]:
     }
 
 
-def inspect_data(data: dict[str, pd.DataFrame]) -> dict:
+def inspect_data(data: dict[str, pd.DataFrame], few_interactions_threshold: int = 2) -> dict:
     users = data["users"]
     destinations = data["destinations"]
     reviews = data["reviews"]
@@ -60,15 +60,15 @@ def inspect_data(data: dict[str, pd.DataFrame]) -> dict:
             "median": float(np.median(list(combined_user_counts.values()))),
             "mean": float(np.mean(list(combined_user_counts.values()))),
             "max": max(combined_user_counts.values()),
-            "users_with_at_most_2": sum(value <= 2 for value in combined_user_counts.values()),
-            "proportion_users_with_at_most_2": sum(value <= 2 for value in combined_user_counts.values()) / len(users),
+            "users_with_at_most_2": sum(value <= few_interactions_threshold for value in combined_user_counts.values()),
+            "proportion_users_with_at_most_2": sum(value <= few_interactions_threshold for value in combined_user_counts.values()) / len(users),
         },
         "interactions_per_destination": {
             "min": min(combined_destination_counts.values()),
             "median": float(np.median(list(combined_destination_counts.values()))),
             "mean": float(np.mean(list(combined_destination_counts.values()))),
             "max": max(combined_destination_counts.values()),
-            "destinations_with_at_most_2": sum(value <= 2 for value in combined_destination_counts.values()),
+            "destinations_with_at_most_2": sum(value <= few_interactions_threshold for value in combined_destination_counts.values()),
             "top10_destination_share": float(top10_share),
         },
         "missing_values": {
@@ -120,6 +120,8 @@ def per_user_split(
     seed: int = RANDOM_SEED,
     val_fraction: float = 0.15,
     test_fraction: float = 0.15,
+    min_interactions_for_val: int = 3,
+    min_interactions_for_fractions: int = 4,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(seed)
     train_rows: list[pd.DataFrame] = []
@@ -133,8 +135,8 @@ def per_user_split(
             continue
         indices = rng.permutation(len(group))
         n_test = 1
-        n_val = 1 if len(group) >= 3 else 0
-        if len(group) >= 4:
+        n_val = 1 if len(group) >= min_interactions_for_val else 0
+        if len(group) >= min_interactions_for_fractions:
             n_test = max(1, min(int(round(len(group) * test_fraction)), len(group) - 2))
             n_val = max(1, min(int(round(len(group) * val_fraction)), len(group) - n_test - 1))
         test_idx = indices[:n_test]

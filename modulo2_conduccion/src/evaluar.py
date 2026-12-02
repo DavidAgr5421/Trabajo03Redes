@@ -1,6 +1,6 @@
 """Evaluación en prueba: métricas agregadas, por clase, matriz de confusión y 10+10 ejemplos.
 
-Uso: python modulo2_conduccion/src/evaluar.py
+Uso: python modulo2_conduccion/src/evaluar.py [--demo] [--set n_ejemplos=6]
 """
 import argparse
 import sys
@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comun_m2 as C  # noqa: E402
 
 
-def evaluar_familia(familia: str, clases: list[str], res_dir: Path):
-    npz = np.load(res_dir / f"pred_{familia}_test_semillas.npz")
+def evaluar_familia(familia: str, clases: list[str], npz_path: Path):
+    npz = np.load(npz_path)
     y_true = npz["y_true"]
     probs_all = npz["probs"]  # (S, N, C)
     mejor_s = int(npz["mejor_semilla"])
@@ -63,8 +63,9 @@ def evaluar_familia(familia: str, clases: list[str], res_dir: Path):
 
 
 def seleccionar_ejemplos(df_test: pd.DataFrame, y_true: np.ndarray, y_pred: np.ndarray,
-                         probs: np.ndarray, clases: list[str], n_each: int = 10):
-    """Selecciona al menos 10 aciertos representativos (variadas clases) y 10 errores."""
+                         probs: np.ndarray, clases: list[str], n_each: int = 10,
+                         aciertos_por_clase: int = 2, errores_por_clase: int = 2):
+    """Selecciona n_each aciertos representativos (variadas clases) y n_each errores."""
     df = df_test.reset_index(drop=True).copy()
     df["y_true"] = y_true
     df["y_pred"] = y_pred
@@ -78,7 +79,7 @@ def seleccionar_ejemplos(df_test: pd.DataFrame, y_true: np.ndarray, y_pred: np.n
     aciertos_list = []
     for c_idx in range(len(clases)):
         sub = df[(df["correcto"]) & (df["y_true"] == c_idx)].sort_values("confianza_pred", ascending=False)
-        aciertos_list.append(sub.head(2))
+        aciertos_list.append(sub.head(aciertos_por_clase))
     aciertos = pd.concat(aciertos_list, ignore_index=True).head(n_each)
 
     # 10 errores: los de mayor confianza equivocada (más informativos) y variados en clase real
@@ -87,7 +88,7 @@ def seleccionar_ejemplos(df_test: pd.DataFrame, y_true: np.ndarray, y_pred: np.n
     for c_idx in range(len(clases)):
         sub = errores_df[errores_df["y_true"] == c_idx]
         if len(sub):
-            errores_list.append(sub.head(2))
+            errores_list.append(sub.head(errores_por_clase))
     errores = pd.concat(errores_list, ignore_index=True) if errores_list else errores_df.head(0)
     if len(errores) < n_each:
         faltan = n_each - len(errores)
@@ -99,26 +100,31 @@ def seleccionar_ejemplos(df_test: pd.DataFrame, y_true: np.ndarray, y_pred: np.n
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=str(C.RAIZ_MOD))
+    C.agregar_args_cfg(ap)
     args = ap.parse_args()
-    raiz = Path(args.raiz)
-    cfg_datos, _, _ = C.cargar_configs(raiz)
+    cfg = C.cfg_desde_args(args)
+    raiz, demo = Path(args.raiz), args.demo
+    cfg_datos, ev = cfg["datos"], cfg["evaluacion"]["evaluacion"]
     clases = cfg_datos["clases"]
-    res_dir = raiz / "resultados"
+    res_dir = C.dir_salida(raiz, "resultados", demo)
     proc_dir = C.RAIZ_REPO / cfg_datos["dataset"]["processed_dir"]
     df_part = pd.read_csv(proc_dir / "particiones.csv")
     df_test = df_part[df_part["particion"] == "test"].reset_index(drop=True)
 
     resumenes, por_clase = [], []
-    for fam in ["cnn", "transfer"]:
-        if not (res_dir / f"pred_{fam}_test_semillas.npz").exists():
+    for fam in ev["familias"]:
+        npz = C.ruta_entrada(raiz, "resultados", f"pred_{fam}_test_semillas.npz", demo)
+        if not npz.exists():
             continue
-        r, dc, cm, probs_m, yt, yp = evaluar_familia(fam, clases, res_dir)
+        print(f"[{fam}] predicciones: {npz.relative_to(raiz) if npz.is_relative_to(raiz) else npz}")
+        r, dc, cm, probs_m, yt, yp = evaluar_familia(fam, clases, npz)
         resumenes.append(r)
         por_clase.append(dc)
         pd.DataFrame(cm, index=clases, columns=clases).to_csv(res_dir / f"matriz_confusion_{fam}.csv")
-        if fam == "transfer":
-            aciertos, errores = seleccionar_ejemplos(df_test, yt, yp, probs_m, clases, n_each=10)
+        if fam == ev["familia_ejemplos"]:
+            aciertos, errores = seleccionar_ejemplos(df_test, yt, yp, probs_m, clases, n_each=int(ev["n_ejemplos"]),
+                                                     aciertos_por_clase=int(ev["aciertos_por_clase"]),
+                                                     errores_por_clase=int(ev["errores_por_clase"]))
             aciertos.to_csv(res_dir / "ejemplos_aciertos_10.csv", index=False)
             errores.to_csv(res_dir / "ejemplos_errores_10.csv", index=False)
 
@@ -128,8 +134,9 @@ def main():
     df_cls.to_csv(res_dir / "metricas_por_clase_prueba.csv", index=False)
     print("\n=== Comparación en Prueba ===")
     print(df_res.to_string(index=False))
-    print("\n=== Métricas por Clase (Transfer Learning) ===")
-    print(df_cls[df_cls["familia"] == "transfer"].to_string(index=False))
+    print(f"\n=== Métricas por Clase ({ev['familia_ejemplos']}) ===")
+    print(df_cls[df_cls["familia"] == ev["familia_ejemplos"]].to_string(index=False))
+    print(f"\nSalidas en {res_dir}")
 
 
 if __name__ == "__main__":
